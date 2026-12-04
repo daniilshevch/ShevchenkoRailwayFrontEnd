@@ -3,6 +3,7 @@ import { CopyOutlined, HistoryOutlined, SwapOutlined, WarningOutlined, RetweetOu
 import React, { useState } from "react";
 import { parseTrainRaceId } from "../../GeneralComponents/TrainRaceIdParser.js";
 import dayjs from "dayjs";
+import { SERVER_URL } from "../../../../SystemUtils/ServerConnectionConfiguration/ConnectionConfiguration.js";
 
 function AdminTrainStopsCopyForm({ train_race_id, fetchTrainStops, isCopyScheduleModalVisible, setIsCopyScheduleModalVisible }) {
     const [messageApi, contextHolder] = message.useMessage();
@@ -29,7 +30,7 @@ function AdminTrainStopsCopyForm({ train_race_id, fetchTrainStops, isCopySchedul
 
             if (copyType === 'normal') {
                 // Звичайне копіювання
-                url = `https://localhost:7230/Admin-API/TrainAssignment/Copy-Train-With-Schedule?` +
+                url = `${SERVER_URL}/Admin-API/TrainAssignment/Copy-Train-With-Schedule?` +
                     `prototype_train_route_id=${prototype_train_route_id}&` +
                     `new_train_route_id=${new_train_route_id}&` +
                     `prototype_date=${prototype_date}&` +
@@ -41,7 +42,7 @@ function AdminTrainStopsCopyForm({ train_race_id, fetchTrainStops, isCopySchedul
                 const departureTime = values.new_departure_time.format("HH:mm:ss");
                 const new_date_and_departure_time = `${new_date}T${departureTime}`;
 
-                url = `https://localhost:7230/Admin-API/TrainAssignment/Copy-Train-With-Inverted-Schedule?` +
+                url = `${SERVER_URL}/Admin-API/TrainAssignment/Copy-Train-With-Inverted-Schedule?` +
                     `prototype_train_route_id=${prototype_train_route_id}&` +
                     `new_inverted_train_route_id=${new_train_route_id}&` +
                     `prototype_date=${prototype_date}&` +

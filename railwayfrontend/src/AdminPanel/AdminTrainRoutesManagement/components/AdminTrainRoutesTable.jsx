@@ -16,6 +16,7 @@ import changeTrainRouteIdIntoUkrainian
     from "../../../../SystemUtils/InterpreterMethodsAndDictionaries/TrainRoutesDictionary.js";
 import changeTrainRouteBrandedNameIntoUkrainian
     from "../../../../SystemUtils/InterpreterMethodsAndDictionaries/TrainBrandedNamesDictionary.js";
+import { SERVER_URL } from "../../../../SystemUtils/ServerConnectionConfiguration/ConnectionConfiguration.js";
 const { Text } = Typography;
 
 function AdminTrainRoutesTable({ routes, fetchRoutes }) {
@@ -32,7 +33,7 @@ function AdminTrainRoutesTable({ routes, fetchRoutes }) {
             const token = localStorage.getItem('token');
             const updatedRoute = { ...routes.find(r => r.id === id), ...row };
 
-            const res = await fetch(`https://localhost:7230/Admin-API/update-train-route/${id}`, {
+            const res = await fetch(`${SERVER_URL}/Admin-API/update-train-route/${id}`, {
                 method: 'PUT',
                 headers: {
                     'Content-Type': 'application/json',
@@ -54,7 +55,7 @@ function AdminTrainRoutesTable({ routes, fetchRoutes }) {
     const handleDelete = async (id) => {
         try {
             const token = localStorage.getItem('token');
-            const res = await fetch(`https://localhost:7230/Admin-API/delete-train-route/${id}`, {
+            const res = await fetch(`${SERVER_URL}/Admin-API/delete-train-route/${id}`, {
                 method: 'DELETE',
                 headers: { 'Authorization': `Bearer ${token}` }
             });

@@ -1,6 +1,7 @@
 ﻿import { Form, Input, message, Modal, Switch, Row, Col, Divider, InputNumber } from "antd";
 import { PlusCircleOutlined, SettingOutlined, SafetyOutlined } from '@ant-design/icons';
 import React, { useState } from "react";
+import { SERVER_URL } from "../../../../SystemUtils/ServerConnectionConfiguration/ConnectionConfiguration.js";
 
 function AdminCarriageAssignmentsCreateForm({ train_race_id, fetchCarriageAssignments, isCreateModalVisible, setIsCreateModalVisible }) {
     const [messageApi, contextHolder] = message.useMessage();
@@ -18,7 +19,7 @@ function AdminCarriageAssignmentsCreateForm({ train_race_id, fetchCarriageAssign
                 ...values
             };
 
-            const response = await fetch(`https://localhost:7230/Admin-API/assign-carriage-to-train-race-squad`, {
+            const response = await fetch(`${SERVER_URL}/Admin-API/assign-carriage-to-train-race-squad`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',

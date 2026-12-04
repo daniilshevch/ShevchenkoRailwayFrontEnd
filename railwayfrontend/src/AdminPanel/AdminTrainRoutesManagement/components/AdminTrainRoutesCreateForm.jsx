@@ -15,6 +15,7 @@ import {
     TRAIN_QUALITY_CLASS_OPTIONS,
     TRIP_TYPE_OPTIONS
 } from "./AdminTrainRoutesEnums.js";
+import { SERVER_URL } from "../../../../SystemUtils/ServerConnectionConfiguration/ConnectionConfiguration.js";
 
 function AdminTrainRoutesCreateForm({ fetchRoutes, isCreateModalVisible, setIsCreateModalVisible }) {
     const [messageApi, contextHolder] = message.useMessage();
@@ -27,7 +28,7 @@ function AdminTrainRoutesCreateForm({ fetchRoutes, isCreateModalVisible, setIsCr
             setLoading(true);
 
             const token = localStorage.getItem('token');
-            const response = await fetch(`https://localhost:7230/Admin-API/add-train-route/${values.id}`, {
+            const response = await fetch(`${SERVER_URL}/Admin-API/add-train-route/${values.id}`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',

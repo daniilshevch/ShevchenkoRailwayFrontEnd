@@ -73,7 +73,7 @@ class UserAuthenticationService
         const user = this.getCurrentUser();
         if(!user) return "/unknown.jpg";
         try {
-            const response = await fetch("https://localhost:7230/Client-API/get-profile-image-for-current-user", {
+            const response = await fetch(`${SERVER_URL}/Client-API/get-profile-image-for-current-user`, {
                 method: "GET",
                 headers: {"Authorization": `Bearer ${user?.token}`}
             });

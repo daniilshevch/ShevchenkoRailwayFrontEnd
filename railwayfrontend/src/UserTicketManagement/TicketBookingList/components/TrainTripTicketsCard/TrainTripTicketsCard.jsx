@@ -15,6 +15,7 @@ import TicketBookingModal from "../TicketBookingModal/TicketBookingModal.jsx";
 import {
     trainSearchService
 } from "../../../../TrainTripsSearchResults/TrainRacesInfoSection/services/TrainTripsSearchService.js";
+import { SERVER_URL } from "../../../../../SystemUtils/ServerConnectionConfiguration/ConnectionConfiguration.js";
 
 function formatTimeDate(dateStr) {
     const date = new Date(dateStr);
@@ -288,7 +289,7 @@ export default TrainTripTicketsCard;
 // const handleOpenSchedule = async () => {
 //     setIsScheduleLoading(true);
 //     try {
-//         const url = `https://localhost:7230/Client-API/TrainSearch/get-train-schedule-for-train-race/${t.train_race_id}?starting_station_title=${t.startStation}&ending_station_title=${t.endStation}`;
+//         const url = `${SERVER_URL}/Client-API/TrainSearch/get-train-schedule-for-train-race/${t.train_race_id}?starting_station_title=${t.startStation}&ending_station_title=${t.endStation}`;
 //         const response = await fetch(url);
 //
 //         if (!response.ok) throw new Error("Не вдалося завантажити розклад");

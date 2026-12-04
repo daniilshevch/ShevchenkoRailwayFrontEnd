@@ -5,6 +5,7 @@
 import {
     EAGER_BOOKINGS_SEARCH_MODE
 } from "../../../../SystemUtils/ServerConnectionConfiguration/ProgramFunctioningConfiguration/ProgramFunctioningConfiguration.js";
+import { SERVER_URL } from "../../../../SystemUtils/ServerConnectionConfiguration/ConnectionConfiguration.js";
 class TrainSearchService {
     //Пошук доступних поїздів(+доступних місць) між станціями в дату
     async FETCH_TRIPS(startStation, endStation, departureDate) {
@@ -88,7 +89,7 @@ class TrainSearchService {
 
     async GET_TRAIN_SCHEDULE_FROM_SERVER(train)
     {
-            const response = await fetch(`https://localhost:7230/Client-API/TrainSearch/get-train-schedule-for-train-race/${train.train_race_id}?starting_station_title=${train.startStation}&ending_station_title=${train.endStation}`);
+            const response = await fetch(`${SERVER_URL}/Client-API/TrainSearch/get-train-schedule-for-train-race/${train.train_race_id}?starting_station_title=${train.startStation}&ending_station_title=${train.endStation}`);
             if (!response.ok) throw new Error("Не вдалося завантажити розклад");
             const data = await response.json();
             return data;

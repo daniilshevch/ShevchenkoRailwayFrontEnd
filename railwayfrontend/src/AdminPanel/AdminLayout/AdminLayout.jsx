@@ -15,6 +15,7 @@ import { Outlet, useNavigate, useLocation, Link } from 'react-router-dom';
 import {
     userAuthenticationService
 } from "../../../SystemUtils/UserAuthenticationService/UserAuthenticationService.js";
+import { SERVER_URL } from "../../../SystemUtils/ServerConnectionConfiguration/ConnectionConfiguration.js";
 
 const { Header, Content, Sider } = Layout;
 const { Title, Text } = Typography;
@@ -38,7 +39,7 @@ const MainAdminLayout = () => {
                 return;
             }
             try {
-                const response = await fetch("https://localhost:7230/Client-API/get-profile-image-for-current-user", {
+                const response = await fetch(`${SERVER_URL}/Client-API/get-profile-image-for-current-user`, {
                     method: "GET",
                     headers: { "Authorization": `Bearer ${token}` }
                 });

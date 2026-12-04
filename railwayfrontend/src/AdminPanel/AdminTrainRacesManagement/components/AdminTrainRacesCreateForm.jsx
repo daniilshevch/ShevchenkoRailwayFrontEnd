@@ -1,6 +1,7 @@
 ﻿import { DatePicker, Form, Input, message, Modal, Divider, Row, Col, InputNumber } from "antd";
 import { CalendarOutlined, PercentageOutlined, RocketOutlined } from '@ant-design/icons';
 import React, { useState } from "react";
+import { SERVER_URL } from "../../../../SystemUtils/ServerConnectionConfiguration/ConnectionConfiguration.js";
 
 function AdminTrainRacesCreateForm({ train_route_id, fetchRaces, isCreateModalVisible, setIsCreateModalVisible }) {
     const [messageApi, contextHolder] = message.useMessage();
@@ -19,7 +20,7 @@ function AdminTrainRacesCreateForm({ train_route_id, fetchRaces, isCreateModalVi
                 train_race_coefficient: parseFloat(values.train_race_coefficient),
             };
 
-            const response = await fetch(`https://localhost:7230/Admin-API/add-train-race`, {
+            const response = await fetch(`${SERVER_URL}/Admin-API/add-train-race`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',

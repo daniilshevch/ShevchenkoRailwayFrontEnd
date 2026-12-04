@@ -4,6 +4,7 @@ import { Button, Form, Input, message, Popconfirm, Switch, Table, Typography, Sp
 import { SearchOutlined, EditOutlined, DeleteOutlined, IdcardOutlined } from "@ant-design/icons";
 import { CARRIAGE_TYPE_OPTIONS, CARRIAGE_QUALITY_CLASS_OPTIONS } from "./AdminCarriageAssignmentsEnums.js";
 import "./AdminCarriageAssignmentsList.css";
+import { SERVER_URL } from "../../../../SystemUtils/ServerConnectionConfiguration/ConnectionConfiguration.js";
 const { Text } = Typography;
 
 function AdminCarriageAssignmentsTable({ train_race_id, carriageAssignments, fetchCarriageAssignments }) {
@@ -21,7 +22,7 @@ function AdminCarriageAssignmentsTable({ train_race_id, carriageAssignments, fet
             const original = carriageAssignments.find(c => c.passenger_carriage_id === passenger_carriage_id);
             const updated = { ...original, ...row };
 
-            const response = await fetch(`https://localhost:7230/Admin-API/update-carriage-assignment/${train_route_on_date_id}/${passenger_carriage_id}`, {
+            const response = await fetch(`${SERVER_URL}/Admin-API/update-carriage-assignment/${train_route_on_date_id}/${passenger_carriage_id}`, {
                 method: 'PUT',
                 headers: {
                     'Content-Type': 'application/json',
@@ -42,7 +43,7 @@ function AdminCarriageAssignmentsTable({ train_race_id, carriageAssignments, fet
     const handleDelete = async (passenger_carriage_id) => {
         try {
             const token = localStorage.getItem('token');
-            const response = await fetch(`https://localhost:7230/Admin-API/delete-carriage-assignment/${train_race_id}/${passenger_carriage_id}`, {
+            const response = await fetch(`${SERVER_URL}/Admin-API/delete-carriage-assignment/${train_race_id}/${passenger_carriage_id}`, {
                 method: 'DELETE',
                 headers: { 'Authorization': `Bearer ${token}` }
             });

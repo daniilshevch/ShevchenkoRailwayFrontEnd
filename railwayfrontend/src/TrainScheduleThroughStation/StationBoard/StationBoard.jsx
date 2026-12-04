@@ -10,6 +10,7 @@ import {
     stationTitleIntoUkrainian
 } from "../../../SystemUtils/InterpreterMethodsAndDictionaries/StationsDictionary.js";
 import changeTrainRouteIdIntoUkrainian from "../../../SystemUtils/InterpreterMethodsAndDictionaries/TrainRoutesDictionary.js";
+import { SERVER_URL } from "../../../SystemUtils/ServerConnectionConfiguration/ConnectionConfiguration.js";
 
 const { Title, Text } = Typography;
 
@@ -43,7 +44,7 @@ const StationBoard = () => {
         try {
             const timeParam = encodeURIComponent(searchTime.format('YYYY-MM-DDTHH:mm:ss'));
 
-            const url = `https://localhost:7230/Client-API/TrainSearch/Search-Train-Routes-Through-Station/${selectedStation}?time=${timeParam}&left_interval=${leftInterval}&right_interval=${rightInterval}`;
+            const url = `${SERVER_URL}/Client-API/TrainSearch/Search-Train-Routes-Through-Station/${selectedStation}?time=${timeParam}&left_interval=${leftInterval}&right_interval=${rightInterval}`;
 
             const response = await fetch(url);
             if (!response.ok) throw new Error("Помилка при завантаженні даних з сервера");

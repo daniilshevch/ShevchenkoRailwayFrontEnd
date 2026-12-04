@@ -3,6 +3,7 @@ import { useParams, useSearchParams, useNavigate } from "react-router-dom";
 import {Layout, Spin, Alert, Typography, Space, Button, Card, Radio, Tag, message} from 'antd';
 import { ArrowLeftOutlined, BorderOutlined, ContainerOutlined } from '@ant-design/icons'; // Виправлено імпорт
 import CarriageAssistantGroupedTicketsPanel from "../components/CarriageAssistantGroupedTicketsPanel.jsx";
+import { SERVER_URL } from "../../../../SystemUtils/ServerConnectionConfiguration/ConnectionConfiguration.js";
 
 const { Content } = Layout;
 const { Title, Text } = Typography;
@@ -23,7 +24,7 @@ const CarriageAssistantPage = () => {
     const fetchCarriageList = useCallback(async () => {
         const token = localStorage.getItem('token');
         try {
-            const res = await fetch(`https://localhost:7230/Admin-API/get-carriage-assignments-for-train-race/${trainRaceId}`, {
+            const res = await fetch(`${SERVER_URL}/Admin-API/get-carriage-assignments-for-train-race/${trainRaceId}`, {
                 headers: { 'Authorization': `Bearer ${token}` }
             });
             if (!res.ok) throw new Error('Не вдалося завантажити склад поїзда');
@@ -38,7 +39,7 @@ const CarriageAssistantPage = () => {
         setLoading(true);
         const token = localStorage.getItem('token');
         try {
-            const baseUrl = `https://localhost:7230/Admin-API/get-grouped-ticket-bookings-by-stations-for-train-race/${trainRaceId}`;
+            const baseUrl = `${SERVER_URL}/Admin-API/get-grouped-ticket-bookings-by-stations-for-train-race/${trainRaceId}`;
             const params = new URLSearchParams({
                 carriage_position_in_squad: pos,
                 group_by_ending_station_first: mode
@@ -65,7 +66,7 @@ const CarriageAssistantPage = () => {
     const handleVerifyTicket = useCallback(async (fullTicketId) => {
         const token = localStorage.getItem('token');
         try {
-            const response = await fetch(`https://localhost:7230/Admin-API/set-ticket-status-as-used/${fullTicketId}`, {
+            const response = await fetch(`${SERVER_URL}/Admin-API/set-ticket-status-as-used/${fullTicketId}`, {
                 method: 'GET',
                 headers: { 'Authorization': `Bearer ${token}` }
             });

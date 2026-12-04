@@ -3,6 +3,7 @@ import { Button, message, Card, Typography, Space } from 'antd';
 import { GlobalOutlined, PlusOutlined } from '@ant-design/icons';
 import AdminStationsTable from "../components/AdminStationsTable.jsx";
 import AdminStationsCreateForm from "../components/AdminStationsCreateForm.jsx";
+import { SERVER_URL } from "../../../../SystemUtils/ServerConnectionConfiguration/ConnectionConfiguration.js";
 
 const { Title } = Typography;
 
@@ -14,7 +15,7 @@ function AdminStationsListPage() {
     const fetchStations = async () => {
         try {
             const token = localStorage.getItem('token');
-            const res = await fetch('https://localhost:7230/Admin-API/get-stations', {
+            const res = await fetch(`${SERVER_URL}/Admin-API/get-stations`, {
                 headers: { 'Authorization': `Bearer ${token}` }
             });
 

@@ -7,6 +7,7 @@ import AdminTrainRacesCreateForm from "../../components/AdminTrainRacesCreateFor
 import { useNavigate } from "react-router-dom";
 import changeTrainRouteIdIntoUkrainian
     from "../../../../../SystemUtils/InterpreterMethodsAndDictionaries/TrainRoutesDictionary.js";
+import { SERVER_URL } from "../../../../../SystemUtils/ServerConnectionConfiguration/ConnectionConfiguration.js";
 
 const { Title } = Typography;
 
@@ -20,7 +21,7 @@ function AdminTrainRacesListPage() {
     const fetchRaces = async () => {
         try {
             const token = localStorage.getItem('token');
-            const res = await fetch(`https://localhost:7230/Admin-API/get-races-for-train-route/${train_route_id}`, {
+            const res = await fetch(`${SERVER_URL}/Admin-API/get-races-for-train-route/${train_route_id}`, {
                 headers: { 'Authorization': `Bearer ${token}` }
             });
 

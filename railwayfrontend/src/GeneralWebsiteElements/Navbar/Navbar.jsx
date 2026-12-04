@@ -122,7 +122,7 @@ export default Navbar;
 //             return;
 //         }
 //         try {
-//             const response = await fetch("https://localhost:7230/Client-API/get-profile-image-for-current-user", {
+//             const response = await fetch(`${SERVER_URL}/Client-API/get-profile-image-for-current-user`, {
 //                 method: "GET",
 //                 headers: { "Authorization": `Bearer ${localStorage.getItem("token")}` }
 //             });

@@ -2,6 +2,7 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { SearchOutlined, EditOutlined, DeleteOutlined, InfoCircleOutlined } from "@ant-design/icons";
+import { SERVER_URL } from "../../../../SystemUtils/ServerConnectionConfiguration/ConnectionConfiguration.js";
 
 const { Text } = Typography;
 
@@ -18,7 +19,7 @@ function AdminTrainRacesTable({ races, fetchRaces }) {
             const row = await updateForm.validateFields();
             const token = localStorage.getItem('token');
             // Використовуємо PATCH як у вашому оригіналі
-            const res = await fetch(`https://localhost:7230/Admin-API/update-train-race-price-coefficient/${id}?train_race_coefficient=${row.train_race_coefficient}`, {
+            const res = await fetch(`${SERVER_URL}/Admin-API/update-train-race-price-coefficient/${id}?train_race_coefficient=${row.train_race_coefficient}`, {
                 method: 'PATCH',
                 headers: { 'Authorization': `Bearer ${token}` }
             });
@@ -36,7 +37,7 @@ function AdminTrainRacesTable({ races, fetchRaces }) {
     const handleDelete = async (id) => {
         try {
             const token = localStorage.getItem('token');
-            const res = await fetch(`https://localhost:7230/Admin-API/delete-train-race/${id}`, {
+            const res = await fetch(`${SERVER_URL}/Admin-API/delete-train-race/${id}`, {
                 method: 'DELETE',
                 headers: { 'Authorization': `Bearer ${token}` }
             });
