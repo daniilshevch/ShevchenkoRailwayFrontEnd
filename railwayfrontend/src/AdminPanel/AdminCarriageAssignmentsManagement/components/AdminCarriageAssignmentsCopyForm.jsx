@@ -2,6 +2,7 @@
 import { CopyOutlined, HistoryOutlined, SwapOutlined, WarningOutlined } from '@ant-design/icons';
 import { parseTrainRaceId } from "../../GeneralComponents/TrainRaceIdParser.js";
 import React, { useState } from "react";
+import { SERVER_URL } from "../../../../SystemUtils/ServerConnectionConfiguration/ConnectionConfiguration.js";
 
 function AdminCarriageAssignmentsCopyForm({ train_race_id, fetchCarriageAssignments, isCopySquadModalVisible, setIsCopySquadModalVisible }) {
     const [messageApi, contextHolder] = message.useMessage();
@@ -21,7 +22,7 @@ function AdminCarriageAssignmentsCopyForm({ train_race_id, fetchCarriageAssignme
             const new_date = parseTrainRaceId(train_race_id).date;
 
             // Оригінальний URL з вашого коду
-            const url = `https://localhost:7230/Admin-API/TrainAssignment/Copy-Train-With-Squad?prototype_train_route_id=${prototype_train_route_id}&new_train_route_id=${new_train_route_id}&prototype_date=${prototype_date}&new_date=${new_date}&creation_option=false`;
+            const url = `${SERVER_URL}/Admin-API/TrainAssignment/Copy-Train-With-Squad?prototype_train_route_id=${prototype_train_route_id}&new_train_route_id=${new_train_route_id}&prototype_date=${prototype_date}&new_date=${new_date}&creation_option=false`;
 
             const response = await fetch(url, {
                 method: 'POST',

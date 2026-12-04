@@ -6,6 +6,7 @@ import AdminCarriageAssignmentsTable from "./AdminCarriageAssignmentsTable.jsx";
 import AdminCarriageAssignmentsCreateForm from "./AdminCarriageAssignmentsCreateForm.jsx";
 import AdminCarriageAssignmentsCopyForm from "./AdminCarriageAssignmentsCopyForm.jsx";
 import './AdminCarriageAssignmentsList.css';
+import { SERVER_URL } from "../../../../SystemUtils/ServerConnectionConfiguration/ConnectionConfiguration.js";
 
 const { Title } = Typography;
 
@@ -19,7 +20,7 @@ function AdminCarriageAssignmentsList({ train_race_id }) {
     const fetchCarriageAssignments = async () => {
         try {
             const token = localStorage.getItem('token');
-            const res = await fetch(`https://localhost:7230/Admin-API/get-carriage-assignments-for-train-race/${train_race_id}`, {
+            const res = await fetch(`${SERVER_URL}/Admin-API/get-carriage-assignments-for-train-race/${train_race_id}`, {
                 headers: { 'Authorization': `Bearer ${token}` }
             });
             if (!res.ok) throw new Error('Не вдалося завантажити склад поїзда');

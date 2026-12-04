@@ -6,6 +6,7 @@ import { enumOptions } from "../../GeneralComponents/EnumOptionConvertion.jsx";
 import {
     stationTitleIntoUkrainian
 } from "../../../../SystemUtils/InterpreterMethodsAndDictionaries/StationsDictionary.js";
+import { SERVER_URL } from "../../../../SystemUtils/ServerConnectionConfiguration/ConnectionConfiguration.js";
 
 const { Text } = Typography;
 
@@ -23,7 +24,7 @@ function AdminStationsTable({ stations, fetchStations }) {
             const original = stations.find(s => s.id === id);
             const updated = { ...original, ...row };
 
-            const response = await fetch(`https://localhost:7230/Admin-API/update-station/${id}`, {
+            const response = await fetch(`${SERVER_URL}/Admin-API/update-station/${id}`, {
                 method: 'PUT',
                 headers: {
                     'Content-Type': 'application/json',
@@ -45,7 +46,7 @@ function AdminStationsTable({ stations, fetchStations }) {
     const handleDelete = async (id) => {
         try {
             const token = localStorage.getItem('token');
-            const response = await fetch(`https://localhost:7230/Admin-API/delete-station/${id}`, {
+            const response = await fetch(`${SERVER_URL}/Admin-API/delete-station/${id}`, {
                 method: 'DELETE',
                 headers: { 'Authorization': `Bearer ${token}` }
             });

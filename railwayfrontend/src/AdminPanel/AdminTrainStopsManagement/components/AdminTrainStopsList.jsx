@@ -11,6 +11,7 @@ import AdminTrainStopsTable from "./AdminTrainStopsTable.jsx";
 import AdminTrainStopsCreateForm from "./AdminTrainStopsCreateForm.jsx";
 import AdminTrainStopsCopyForm from "./AdminTrainStopsCopyForm.jsx";
 import './AdminTrainStopsList.css';
+import { SERVER_URL } from "../../../../SystemUtils/ServerConnectionConfiguration/ConnectionConfiguration.js";
 
 const { Title } = Typography;
 
@@ -24,7 +25,7 @@ function AdminTrainStopsList({ train_race_id }) {
     const fetchTrainStops = async () => {
         try {
             const token = localStorage.getItem('token');
-            const res = await fetch(`https://localhost:7230/Admin-API/get-train-stops-for-train-race/${train_race_id}`, {
+            const res = await fetch(`${SERVER_URL}/Admin-API/get-train-stops-for-train-race/${train_race_id}`, {
                 headers: { 'Authorization': `Bearer ${token}` }
             });
             if (!res.ok) throw new Error('Не вдалося завантажити розклад зупинок');

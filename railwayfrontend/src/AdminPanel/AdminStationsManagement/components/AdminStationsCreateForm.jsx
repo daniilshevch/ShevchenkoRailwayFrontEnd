@@ -3,6 +3,7 @@ import { Form, Input, message, Modal, Row, Col, Divider, Select, InputNumber } f
 import { PlusCircleOutlined, InfoCircleOutlined, BankOutlined, EnvironmentOutlined } from '@ant-design/icons';
 import { enumOptions } from "../../GeneralComponents/EnumOptionConvertion.jsx";
 import { STATION_TYPE_OPTIONS, REGION_OPTIONS } from "./AdminStationsEnums.js";
+import { SERVER_URL } from "../../../../SystemUtils/ServerConnectionConfiguration/ConnectionConfiguration.js";
 
 function AdminStationsCreateForm({ fetchStations, isCreateModalVisible, setIsCreateModalVisible }) {
     const [messageApi, contextHolder] = message.useMessage();
@@ -15,7 +16,7 @@ function AdminStationsCreateForm({ fetchStations, isCreateModalVisible, setIsCre
             setLoading(true);
             const token = localStorage.getItem('token');
 
-            const response = await fetch(`https://localhost:7230/Admin-API/create-station/${values.id}`, {
+            const response = await fetch(`${SERVER_URL}/Admin-API/create-station/${values.id}`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',

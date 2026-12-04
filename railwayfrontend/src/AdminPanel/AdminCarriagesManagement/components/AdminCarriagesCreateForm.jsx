@@ -3,6 +3,7 @@ import { Form, Input, message, Modal, Switch, Row, Col, Divider, InputNumber, Se
 import { PlusCircleOutlined, SettingOutlined, SafetyOutlined, ToolOutlined } from '@ant-design/icons';
 import { enumOptions } from "../../GeneralComponents/EnumOptionConvertion.jsx";
 import { CARRIAGE_TYPE_OPTIONS, CARRIAGE_QUALITY_CLASS_OPTIONS, CARRIAGE_MANUFACTURER_OPTIONS } from "./AdminCarriagesEnums.js";
+import { SERVER_URL } from "../../../../SystemUtils/ServerConnectionConfiguration/ConnectionConfiguration.js";
 
 function AdminCarriagesCreateForm({ fetchCarriages, isCreateModalVisible, setIsCreateModalVisible }) {
     const [messageApi, contextHolder] = message.useMessage();
@@ -15,7 +16,7 @@ function AdminCarriagesCreateForm({ fetchCarriages, isCreateModalVisible, setIsC
             setLoading(true);
             const token = localStorage.getItem('token');
 
-            const response = await fetch(`https://localhost:7230/Admin-API/add-passenger-carriage/${values.id}`, {
+            const response = await fetch(`${SERVER_URL}/Admin-API/add-passenger-carriage/${values.id}`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',

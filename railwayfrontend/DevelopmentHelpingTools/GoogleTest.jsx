@@ -1,7 +1,9 @@
-﻿export function GoogleTest()
+﻿import { SERVER_URL } from "../SystemUtils/ServerConnectionConfiguration/ConnectionConfiguration.js";
+
+export function GoogleTest()
 {
     const handleLoginWithGoogle = () =>
-        window.location.href = 'https://localhost:7230/Client-API/login-with-google?returnUrl=http://localhost:50994';
+        window.location.href = `${SERVER_URL}/Client-API/login-with-google?returnUrl=${window.location.origin}`;
     return (
         <>
             <button onClick={handleLoginWithGoogle}>Sign in with google</button>

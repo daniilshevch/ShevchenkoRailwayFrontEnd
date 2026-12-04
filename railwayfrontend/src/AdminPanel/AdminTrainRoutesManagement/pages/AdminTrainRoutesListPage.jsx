@@ -3,6 +3,7 @@ import { Button, message, Card, Typography, Space } from 'antd';
 import AdminTrainRoutesTable from "../components/AdminTrainRoutesTable.jsx";
 import AdminTrainRoutesCreateForm from "../components/AdminTrainRoutesCreateForm.jsx";
 import './AdminTrainRoutesListPage.css';
+import { SERVER_URL } from "../../../../SystemUtils/ServerConnectionConfiguration/ConnectionConfiguration.js";
 
 const { Title } = Typography;
 
@@ -14,7 +15,7 @@ function AdminTrainRoutesListPage() {
     const fetchRoutes = async () => {
         try {
             const token = localStorage.getItem('token');
-            const res = await fetch('https://localhost:7230/Admin-API/get-train-routes', {
+            const res = await fetch(`${SERVER_URL}/Admin-API/get-train-routes`, {
                 headers: { 'Authorization': `Bearer ${token}` }
             });
 

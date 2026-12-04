@@ -21,7 +21,7 @@ const UserProfilePage = () => {
         const user = userAuthenticationService.getCurrentUser();
         const fetchUserData = async () => {
             try {
-                const response = await fetch('https://localhost:7230/Client-API/get-user-profile-info', {
+                const response = await fetch(`${SERVER_URL}/Client-API/get-user-profile-info`, {
                     method: "GET",
                     headers: {
                         'Authorization': `Bearer ${user.token}`,
@@ -132,3 +132,4 @@ const styles = {
 };
 
 export default UserProfilePage;
+import { SERVER_URL } from "../../../SystemUtils/ServerConnectionConfiguration/ConnectionConfiguration.js";

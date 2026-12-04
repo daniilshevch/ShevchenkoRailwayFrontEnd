@@ -5,6 +5,7 @@ import { stationTitleIntoUkrainian } from "../../../../SystemUtils/InterpreterMe
 import { enumOptions } from "../../GeneralComponents/EnumOptionConvertion.jsx";
 import { TRAIN_STOP_TYPE_OPTIONS } from "./AdminTrainStopsEnums.js";
 import dayjs from 'dayjs';
+import { SERVER_URL } from "../../../../SystemUtils/ServerConnectionConfiguration/ConnectionConfiguration.js";
 
 const { Text } = Typography;
 
@@ -28,7 +29,7 @@ function AdminTrainStopsTable({ trainStops, fetchTrainStops }) {
                 departure_time: toLocalTimeFormat(row.departure_time)
             };
 
-            const response = await fetch(`https://localhost:7230/Admin-API/update-train-stop/${train_route_on_date_id}/${station_title}`, {
+            const response = await fetch(`${SERVER_URL}/Admin-API/update-train-stop/${train_route_on_date_id}/${station_title}`, {
                 method: 'PUT',
                 headers: {
                     'Content-Type': 'application/json',
@@ -50,7 +51,7 @@ function AdminTrainStopsTable({ trainStops, fetchTrainStops }) {
     const handleDelete = async (train_route_on_date_id, station_title) => {
         try {
             const token = localStorage.getItem('token');
-            const response = await fetch(`https://localhost:7230/Admin-API/delete-train-stop/${train_route_on_date_id}/${station_title}`, {
+            const response = await fetch(`${SERVER_URL}/Admin-API/delete-train-stop/${train_route_on_date_id}/${station_title}`, {
                 method: 'DELETE',
                 headers: { 'Authorization': `Bearer ${token}` }
             });

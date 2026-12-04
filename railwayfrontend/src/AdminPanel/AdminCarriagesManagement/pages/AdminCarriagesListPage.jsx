@@ -3,6 +3,7 @@ import { Button, message, Card, Typography, Space } from 'antd';
 import { ContainerOutlined, PlusOutlined } from '@ant-design/icons';
 import AdminCarriagesTable from "../components/AdminCarriagesTable.jsx";
 import AdminCarriagesCreateForm from "../components/AdminCarriagesCreateForm.jsx";
+import { SERVER_URL } from "../../../../SystemUtils/ServerConnectionConfiguration/ConnectionConfiguration.js";
 
 const { Title } = Typography;
 
@@ -14,7 +15,7 @@ function AdminCarriagesListPage() {
     const fetchCarriages = async () => {
         try {
             const token = localStorage.getItem('token');
-            const res = await fetch('https://localhost:7230/Admin-API/get-passenger-carriages', {
+            const res = await fetch(`${SERVER_URL}/Admin-API/get-passenger-carriages`, {
                 headers: { 'Authorization': `Bearer ${token}` }
             });
 

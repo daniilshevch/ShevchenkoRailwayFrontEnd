@@ -4,6 +4,7 @@ import { PlusCircleOutlined, EnvironmentOutlined, ClockCircleOutlined, SettingOu
 import { stationsList, stationTitleIntoUkrainian } from "../../../../SystemUtils/InterpreterMethodsAndDictionaries/StationsDictionary.js";
 import dayjs from 'dayjs';
 import { parseTrainRaceId } from "../../GeneralComponents/TrainRaceIdParser.js";
+import { SERVER_URL } from "../../../../SystemUtils/ServerConnectionConfiguration/ConnectionConfiguration.js";
 
 const options = stationsList.map((station) => ({ value: station.ukrainian, label: station.ukrainian }));
 
@@ -39,7 +40,7 @@ function AdminTrainStopsCreateForm({ train_race_id, fetchTrainStops, isCreateMod
                 stop_type: 0,
             };
 
-            const response = await fetch(`https://localhost:7230/Admin-API/add-train-stop-for-train-race`, {
+            const response = await fetch(`${SERVER_URL}/Admin-API/add-train-stop-for-train-race`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',

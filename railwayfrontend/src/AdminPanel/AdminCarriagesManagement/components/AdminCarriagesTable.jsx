@@ -3,6 +3,7 @@ import { Button, Form, Input, message, Popconfirm, Table, Typography, Space, Tag
 import { SearchOutlined, EditOutlined, DeleteOutlined } from "@ant-design/icons";
 import { CARRIAGE_TYPE_OPTIONS, CARRIAGE_QUALITY_CLASS_OPTIONS, CARRIAGE_MANUFACTURER_OPTIONS } from "./AdminCarriagesEnums.js";
 import { enumOptions } from "../../GeneralComponents/EnumOptionConvertion.jsx";
+import { SERVER_URL } from "../../../../SystemUtils/ServerConnectionConfiguration/ConnectionConfiguration.js";
 
 const { Text } = Typography;
 
@@ -20,7 +21,7 @@ function AdminCarriagesTable({ carriages, fetchCarriages }) {
             const original = carriages.find(c => c.id === id);
             const updated = { ...original, ...row };
 
-            const response = await fetch(`https://localhost:7230/Admin-API/update-passenger-carriage/${id}`, {
+            const response = await fetch(`${SERVER_URL}/Admin-API/update-passenger-carriage/${id}`, {
                 method: 'PUT',
                 headers: {
                     'Content-Type': 'application/json',
@@ -42,7 +43,7 @@ function AdminCarriagesTable({ carriages, fetchCarriages }) {
     const handleDelete = async (id) => {
         try {
             const token = localStorage.getItem('token');
-            const response = await fetch(`https://localhost:7230/Admin-API/delete-passenger-carriage/${id}`, {
+            const response = await fetch(`${SERVER_URL}/Admin-API/delete-passenger-carriage/${id}`, {
                 method: 'DELETE',
                 headers: { 'Authorization': `Bearer ${token}` }
             });
