@@ -9,6 +9,7 @@ import StationBoard from "../../TrainScheduleThroughStation/StationBoard/Station
 import ServicesSection from "../components/ExtraInformation/ServicesSection.jsx";
 import Footer from "../components/Footer/Footer.jsx";
 import AiAssistantPromo from "../../AiAssistant/components/AiAssistantPromo.jsx";
+import { AI_ASSISTANT_ENABLED } from "../../AiAssistant/aiAssistantConfig.js";
 
 const SCROLLABLE_SECTIONS = ['ticket-search', 'schedule-board', 'services'];
 
@@ -85,7 +86,7 @@ function HomePage()
                 </div>
             </section>
 
-            <AiAssistantPromo />
+            {AI_ASSISTANT_ENABLED && <AiAssistantPromo />}
 
             <section className="journey-section" aria-labelledby="journey-title">
                 <div className="home-section-inner">

@@ -13,6 +13,9 @@ COPY . .
 # Адреса бекенду для браузера. /api — той самий origin, nginx проксує на бекенд.
 ARG VITE_SERVER_URL=/api
 ENV VITE_SERVER_URL=$VITE_SERVER_URL
+# AI-помічник в інтерфейсі: за замовчуванням увімкнений, false — приховати
+ARG VITE_AI_ASSISTANT_ENABLED=true
+ENV VITE_AI_ASSISTANT_ENABLED=$VITE_AI_ASSISTANT_ENABLED
 RUN npm run build
 
 # ---------- runtime ----------
