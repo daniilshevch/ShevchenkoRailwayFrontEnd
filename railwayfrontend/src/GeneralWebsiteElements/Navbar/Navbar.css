@@ -1,136 +1,325 @@
-/* ГОЛОВНИЙ КОНТЕЙНЕР */
+/* Висота навбару: на неї розраховані відступи сторінок (55px) */
+:root {
+    --navbar-height: 55px;
+}
+
+/* --- Контейнер --- */
 .navbar-wrapper {
     position: fixed;
     top: 0;
     left: 0;
-    width: 100%;
-    height: 55px;
-    background-color: white;
-    display: flex;
-    align-items: center;
-    justify-content: flex-start;
+    right: 0;
     z-index: 1000;
-    padding: 0 15px;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    height: var(--navbar-height);
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: saturate(180%) blur(12px);
+    -webkit-backdrop-filter: saturate(180%) blur(12px);
+    border-bottom: 1px solid rgba(15, 27, 45, 0.08);
+    font-family: 'Inter', 'Segoe UI', sans-serif;
+    transition: box-shadow 0.25s ease, background 0.25s ease;
 }
 
-/* ЛОГОТИП (ЯК РАНІШЕ) */
-.logo-image {
-    position: fixed;
-    top: 0;
-    left: 5px;
-    height: 55px;
+.navbar-wrapper.is-scrolled {
+    background: rgba(255, 255, 255, 0.97);
+    box-shadow: 0 6px 24px rgba(15, 27, 45, 0.08);
+}
+
+.navbar-inner {
+    height: 100%;
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 0 20px;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+}
+
+/* --- Логотип --- */
+.navbar-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+    text-decoration: none;
+    border-radius: 10px;
+}
+
+.navbar-logo {
+    height: 40px;
     width: auto;
     border-radius: 8px;
     object-fit: contain;
-    z-index: 1100;
 }
 
-/* НАВІГАЦІЯ (ЯК РАНІШЕ, АЛЕ БЕЗ КРАПОК) */
-.navbar ul {
-    list-style: none; /* Прибирає крапки */
-    display: flex;    /* Ставить в рядок */
-    gap: 10px;
-    margin: 0;
-    padding-left: 100px; /* Відступ від логотипу */
-}
-
-.nav-button {
-    background: none;
-    border: none;
-    padding: 0;
-    margin: 0 15px;
-    font-weight: 750;
-    color: #444444;
-    font-size: 16px;
-    text-decoration: none;
-    cursor: pointer;
-    transition: color 0.3s ease-in-out;
-}
-
-.nav-button:hover {
-    color: #1677ff;
-}
-
-/* ПРАВА ЧАСТИНА (НОВА ТА ІДЕАЛЬНА) */
-.profile-area {
-    display: flex;
-    align-items: center;
-    gap: 15px;
-    position: absolute;
-    right: 15px;
-    top: 50%;
-    transform: translateY(-50%);
-    z-index: 1100;
-}
-
-.user-profile-integrated {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 4px 12px 4px 4px;
-    background: #f5f5f5;
-    border-radius: 30px;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    border: 1px solid transparent;
-}
-
-.user-profile-integrated:hover {
-    background: #e6f7ff;
-    border-color: #91d5ff;
-}
-
-.user-avatar-integrated {
-    border: 2px solid white;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-}
-
-.user-info-text {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.user-name {
-    max-width: 180px;
+.navbar-brand-name {
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: -0.3px;
+    color: #0f1b2d;
     white-space: nowrap;
+}
+
+.navbar-brand-name span {
+    color: #0052cc;
+}
+
+/* --- Посилання --- */
+.navbar-links {
+    flex: 1;
+    min-width: 0;
+}
+
+.navbar-links ul {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.navbar-link {
+    position: relative;
+    display: block;
+    padding: 8px 14px;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 600;
+    color: #3d4a5c;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: color 0.2s, background 0.2s;
+}
+
+.navbar-link:hover {
+    color: #0052cc;
+    background: #eef4ff;
+}
+
+.navbar-link.is-active {
+    color: #0052cc;
+}
+
+.navbar-link.is-active::after {
+    content: "";
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    bottom: 2px;
+    height: 2px;
+    border-radius: 2px;
+    background: #0052cc;
+}
+
+/* --- Права частина --- */
+.navbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-left: auto;
+    flex-shrink: 0;
+}
+
+.navbar-icon-button {
+    width: 40px;
+    height: 40px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: none;
+    border-radius: 12px;
+    background: transparent;
+    color: #3d4a5c;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+}
+
+.navbar-icon-button:hover {
+    background: #eef4ff;
+    color: #0052cc;
+}
+
+.navbar-icon {
+    font-size: 21px;
+    color: inherit;
+}
+
+.navbar-burger {
+    display: none;
+}
+
+/* Кнопка користувача */
+.navbar-user {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    max-width: 240px;
+    padding: 3px 12px 3px 3px;
+    border: 1px solid #e3e8f0;
+    border-radius: 999px;
+    background: #fff;
+    font: inherit;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+}
+
+.navbar-user:hover,
+.navbar-user.ant-dropdown-open {
+    border-color: #b9cdf0;
+    background: #f5f8ff;
+}
+
+.navbar-user-avatar {
+    flex-shrink: 0;
+}
+
+.navbar-user-name {
     overflow: hidden;
     text-overflow: ellipsis;
+    white-space: nowrap;
     font-size: 14px;
-    color: #333;
-}
-
-.user-dropdown-icon {
-    font-size: 10px;
-    color: #888;
-}
-
-/* КОШИК ТА КНОПКА ВХОДУ */
-.cart-badge-wrapper {
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-}
-
-.navbar-cart-icon {
-    font-size: 22px;
-    color: #555;
-}
-
-.auth-btn-primary {
-    background: #1677ff;
-    color: white;
-    border: none;
-    padding: 8px 24px;
-    border-radius: 20px;
     font-weight: 600;
-    cursor: pointer;
+    color: #0f1b2d;
 }
 
-/* ВИПАДАЮЧЕ МЕНЮ (ANT DESIGN) */
+.navbar-user-caret {
+    font-size: 10px;
+    color: #8492a6;
+}
+
+/* Кнопка входу */
+.navbar-login {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 38px;
+    padding: 0 18px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #0052cc 0%, #003d99 100%);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+    box-shadow: 0 6px 16px rgba(0, 82, 204, 0.25);
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.navbar-login:hover {
+    color: #fff;
+    transform: translateY(-1px);
+    box-shadow: 0 10px 22px rgba(0, 82, 204, 0.32);
+}
+
+/* Видимий фокус для клавіатури */
+.navbar-wrapper a:focus-visible,
+.navbar-wrapper button:focus-visible {
+    outline: 2px solid #0052cc;
+    outline-offset: 2px;
+}
+
+/* Випадне меню користувача */
 .ant-dropdown-menu {
     min-width: 200px;
     font-weight: 600;
 }
 
+/* --- Мобільне меню --- */
+.navbar-drawer .ant-drawer-body {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    padding: 16px;
+}
+
+.navbar-drawer-links {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.navbar-drawer-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 600;
+    color: #0f1b2d;
+    text-decoration: none;
+}
+
+.navbar-drawer-link:hover,
+.navbar-drawer-link.is-active {
+    color: #0052cc;
+    background: #eef4ff;
+}
+
+.navbar-drawer-account {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding-top: 20px;
+    border-top: 1px solid #e3e8f0;
+}
+
+.navbar-drawer-user {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 4px 14px 12px;
+    font-weight: 700;
+    color: #0f1b2d;
+}
+
+.navbar-drawer-logout {
+    margin-top: 12px;
+}
+
+/* --- Адаптивність --- */
+@media (max-width: 1100px) {
+    .navbar-brand-name {
+        display: none;
+    }
+}
+
+@media (max-width: 860px) {
+    .navbar-links {
+        display: none;
+    }
+
+    .navbar-burger {
+        display: grid;
+    }
+
+    .navbar-user-name,
+    .navbar-user-caret {
+        display: none;
+    }
+
+    .navbar-user {
+        padding: 3px;
+    }
+
+    .navbar-brand-name {
+        display: inline;
+    }
+}
+
+@media (max-width: 420px) {
+    .navbar-inner {
+        padding: 0 12px;
+        gap: 12px;
+    }
+
+    .navbar-brand-name {
+        display: none;
+    }
+
+    .navbar-login {
+        padding: 0 14px;
+    }
+}

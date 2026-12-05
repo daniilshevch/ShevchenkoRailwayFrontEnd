@@ -9,6 +9,8 @@ const isTokenExpired = (token) => {
         return true;
     }
 };
+export const AUTH_CHANGED_EVENT = 'authChanged';
+
 class UserAuthenticationService
 {
     getCurrentUser()
@@ -111,6 +113,8 @@ class UserAuthenticationService
             {
                 localStorage.setItem('token', token);
                 document.cookie = cookieName + '=; Path=/; Expires=Thu, 01 Jan 1970 00:00:01 GMT;';
+                // Компоненти, які вже відмалювались (навбар), оновлюють стан користувача за цією подією
+                window.dispatchEvent(new Event(AUTH_CHANGED_EVENT));
                 return true;
             }
         }
