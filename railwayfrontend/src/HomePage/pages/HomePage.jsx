@@ -7,6 +7,7 @@ import TripsSearchForm from "../components/TripsSearchForm/TripsSearchForm.jsx";
 import StationBoard from "../../TrainScheduleThroughStation/StationBoard/StationBoard.jsx";
 import ServicesSection from "../components/ExtraInformation/ServicesSection.jsx";
 import Footer from "../components/Footer/Footer.jsx";
+import AiAssistantPromo from "../../AiAssistant/components/AiAssistantPromo.jsx";
 
 const SCROLLABLE_SECTIONS = ['ticket-search', 'schedule-board', 'services'];
 
@@ -56,6 +57,8 @@ function HomePage()
                     </div>
                 </div>
             </section>
+
+            <AiAssistantPromo />
 
             <section className="journey-section" aria-labelledby="journey-title">
                 <div className="home-section-inner">

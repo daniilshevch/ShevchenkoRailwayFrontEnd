@@ -13,8 +13,10 @@ import {
     LoginOutlined,
     ShoppingCartOutlined,
     MenuOutlined,
+    RobotOutlined,
 } from '@ant-design/icons';
 import { useEffect, useState } from "react";
+import { useAiChat } from "../../AiAssistant/context/AiChatContext.js";
 
 const navigationLinks = [
     { label: "Головна", to: "/", sectionId: null },
@@ -51,6 +53,7 @@ function Navbar() {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const [isScrolled, setIsScrolled] = useState(false);
     const navigate = useNavigate();
+    const { openChat } = useAiChat();
     const location = useLocation();
 
     // Користувач і аватар перечитуються при монтуванні, після входу через Google
@@ -160,6 +163,15 @@ function Navbar() {
                 </nav>
 
                 <div className="navbar-actions">
+                    <button
+                        type="button"
+                        className="navbar-assistant"
+                        onClick={() => openChat()}
+                        aria-label="Відкрити чат з AI-помічником"
+                    >
+                        <RobotOutlined /> <span>Помічник</span>
+                    </button>
+
                     {cartCount > 0 && (
                         <button
                             type="button"
@@ -215,6 +227,21 @@ function Navbar() {
                         {renderNavigationLinks("navbar-drawer-link")}
                     </ul>
                 </nav>
+
+                <button
+                    type="button"
+                    className="navbar-drawer-assistant"
+                    onClick={() => {
+                        setIsMenuOpen(false);
+                        openChat();
+                    }}
+                >
+                    <RobotOutlined />
+                    <span>
+                        <strong>AI-помічник</strong>
+                        <small>Знайде поїзд і відповість на запитання</small>
+                    </span>
+                </button>
 
                 <div className="navbar-drawer-account">
                     {user ? (

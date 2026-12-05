@@ -1,0 +1,126 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useLocation } from 'react-router-dom';
+import { AiChatContext } from './AiChatContext.js';
+import { streamAgentReply } from '../services/mockAgentService.js';
+
+const HISTORY_STORAGE_KEY = "aiChatHistory";
+
+const loadHistory = () => {
+    try {
+        return JSON.parse(sessionStorage.getItem(HISTORY_STORAGE_KEY)) ?? [];
+    } catch {
+        return [];
+    }
+};
+
+const createId = () => `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+
+// Що бачить користувач зараз: агент отримує це разом із повідомленням
+const getPageContext = (pathname) => {
+    if (pathname.endsWith("/carriages")) return { page: "carriages", path: pathname };
+    if (pathname.startsWith("/search-trips")) return { page: "search-results", path: pathname };
+    if (pathname.startsWith("/ticket-booking")) return { page: "booking", path: pathname };
+    if (pathname.startsWith("/user-ticket-bookings")) return { page: "my-tickets", path: pathname };
+    return { page: "home", path: pathname };
+};
+
+export function AiChatProvider({ children }) {
+    const [isOpen, setIsOpen] = useState(false);
+    const [messages, setMessages] = useState(loadHistory);
+    const [isResponding, setIsResponding] = useState(false);
+    const [status, setStatus] = useState(null);
+    const abortControllerRef = useRef(null);
+    const { pathname } = useLocation();
+
+    useEffect(() => {
+        // Незавершена відповідь не зберігається, щоб після перезавантаження не лишався «порожній» пузир
+        const completedMessages = messages.filter((message) => !message.pending);
+        sessionStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(completedMessages));
+    }, [messages]);
+
+    useEffect(() => () => abortControllerRef.current?.abort(), []);
+
+    const updateMessage = (id, updater) => {
+        setMessages((current) => current.map((message) => (message.id === id ? updater(message) : message)));
+    };
+
+    const sendMessage = useCallback(async (text) => {
+        const content = text.trim();
+        if (!content || isResponding) return;
+
+        const userMessage = { id: createId(), role: "user", content };
+        const assistantId = createId();
+        const history = [...messages, userMessage];
+
+        setMessages([...history, { id: assistantId, role: "assistant", content: "", trains: null, pending: true }]);
+        setIsOpen(true);
+        setIsResponding(true);
+
+        const abortController = new AbortController();
+        abortControllerRef.current = abortController;
+
+        try {
+            await streamAgentReply({
+                messages: history.map(({ role, content: messageContent }) => ({ role, content: messageContent })),
+                pageContext: getPageContext(pathname),
+                signal: abortController.signal,
+                onEvent: (event) => {
+                    if (event.type === "status") {
+                        setStatus(event.text);
+                    } else if (event.type === "text") {
+                        setStatus(null);
+                        updateMessage(assistantId, (message) => ({ ...message, content: message.content + event.delta }));
+                    } else if (event.type === "trains") {
+                        updateMessage(assistantId, (message) => ({ ...message, trains: event.trains }));
+                    }
+                },
+            });
+            updateMessage(assistantId, (message) => ({ ...message, pending: false }));
+        } catch (error) {
+            const wasStopped = error?.name === "AbortError";
+            updateMessage(assistantId, (message) => ({
+                ...message,
+                pending: false,
+                error: !wasStopped,
+                stopped: wasStopped,
+                content: wasStopped
+                    ? message.content
+                    : "Не вдалося отримати відповідь. Спробуйте ще раз трохи пізніше.",
+            }));
+        } finally {
+            setStatus(null);
+            setIsResponding(false);
+            abortControllerRef.current = null;
+        }
+    }, [isResponding, messages, pathname]);
+
+    const stopResponding = useCallback(() => abortControllerRef.current?.abort(), []);
+
+    const clearHistory = useCallback(() => {
+        abortControllerRef.current?.abort();
+        setMessages([]);
+    }, []);
+
+    // Відкрити чат і (за потреби) одразу надіслати запитання — для кнопок-підказок
+    const openChat = useCallback((initialQuestion) => {
+        setIsOpen(true);
+        if (initialQuestion) {
+            sendMessage(initialQuestion);
+        }
+    }, [sendMessage]);
+
+    const value = useMemo(() => ({
+        isOpen,
+        messages,
+        isResponding,
+        status,
+        openChat,
+        closeChat: () => setIsOpen(false),
+        toggleChat: () => setIsOpen((open) => !open),
+        sendMessage,
+        stopResponding,
+        clearHistory,
+    }), [isOpen, messages, isResponding, status, openChat, sendMessage, stopResponding, clearHistory]);
+
+    return <AiChatContext.Provider value={value}>{children}</AiChatContext.Provider>;
+}
