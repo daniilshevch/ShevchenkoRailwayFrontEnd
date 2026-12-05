@@ -1,0 +1,161 @@
+.we-slide {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #071330;
+}
+
+.we-scene {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.we-skyline {
+    fill: #0b1736;
+}
+
+.we-skyline .we-window {
+    fill: #f6c56b;
+    opacity: 0.55;
+}
+
+.we-skyline .we-lighthouse-lamp {
+    fill: #ffe3a0;
+}
+
+.we-wave {
+    fill: none;
+    stroke: #0b1736;
+    stroke-width: 3;
+    stroke-linecap: round;
+}
+
+.we-ground {
+    fill: #0b1736;
+}
+
+.we-star {
+    fill: #fff;
+    opacity: 0.7;
+}
+
+/* Фото міст: кожне займає свою половину й розчиняється до центру та вгору, у вечірнє небо */
+.we-city-photo {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 52%;
+    height: 100%;
+    object-fit: cover;
+    filter: saturate(0.9) brightness(0.82) sepia(0.12);
+    --we-photo-fade-top: linear-gradient(to bottom, transparent 0, rgba(0, 0, 0, 0.6) 18%, #000 40%);
+}
+
+.we-city-photo-lviv {
+    left: 0;
+    object-position: 45% 60%;
+    -webkit-mask-image: linear-gradient(to right, #000 50%, transparent 100%), var(--we-photo-fade-top);
+    -webkit-mask-composite: source-in;
+    mask-image: linear-gradient(to right, #000 50%, transparent 100%), var(--we-photo-fade-top);
+    mask-composite: intersect;
+}
+
+/* Одеса: фото не обрізається під половину екрана, а прив'язане до правого краю так,
+   щоб фасад опери стояв біля краю вікна — праворуч від форми пошуку */
+.we-city-photo-odesa {
+    left: 100%;
+    right: auto;
+    width: auto;
+    max-width: none;
+    transform: translateX(-72%);
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 35%), var(--we-photo-fade-top);
+    -webkit-mask-composite: source-in;
+    mask-image: linear-gradient(to right, transparent 0, #000 35%), var(--we-photo-fade-top);
+    mask-composite: intersect;
+}
+
+.we-city-label {
+    position: absolute;
+    bottom: 3.5%;
+    z-index: 1;
+    color: rgba(255, 255, 255, 0.55);
+    font: 800 clamp(14px, 1.4vw, 22px) 'Inter', 'Segoe UI', sans-serif;
+    letter-spacing: 0.4em;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
+}
+
+.we-city-label-lviv {
+    left: 20%;
+}
+
+.we-city-label-odesa {
+    right: 20%;
+}
+
+.we-photo-credit {
+    position: absolute;
+    right: 12px;
+    bottom: 8px;
+    z-index: 1;
+    font: 500 10px 'Inter', 'Segoe UI', sans-serif;
+    color: rgba(255, 255, 255, 0.5);
+}
+
+/* Фото вагонів по центру з м'якими краями, щоб воно «вросло» в ілюстрацію */
+.we-train {
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    width: min(760px, 52vw);
+    transform: translateX(-50%);
+    -webkit-mask-image:
+        linear-gradient(to right, transparent 0, #000 16%, #000 84%, transparent 100%),
+        linear-gradient(to bottom, transparent 0, #000 38%);
+    -webkit-mask-composite: source-in;
+    mask-image:
+        linear-gradient(to right, transparent 0, #000 16%, #000 84%, transparent 100%),
+        linear-gradient(to bottom, transparent 0, #000 38%);
+    mask-composite: intersect;
+    filter: saturate(1.05) contrast(1.05);
+    z-index: 1;
+}
+
+@media (max-width: 1024px) {
+    .we-train {
+        width: 90vw;
+    }
+}
+
+/* Коли hero стає однією колонкою (як у HomePage.css), фото міст стоять одне над одним: Львів угорі, Одеса внизу */
+@media (max-width: 1024px) {
+    .we-city-photo {
+        width: 100%;
+        height: 55%;
+    }
+
+    .we-city-photo-lviv {
+        top: 0;
+        bottom: auto;
+        -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
+        mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
+    }
+
+    .we-city-photo-odesa {
+        top: auto;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        transform: none;
+        object-position: 50% 70%;
+        -webkit-mask-image: linear-gradient(to top, #000 55%, transparent 100%);
+        mask-image: linear-gradient(to top, #000 55%, transparent 100%);
+    }
+
+    .we-city-label,
+    .we-photo-credit {
+        display: none;
+    }
+}

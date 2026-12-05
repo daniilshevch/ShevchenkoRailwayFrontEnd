@@ -19,6 +19,31 @@ server {
         proxy_set_header X-Forwarded-Prefix /api;
     }
 
+    # AI-агент: /agent/<шлях> -> ${AGENT_URL}/<шлях> (префікс /agent зрізається)
+    location /agent/ {
+        # Адреса агента через змінну: DNS-ім'я резолвиться під час запиту (через DNS docker),
+        # а не при старті nginx. Тож якщо агент не запущений, фронтенд і /api працюють,
+        # а /agent/ просто повертає 502.
+        resolver 127.0.0.11 valid=10s ipv6=off;
+        set $agent_upstream ${AGENT_URL};
+        rewrite ^/agent/(.*)$ /$1 break;
+        proxy_pass $agent_upstream;
+
+        proxy_http_version 1.1;
+        proxy_set_header Host               $http_host;
+        proxy_set_header X-Forwarded-For    $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto  $scheme;
+        proxy_set_header X-Forwarded-Host   $http_host;
+        proxy_set_header X-Forwarded-Prefix /agent;
+
+        # Стрімінг відповіді агента (SSE): віддавати токени одразу, без буферизації
+        proxy_set_header Connection "";
+        proxy_buffering off;
+        proxy_cache off;
+        # Відповідь LLM з викликами інструментів може йти довше за стандартні 60 с
+        proxy_read_timeout 300s;
+    }
+
     # Файли Vite мають хеш у назві — можна кешувати надовго
     location /assets/ {
         try_files $uri =404;
