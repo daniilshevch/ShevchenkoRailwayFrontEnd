@@ -73,6 +73,15 @@
     pointer-events: none;
 }
 
+/* На слайді-новині затемнення трохи слабше, щоб краще було видно фото міст */
+.hero-overlay {
+    transition: opacity 1.2s ease;
+}
+
+.hero-section-news .hero-overlay {
+    opacity: 0.8;
+}
+
 .hero-content {
     position: relative;
     z-index: 2;
@@ -149,6 +158,48 @@
     border-radius: 50%;
     background: var(--sr-accent);
     box-shadow: 0 0 0 4px rgba(212, 225, 87, 0.25);
+}
+
+/* Текст hero плавно змінюється разом зі слайдом */
+.hero-text {
+    animation: hero-text-in 0.6s ease both;
+}
+
+@keyframes hero-text-in {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: none; }
+}
+
+.hero-eyebrow-news {
+    background: rgba(212, 225, 87, 0.18);
+    border-color: rgba(212, 225, 87, 0.5);
+    color: #eef59a;
+}
+
+.hero-news-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    height: 50px;
+    padding: 0 24px;
+    border: none;
+    border-radius: 14px;
+    background: #d4e157;
+    color: #0b1f44;
+    font: 800 15px 'Inter', 'Segoe UI', sans-serif;
+    cursor: pointer;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.25);
+    transition: transform 0.2s, background 0.2s;
+}
+
+.hero-news-button:hover {
+    background: #e6ee9c;
+    transform: translateY(-2px);
+}
+
+.hero-news-button:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 3px;
 }
 
 /* --- ЯК КУПИТИ КВИТОК --- */
@@ -282,6 +333,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+    .hero-text {
+        animation: none;
+    }
+
     .journey-step {
         transition: none;
     }

@@ -121,6 +121,19 @@
     color: rgba(255, 255, 255, 0.5);
 }
 
+.footer-photo-credits {
+    font-size: 12px;
+}
+
+.footer-photo-credits a {
+    color: rgba(255, 255, 255, 0.7);
+    text-decoration: underline;
+}
+
+.footer-photo-credits a:hover {
+    color: #d4e157;
+}
+
 .footer-bottom-links {
     display: flex;
     gap: 24px;

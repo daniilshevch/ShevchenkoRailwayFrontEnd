@@ -1,6 +1,7 @@
-﻿import React, { useEffect } from 'react';
-import { useLocation } from "react-router-dom";
-import { SearchOutlined, AppstoreOutlined, IdcardOutlined, FilePdfOutlined } from '@ant-design/icons';
+﻿import React, { useEffect, useState } from 'react';
+import { useLocation, useNavigate } from "react-router-dom";
+import dayjs from 'dayjs';
+import { SearchOutlined, AppstoreOutlined, IdcardOutlined, FilePdfOutlined, ArrowRightOutlined } from '@ant-design/icons';
 import './HomePage.css';
 import BackgroundImageCarousel from "../components/BackgroundImageCarousel/BackgroundImageCarousel.jsx";
 import TripsSearchForm from "../components/TripsSearchForm/TripsSearchForm.jsx";
@@ -18,9 +19,19 @@ const journeySteps = [
     { icon: <FilePdfOutlined />, title: "Отримайте PDF", text: "Квиток надходить на пошту й завжди доступний в особистому кабінеті." },
 ];
 
+const NEWS_SLIDE_INDEX = 0;
+
 function HomePage()
 {
     const { hash } = useLocation();
+    const navigate = useNavigate();
+    const [activeSlide, setActiveSlide] = useState(NEWS_SLIDE_INDEX);
+    const isNewsSlide = activeSlide === NEWS_SLIDE_INDEX;
+
+    const openWesternExpressSearch = () => {
+        const tomorrow = dayjs().add(1, 'day').format('YYYY-MM-DD');
+        navigate(`/search-trips/Lviv/Odesa-Holovna?departure-date=${tomorrow}`);
+    };
 
     useEffect(() => {
         const sectionId = hash.replace('#', '');
@@ -31,26 +42,42 @@ function HomePage()
 
     return (
         <div className="home-container">
-            <section id="ticket-search" className="hero-section">
-                <BackgroundImageCarousel />
+            <section id="ticket-search" className={`hero-section${isNewsSlide ? ' hero-section-news' : ''}`}>
+                <BackgroundImageCarousel onSlideChange={setActiveSlide} />
                 <div className="hero-overlay" aria-hidden="true" />
 
                 <div className="hero-content">
-                    <div className="hero-text">
-                        <span className="hero-eyebrow">Shevchenko Railway</span>
-                        <h1 className="hero-title">
-                            Подорожуйте Україною <span className="hero-title-accent">з комфортом</span>
-                        </h1>
-                        <p className="hero-subtitle">
-                            Квитки на поїзди онлайн: обирайте місце на схемі вагона, оплачуйте кілька квитків
-                            однією транзакцією та отримуйте PDF на пошту.
-                        </p>
-                        <ul className="hero-highlights">
-                            <li>Резерв місця одразу після вибору</li>
-                            <li>Схеми всіх типів вагонів</li>
-                            <li>Вхід через Google</li>
-                        </ul>
-                    </div>
+                    {isNewsSlide ? (
+                        <div className="hero-text hero-text-news" key="news">
+                            <span className="hero-eyebrow hero-eyebrow-news">Новина · Львів — Одеса</span>
+                            <h1 className="hero-title">
+                                Запускаємо <span className="hero-title-accent">«Західний Експрес»</span>
+                            </h1>
+                            <p className="hero-subtitle">
+                                Найкращий поїзд між Львовом та Одесою: від середньовічних вулиць до Чорного моря
+                                за одну ніч у комфортному вагоні.
+                            </p>
+                            <button type="button" className="hero-news-button" onClick={openWesternExpressSearch}>
+                                Квитки Львів → Одеса <ArrowRightOutlined />
+                            </button>
+                        </div>
+                    ) : (
+                        <div className="hero-text" key="default">
+                            <span className="hero-eyebrow">Shevchenko Railway</span>
+                            <h1 className="hero-title">
+                                Подорожуйте Україною <span className="hero-title-accent">з комфортом</span>
+                            </h1>
+                            <p className="hero-subtitle">
+                                Квитки на поїзди онлайн: обирайте місце на схемі вагона, оплачуйте кілька квитків
+                                однією транзакцією та отримуйте PDF на пошту.
+                            </p>
+                            <ul className="hero-highlights">
+                                <li>Резерв місця одразу після вибору</li>
+                                <li>Схеми всіх типів вагонів</li>
+                                <li>Вхід через Google</li>
+                            </ul>
+                        </div>
+                    )}
 
                     <div className="hero-form">
                         <TripsSearchForm />
