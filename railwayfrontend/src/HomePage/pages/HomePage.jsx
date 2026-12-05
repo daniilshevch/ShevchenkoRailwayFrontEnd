@@ -1,43 +1,92 @@
-﻿import React, {useEffect} from 'react';
-import {useLocation} from "react-router-dom";
+﻿import React, { useEffect } from 'react';
+import { useLocation } from "react-router-dom";
+import { SearchOutlined, AppstoreOutlined, IdcardOutlined, FilePdfOutlined } from '@ant-design/icons';
 import './HomePage.css';
 import BackgroundImageCarousel from "../components/BackgroundImageCarousel/BackgroundImageCarousel.jsx";
 import TripsSearchForm from "../components/TripsSearchForm/TripsSearchForm.jsx";
 import StationBoard from "../../TrainScheduleThroughStation/StationBoard/StationBoard.jsx";
 import ServicesSection from "../components/ExtraInformation/ServicesSection.jsx";
 import Footer from "../components/Footer/Footer.jsx";
+
+const SCROLLABLE_SECTIONS = ['ticket-search', 'schedule-board', 'services'];
+
+const journeySteps = [
+    { icon: <SearchOutlined />, title: "Знайдіть поїзд", text: "Оберіть станції та дату — побачите всі рейси з вільними місцями й цінами." },
+    { icon: <AppstoreOutlined />, title: "Оберіть місце", text: "Інтерактивна схема вагона: плацкарт, купе, СВ чи сидячий." },
+    { icon: <IdcardOutlined />, title: "Оформіть квиток", text: "Місце резервується одразу, а дані пасажирів вводяться за хвилину." },
+    { icon: <FilePdfOutlined />, title: "Отримайте PDF", text: "Квиток надходить на пошту й завжди доступний в особистому кабінеті." },
+];
+
 function HomePage()
 {
     const { hash } = useLocation();
-    useEffect(() => {
-        if (hash === '#schedule-board') {
-            const element = document.getElementById('schedule-board');
-            if (element) {
-                element.scrollIntoView({ behavior: 'smooth' });
-            }
-        }
-        if (hash === '#ticket-search') {
-            const element = document.getElementById('ticket-search');
-            if (element) {
-                element.scrollIntoView({ behavior: 'smooth' });
-            }
-        }
 
+    useEffect(() => {
+        const sectionId = hash.replace('#', '');
+        if (SCROLLABLE_SECTIONS.includes(sectionId)) {
+            document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' });
+        }
     }, [hash]);
+
     return (
         <div className="home-container">
-            <div  id="ticket-search" className="hero-section" style={{ position: 'relative', height: '700px' }}>
+            <section id="ticket-search" className="hero-section">
                 <BackgroundImageCarousel />
-                <div className="overlay">
-                    <TripsSearchForm />
-                </div>
-            </div>
+                <div className="hero-overlay" aria-hidden="true" />
 
-            <div id="schedule-board" className="board-section" style={{ padding: '40px 100px' }}>
-                <StationBoard />
-            </div>
+                <div className="hero-content">
+                    <div className="hero-text">
+                        <span className="hero-eyebrow">Shevchenko Railway</span>
+                        <h1 className="hero-title">
+                            Подорожуйте Україною <span className="hero-title-accent">з комфортом</span>
+                        </h1>
+                        <p className="hero-subtitle">
+                            Квитки на поїзди онлайн: обирайте місце на схемі вагона, оплачуйте кілька квитків
+                            однією транзакцією та отримуйте PDF на пошту.
+                        </p>
+                        <ul className="hero-highlights">
+                            <li>Резерв місця одразу після вибору</li>
+                            <li>Схеми всіх типів вагонів</li>
+                            <li>Вхід через Google</li>
+                        </ul>
+                    </div>
+
+                    <div className="hero-form">
+                        <TripsSearchForm />
+                    </div>
+                </div>
+            </section>
+
+            <section className="journey-section" aria-labelledby="journey-title">
+                <div className="home-section-inner">
+                    <h2 id="journey-title" className="home-section-title">Як купити квиток</h2>
+                    <ol className="journey-steps">
+                        {journeySteps.map((step, index) => (
+                            <li key={step.title} className="journey-step">
+                                <div className="journey-step-icon" aria-hidden="true">{step.icon}</div>
+                                <span className="journey-step-number">Крок {index + 1}</span>
+                                <h3 className="journey-step-title">{step.title}</h3>
+                                <p className="journey-step-text">{step.text}</p>
+                            </li>
+                        ))}
+                    </ol>
+                </div>
+            </section>
+
+            <section id="schedule-board" className="board-section" aria-labelledby="board-title">
+                <div className="home-section-inner">
+                    <div className="home-section-heading">
+                        <h2 id="board-title" className="home-section-title">Розклад руху</h2>
+                        <p className="home-section-subtitle">
+                            Онлайн-табло прибуття та відправлення поїздів по будь-якій станції.
+                        </p>
+                    </div>
+                    <StationBoard />
+                </div>
+            </section>
+
             <ServicesSection />
-            <Footer></Footer>
+            <Footer />
         </div>
     )
 }

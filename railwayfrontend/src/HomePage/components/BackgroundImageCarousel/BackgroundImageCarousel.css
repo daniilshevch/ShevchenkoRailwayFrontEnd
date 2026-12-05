@@ -1,0 +1,35 @@
+/* Карусель займає всю hero-секцію і лежить під затемненням */
+.hero-background-carousel {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+}
+
+.hero-background-carousel .ant-carousel,
+.hero-background-carousel .slick-slider,
+.hero-background-carousel .slick-list,
+.hero-background-carousel .slick-track,
+.hero-background-carousel .slick-slide,
+.hero-background-carousel .slick-slide > div,
+.hero-background-slide {
+    height: 100%;
+}
+
+.hero-background-image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    animation: hero-ken-burns 14s ease-out both;
+}
+
+@keyframes hero-ken-burns {
+    from { transform: scale(1.08); }
+    to { transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hero-background-image {
+        animation: none;
+    }
+}

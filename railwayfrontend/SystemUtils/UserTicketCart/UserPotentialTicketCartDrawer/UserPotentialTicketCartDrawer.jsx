@@ -15,7 +15,7 @@ import {
 } from "../UserPotentialTicketCartSystem.js";
 import LoginRequiredModal from "../../LoginRequiredModal/LoginRequiredModal.jsx";
 import {TicketTimer} from "../TicketTimer/TicketTimer.jsx";
-import {ticketBookingProcessingService} from "../TicketManagementService/TicketBookingProcessingService.js";
+import {ticketBookingProcessingService, maxTicketsInCart} from "../TicketManagementService/TicketBookingProcessingService.js";
 import {userAuthenticationService} from "../../UserAuthenticationService/UserAuthenticationService.js";
 
 const { Text } = Typography;
@@ -60,8 +60,8 @@ function UserPotentialTicketCartDrawer({cartState, removePotentialTicketFromCart
                         <Badge count={cartState.potentialTicketsList.length} size="small" color="#1677ff">
                             <ShoppingCartOutlined style={{ fontSize: 18 }} />
                         </Badge>
-                        <Text strong>Кошик квитків ({cartState.potentialTicketsList.length}/4)</Text>
-                        <Tooltip title="Обрані місця для одного замовлення (до 4 в одному кошику)">
+                        <Text strong>Кошик квитків ({cartState.potentialTicketsList.length}/{maxTicketsInCart})</Text>
+                        <Tooltip title={`Обрані місця для одного замовлення (до ${maxTicketsInCart} в одному кошику)`}>
                             <InfoCircleOutlined style={{ color: "#999" }} />
                         </Tooltip>
                     </Space>
@@ -137,7 +137,7 @@ function UserPotentialTicketCartDrawer({cartState, removePotentialTicketFromCart
                                 Оформити
                             </Button>
                             <Text type="secondary" className="cart-limit">
-                                Обмеження: максимум 4 квитки в кошику.
+                                Обмеження: максимум квитків у кошику — {maxTicketsInCart}.
                             </Text>
                         </div>
                     </div>

@@ -13,7 +13,7 @@ import {
 } from "./../UserPotentialTicketCartSystem.js";
 import LoginRequiredModal from "../../LoginRequiredModal/LoginRequiredModal.jsx";
 import {TicketTimer} from "../TicketTimer/TicketTimer.jsx";
-import {ticketBookingProcessingService} from "../TicketManagementService/TicketBookingProcessingService.js";
+import {ticketBookingProcessingService, maxTicketsInCart} from "../TicketManagementService/TicketBookingProcessingService.js";
 import {userAuthenticationService} from "../../UserAuthenticationService/UserAuthenticationService.js";
 
 const { Text, Title } = Typography;
@@ -167,7 +167,7 @@ function UserPotentialTicketCartPanel({ cartState, removePotentialTicketFromCart
                                 Оформити замовлення <ArrowRightOutlined />
                             </Button>
                             <Text type="secondary" style={{ display: 'block', marginTop: '8px' }}>
-                                Максимум 4 квитки в одному замовленні
+                                Максимум квитків в одному замовленні: {maxTicketsInCart}
                             </Text>
                         </div>
                     </div>
