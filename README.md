@@ -162,6 +162,7 @@ npm run lint      # перевірка ESLint
 | `VITE_SERVER_URL` | змінна середовища під час збірки | Адреса API. У Docker — `/api`; якщо не задана — `https://localhost:7230` |
 | `BACKEND_URL` | змінна середовища контейнера | Куди nginx проксує `/api/*` (за замовчуванням `http://backend:8080`) |
 | `EAGER_BOOKINGS_SEARCH_MODE` | `SystemUtils/ServerConnectionConfiguration/ProgramFunctioningConfiguration` | Завантажувати інформацію про місця одразу під час пошуку поїздів (`true`) чи окремим запитом (`false`) |
+| `ALLOW_PAST_DATES_IN_TRIP_SEARCH` | `SystemUtils/ServerConnectionConfiguration/ProgramFunctioningConfiguration` | Дозволити минулі дати в календарі форми пошуку на головній (`true` — для тестування на історичних рейсах, `false` — лише сьогодні й майбутнє) |
 
 Адреса API визначається в одному місці — `SystemUtils/ServerConnectionConfiguration/ConnectionConfiguration.js` (`SERVER_URL`).
 

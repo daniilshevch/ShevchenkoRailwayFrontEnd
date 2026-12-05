@@ -1,215 +1,284 @@
-﻿/* --- ОСНОВНИЙ КОНТЕЙНЕР ТА ШАПКА --- */
+﻿/* Усі стилі табло обмежені .board-container, щоб не впливати на інші сторінки
+   (компонент імпортується в main.jsx, тож його CSS завантажується для всього застосунку) */
 .board-container {
-    background-color: #1a1612;
+    --board-bg: #14171c;
+    --board-panel: rgba(255, 255, 255, 0.04);
+    --board-line: rgba(255, 255, 255, 0.08);
+    --board-muted: #8a93a3;
+    --board-yellow: #d4e157;
+    --board-orange: #ffa53b;
+
+    background:
+        radial-gradient(1200px 400px at 0% 0%, rgba(212, 225, 87, 0.07), transparent 60%),
+        var(--board-bg);
     border-radius: 24px;
-    padding: 30px;
+    padding: 32px;
     color: #fff;
-    font-family: 'Segoe UI', Roboto, sans-serif;
-    min-height: 500px;
-    margin-top: 30px;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    font-family: 'Inter', 'Segoe UI', sans-serif;
+    box-shadow: 0 24px 60px rgba(8, 17, 33, 0.35);
 }
 
-.board-header {
+/* --- Шапка --- */
+.board-container .board-header {
     display: flex;
     justify-content: space-between;
-    align-items: center; /* Повернено center як було */
-    margin-bottom: 10px;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 20px;
+    margin-bottom: 24px;
 }
 
-.station-title-in-schedule-board {
-    color: #fff !important;
-    margin: 0 !important;
-    display: inline-block;
-    margin-right: 15px !important;
+.board-container .board-station-label,
+.board-container .control-label,
+.board-container .clock-label {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--board-muted);
 }
 
-/* --- ГОДИННИКИ (Збережена структура, повернуті стилі) --- */
-.header-right {
+.board-container .board-station-title {
+    margin: 4px 0 0;
+    font-size: clamp(26px, 3.5vw, 40px);
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    color: #fff;
+}
+
+.board-container .clocks-container {
     display: flex;
-    align-items: center;
+    gap: 32px;
 }
 
-.clocks-container {
-    display: flex;
-    gap: 30px;
-}
-
-.clock-wrapper {
+.board-container .clock-wrapper {
     text-align: right;
 }
 
-.digital-clock {
-    margin: 0 !important;
-    font-family: 'Courier New', monospace;
-    /* Розмір за замовчуванням від Title level={2} як було в оригіналі */
-}
-
-.clock-label {
-    font-size: 10px;
-    font-weight: 800;
-    letter-spacing: 2px;
+.board-container .digital-clock {
     display: block;
-    margin-bottom: -5px;
-    text-transform: uppercase;
-}
-
-.clock-date {
-    font-size: 13px;
+    font-family: 'JetBrains Mono', 'Consolas', 'Courier New', monospace;
+    font-size: clamp(24px, 3vw, 34px);
     font-weight: 700;
-    opacity: 0.7;
+    line-height: 1.15;
+    font-variant-numeric: tabular-nums;
+}
+
+.board-container .clock-date {
     display: block;
-    margin-top: -5px;
-    color: white;
+    font-size: 13px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.55);
 }
 
-/* Кольори годинників */
-.live-theme .clock-label,
-.live-theme .digital-clock {
-    color: #d4e157 !important; /* Жовтий */
+.board-container .live-theme .clock-label,
+.board-container .live-theme .digital-clock {
+    color: var(--board-yellow);
 }
 
-.search-theme .clock-label,
-.search-theme .digital-clock {
-    color: #ff9800 !important; /* Помаранчевий */
+.board-container .search-theme .clock-label,
+.board-container .search-theme .digital-clock {
+    color: var(--board-orange);
 }
 
-/* --- ТАБЛИЦЯ ТА РЕЙСИ (Strictly Original) --- */
-.custom-board-table {
+/* --- Панель керування --- */
+.board-container .board-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 16px;
+    padding: 20px;
+    margin-bottom: 32px;
+    border-radius: 16px;
+    background: var(--board-panel);
+    border: 1px solid var(--board-line);
+}
+
+.board-container .control-item {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.board-container .control-station {
+    flex: 1 1 220px;
+}
+
+.board-container .board-select,
+.board-container .board-datepicker {
+    min-width: 200px;
     width: 100%;
 }
 
-.table-header {
-    display: flex;
-    color: #888;
-    font-size: 14px;
-    font-weight: 500;
-    padding-bottom: 10px;
-    border-bottom: 1px solid #333;
-    margin-bottom: 15px;
+.board-container .board-interval .ant-input-number-affix-wrapper {
+    width: 90px;
 }
 
-.table-row {
-    margin-bottom: 20px;
+/* Глобальне правило з CompactTripsSearchForm.css фарбує .ant-select-selector у #333 !important */
+.board-container .ant-select .ant-select-selector,
+.board-container .ant-select .ant-select-selection-search-input {
+    color: rgba(255, 255, 255, 0.88) !important;
 }
 
-.row-main-info {
-    display: flex;
-    font-size: 18px; /* Повернено 18px */
-    font-weight: 500; /* Повернено 500 */
-}
-
-/* Ширина колонок */
-.col-id { width: 15%; font-family: monospace; }
-.col-route { width: 55%; color: #d4e157; }
-.col-time { width: 20%; text-align: right; font-family: monospace; }
-.col-platform { width: 10%; text-align: right; }
-
-.delay-info {
-    color: #ff9800;
-    font-size: 16px;
-    padding-left: 15%;
-    margin-top: 5px;
-    font-style: italic;
-}
-
-.column-header {
-    font-size: 18px; /* Повернено 18px */
+.board-container .board-search-btn {
+    height: 42px;
+    padding: 0 22px;
+    border: none;
+    border-radius: 10px;
+    background: var(--board-yellow);
+    color: #14171c;
     font-weight: 800;
-    margin-bottom: 25px;
-    padding-bottom: 10px;
+    box-shadow: none;
+}
+
+.board-container .board-search-btn:not(:disabled):hover {
+    background: #e6ee9c;
+    color: #14171c;
+}
+
+/* --- Колонки та рядки --- */
+.board-container .column-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
     border-bottom: 2px solid;
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
 }
 
-.departure-color, .departure-theme { color: #d4e157; border-color: #d4e157; }
-.arrival-color, .arrival-theme { color: #ff9800; border-color: #ff9800; }
+.board-container .departure-theme { color: var(--board-yellow); border-color: var(--board-yellow); }
+.board-container .arrival-theme { color: var(--board-orange); border-color: var(--board-orange); }
 
-.icon-rotate-180 {
-    transform: rotate(90deg);
+.board-container .custom-board-table {
+    width: 100%;
 }
 
-/* --- ПАНЕЛЬ КЕРУВАННЯ (Original sizes and colors) --- */
-.board-controls {
-    background: rgba(255, 255, 255, 0.05);
-    padding: 20px;
-    border-radius: 16px;
-    margin-bottom: 30px;
-    border: 1px solid rgba(255, 255, 255, 0.1);
+.board-container .table-header {
+    display: flex;
+    padding: 0 12px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: var(--board-muted);
 }
 
-.control-item {
+.board-container .table-row {
+    padding: 12px;
+    border-radius: 10px;
+    transition: background 0.2s;
+}
+
+.board-container .table-row:nth-child(odd) {
+    background: rgba(255, 255, 255, 0.03);
+}
+
+.board-container .table-row:hover {
+    background: rgba(255, 255, 255, 0.07);
+}
+
+.board-container .row-main-info {
+    display: flex;
+    align-items: baseline;
+    font-size: 17px;
+    font-weight: 500;
+}
+
+.board-container .col-id { width: 16%; font-family: 'Consolas', monospace; font-weight: 700; }
+.board-container .col-route { width: 54%; padding-right: 12px; color: #fff; }
+.board-container .table-header .col-route { color: inherit; }
+.board-container .col-time { width: 18%; text-align: right; font-family: 'Consolas', monospace; font-weight: 700; font-variant-numeric: tabular-nums; }
+.board-container .col-platform { width: 12%; text-align: right; color: var(--board-muted); }
+
+.board-container .departure-color { color: var(--board-yellow); }
+.board-container .arrival-color { color: var(--board-orange); }
+
+.board-container .delay-info {
+    margin-top: 4px;
+    padding-left: 16%;
+    font-size: 14px;
+    font-style: italic;
+    color: var(--board-orange);
+}
+
+/* --- Порожній стан і помилка --- */
+.board-container .board-state {
     display: flex;
     flex-direction: column;
-    gap: 5px;
-}
-
-.control-label {
-    color: #888;
-    font-size: 11px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-}
-
-/* --- КНОПКИ --- */
-.board-search-btn {
-    height: 50px !important;
-    background: #d4e157 !important;
-    color: #000 !important;
-    font-weight: 800 !important;
-    border: none !important;
-    border-radius: 8px !important;
-    margin-top: 20px;
-}
-
-.board-search-btn:hover {
-    background: #e6ee9c !important;
-    transform: translateY(-2px);
-    transition: all 0.2s;
-}
-
-
-.dark-select,
-.dark-datepicker,
-.ant-input-number {
-    min-width: 180px;
-}
-
-.ant-picker.dark-datepicker,
-.ant-select.dark-select .ant-select-selector,
-.ant-input-number {
-    background-color: #3d352e !important; /* Повернено твій коричневий фон */
-    border: 1px solid #666 !important;
-    color: white !important;
-    transition: all 0.3s ease;
-}
-
-.ant-picker.dark-datepicker:hover,
-.ant-select.dark-select:hover .ant-select-selector,
-.ant-input-number:hover {
-    border-color: #d4e157 !important;
-    background-color: #453e38 !important;
-}
-
-.ant-picker.dark-datepicker input,
-.ant-select.dark-select,
-.ant-input-number-input {
-    color: white !important;
-}
-
-.ant-input-number-handler-wrap {
-    background: #444 !important;
-}
-
-/* --- ФУТЕР --- */
-.board-footer {
-    margin-top: 30px;
+    align-items: center;
+    gap: 10px;
+    padding: 36px 16px;
+    border-radius: 12px;
+    border: 1px dashed var(--board-line);
+    color: var(--board-muted);
+    font-size: 15px;
     text-align: center;
-    border-top: 1px solid #333;
-    padding-top: 20px;
 }
 
-.footer-info {
-    color: #555;
+.board-container .board-state-icon {
+    font-size: 26px;
+}
+
+.board-container .board-state-icon.warning {
+    color: var(--board-orange);
+}
+
+/* --- Футер --- */
+.board-container .board-footer {
+    margin-top: 28px;
+    padding-top: 18px;
+    border-top: 1px solid var(--board-line);
+    text-align: center;
     font-size: 12px;
+    color: #626b7a;
+}
+
+@media (max-width: 600px) {
+    .board-container {
+        padding: 20px 16px;
+        border-radius: 18px;
+    }
+
+    .board-container .clocks-container {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .board-container .clock-wrapper {
+        text-align: left;
+    }
+
+    .board-container .board-controls {
+        padding: 16px;
+    }
+
+    .board-container .control-item,
+    .board-container .board-search-btn {
+        width: 100%;
+    }
+
+    .board-container .board-interval {
+        display: flex;
+    }
+
+    .board-container .board-interval .ant-input-number-affix-wrapper {
+        flex: 1;
+        width: auto;
+    }
+
+    .board-container .row-main-info {
+        flex-wrap: wrap;
+        font-size: 15px;
+    }
+
+    .board-container .col-id { width: 30%; }
+    .board-container .col-route { order: 3; width: 100%; margin-top: 4px; font-size: 14px; color: rgba(255, 255, 255, 0.8); }
+    .board-container .col-time { width: 45%; }
+    .board-container .col-platform { width: 25%; }
+    .board-container .table-header .col-route { display: none; }
 }

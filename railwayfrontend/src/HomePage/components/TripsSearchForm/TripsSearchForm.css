@@ -1,71 +1,67 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
-
-/* --- Основний контейнер (Ефект скла) --- */
+/* --- Картка форми (матове скло) --- */
 .trips-search-form {
-    position: absolute;
-    top: 45%;
-    left: 15%;
-    transform: translate(-50%, -50%);
-    z-index: 10;
-
-    /* Матове скло */
-    background: rgba(255, 255, 255, 0.92);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-
-    padding: 32px;
-    border-radius: 20px;
-    max-width: 420px;
+    position: relative;
     width: 100%;
-
-    /* Глибока тінь */
+    padding: 32px;
+    border-radius: 24px;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
     box-shadow:
-            0 20px 40px rgba(0, 0, 0, 0.1),
-            0 5px 15px rgba(0, 0, 0, 0.05),
-            inset 0 0 0 1px rgba(255, 255, 255, 0.5);
-
-    font-family: 'Inter', sans-serif;
-    transition: all 0.3s ease;
-}
-
-.form-header h3 {
-    margin: 0 0 24px 0;
-    font-size: 26px;
-    font-weight: 700;
-    color: #1a1a1a;
+            0 30px 60px rgba(8, 17, 33, 0.35),
+            inset 0 0 0 1px rgba(255, 255, 255, 0.6);
+    font-family: 'Inter', 'Segoe UI', sans-serif;
     text-align: left;
-    letter-spacing: -0.5px;
 }
 
-/* --- Стилізація полів вводу --- */
+.form-header {
+    margin-bottom: 22px;
+}
+
+.form-title {
+    margin: 0 0 4px;
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    color: #0f1b2d;
+}
+
+.form-subtitle {
+    margin: 0;
+    font-size: 14px;
+    color: #5b6b82;
+}
+
+/* --- Поля вводу --- */
+.trips-search-form .ant-form-item {
+    margin-bottom: 16px;
+}
+
 .trips-search-form .ant-form-item-label > label {
     font-weight: 600;
-    font-size: 14px;
+    font-size: 13px;
     color: #4a5568;
-    margin-bottom: 4px;
 }
 
 .trips-search-form .ant-input-affix-wrapper,
 .trips-search-form .ant-picker {
-    background-color: #f7f9fc;
+    background-color: #f4f6fa;
     border: 1px solid transparent;
-    border-radius: 12px;
     padding: 10px 16px;
-    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: background-color 0.2s, border-color 0.2s, box-shadow 0.2s;
 }
 
-/* Ховер та Фокус на полях */
 .trips-search-form .ant-input-affix-wrapper:hover,
 .trips-search-form .ant-picker:hover {
     background-color: #fff;
-    border-color: #d9d9d9;
+    border-color: #d0d7e2;
 }
 
 .trips-search-form .ant-input-affix-wrapper-focused,
 .trips-search-form .ant-picker-focused {
     background-color: #fff;
-    border-color: #0052cc; /* Глибокий синій */
-    box-shadow: 0 0 0 4px rgba(0, 82, 204, 0.1);
+    border-color: #0052cc;
+    box-shadow: 0 0 0 4px rgba(0, 82, 204, 0.12);
 }
 
 .trips-search-form input {
@@ -79,153 +75,175 @@
     color: #a0aec0;
     font-size: 18px;
     margin-right: 8px;
-    transition: color 0.3s;
+    transition: color 0.2s;
 }
 
-/* Коли поле активне, іконка синіє */
 .trips-search-form .ant-input-affix-wrapper-focused .input-icon,
 .trips-search-form .ant-picker-focused .input-icon {
     color: #0052cc;
 }
 
-/* --- Кнопка Swap (Зміни місць) --- */
-.stations-container {
+/* AutoComplete за замовчуванням має фіксовану висоту 32px, а наше поле вище,
+   тому без цього поле вилазить за обгортку і перекриває текст помилки */
+.trips-search-form .ant-select-auto-complete,
+.trips-search-form .ant-select-auto-complete .ant-select-selector {
+    height: auto !important;
+}
+
+/* --- Кнопка «поміняти станції місцями»: у рядку підпису «Куди», праворуч --- */
+.destination-field {
     position: relative;
-    display: flex;
-    flex-direction: column;
-    gap: 0;
 }
 
-.swap-row {
+.trips-search-form .trip-search-swap-btn {
     position: absolute;
-    right: -10px;
-    top: 55%;
-    transform: translateY(-80%);
-    z-index: 20;
-}
-
-.swap-button {
-    background: #fff;
-    border: 1px solid #e2e8f0;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    top: -6px;
+    right: 0;
+    z-index: 2;
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 1px solid #d6e2f5;
+    border-radius: 10px;
+    background: #eef4ff;
     color: #0052cc;
-    width: 40px;
-    height: 40px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    font-size: 16px;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s, border-color 0.2s, box-shadow 0.2s;
 }
 
-.swap-button:hover {
-    border-color: #0052cc;
+.trips-search-form .trip-search-swap-btn .anticon {
+    transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.trips-search-form .trip-search-swap-btn:hover,
+.trips-search-form .trip-search-swap-btn:focus-visible {
     background: #0052cc;
+    border-color: #0052cc;
     color: #fff;
+    box-shadow: 0 6px 14px rgba(0, 82, 204, 0.3);
+    outline: none;
+}
+
+.trips-search-form .trip-search-swap-btn:hover .anticon,
+.trips-search-form .trip-search-swap-btn:focus-visible .anticon {
     transform: rotate(180deg);
-    box-shadow: 0 6px 16px rgba(0, 82, 204, 0.3);
 }
 
-/* --- Головна кнопка пошуку --- */
-.search-submit-btn {
-    margin-top: 12px;
-    height: 52px;
-    border-radius: 12px;
-    font-weight: 600;
-    font-size: 16px;
-    background: linear-gradient(135deg, #0052cc 0%, #003d99 100%);
-    border: none;
-    box-shadow: 0 8px 20px rgba(0, 82, 204, 0.25);
-    letter-spacing: 0.5px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
+.trips-search-form .trip-search-swap-btn:active {
+    transform: scale(0.94);
 }
 
-.search-submit-btn:hover {
-    background: linear-gradient(135deg, #0065ff 0%, #0052cc 100%);
-    transform: translateY(-2px);
-    box-shadow: 0 12px 24px rgba(0, 82, 204, 0.35);
-}
-
-.trips-autocomplete-dropdown .ant-select-dropdown {
-    padding: 8px; /* Відступ обгортки */
-    border-radius: 12px;
-    box-shadow: 0 10px 40px rgba(0,0,0,0.15);
-}
-
-/* Стиль кожного рядка (звичайний) */
-.trips-autocomplete-dropdown .ant-select-item-option {
-    padding: 12px 16px !important; /* ВЕРТИКАЛЬНИЙ ВІДСТУП: робить рядок "ширшим" */
-    font-size: 15px !important;    /* Нормальний розмір шрифту (було 10px) */
-    font-weight: 500;
-    color: #333;
-    border-radius: 8px;
-    margin-bottom: 4px; /* Відступ між пунктами */
-    transition: all 0.2s ease;
-
-    /* Центрування тексту по вертикалі */
-    display: flex;
-    align-items: center;
-    min-height: 48px; /* Гарантована мінімальна висота */
-}
-
-/* АКТИВНИЙ ЕЛЕМЕНТ (наведення мишкою) */
-.trips-autocomplete-dropdown .ant-select-item-option-active {
-    background-color: #e6f7ff !important;
-    color: #0052cc !important;
-    font-weight: 600;
-    /* height: 30px; <--- ЦЕ БУЛО ЗАЙВЕ, видаляємо */
-}
-
-/* ОБРАНИЙ ЕЛЕМЕНТ */
-.trips-autocomplete-dropdown .ant-select-item-option-selected {
-    background-color: #daedff !important;
-    color: #003eb3 !important;
+/* --- Кнопка пошуку --- */
+.trips-search-form .search-submit-btn {
+    margin-top: 6px;
+    height: 54px;
     font-weight: 700;
-}
-
-
-/* --- Кнопка Пошуку (Fix мигання) --- */
-.search-submit-btn {
-    margin-top: 12px;
-    height: 52px;
-    border-radius: 12px;
-    font-weight: 600;
     font-size: 16px;
-
-    /* Градієнт */
+    letter-spacing: 0.3px;
     background: linear-gradient(135deg, #0052cc 0%, #003d99 100%);
     border: none;
-    box-shadow: 0 8px 20px rgba(0, 82, 204, 0.25);
-    letter-spacing: 0.5px;
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-
-    /* Прибираємо перехід кольору, залишаємо тільки тінь і рух */
+    box-shadow: 0 10px 24px rgba(0, 82, 204, 0.3);
     transition: transform 0.2s, box-shadow 0.2s;
 }
 
-/* Прибираємо стандартну анімацію "хвилі" Ant Design, яка викликає глюки */
-.search-submit-btn::after {
+.trips-search-form .search-submit-btn::after {
     display: none !important;
 }
 
-/* Ховер */
-.search-submit-btn:hover {
+.trips-search-form .search-submit-btn:not(:disabled):hover {
     background: linear-gradient(135deg, #0065ff 0%, #0052cc 100%);
     transform: translateY(-2px);
-    box-shadow: 0 12px 24px rgba(0, 82, 204, 0.35);
+    box-shadow: 0 14px 28px rgba(0, 82, 204, 0.38);
 }
 
-/* Активний стан (коли натиснули) - щоб не ставала білою/синьою */
-.search-submit-btn:active,
-.search-submit-btn:focus {
-    background: linear-gradient(135deg, #003d99 0%, #002966 100%) !important;
+.trips-search-form .search-submit-btn:not(:disabled):active {
+    background: linear-gradient(135deg, #003d99 0%, #002966 100%);
     transform: translateY(0);
-    color: white !important; /* Щоб текст не міняв колір */
     box-shadow: 0 4px 10px rgba(0, 82, 204, 0.2);
+}
+
+/* --- Популярні напрямки --- */
+.popular-routes {
+    margin-top: 20px;
+    padding-top: 18px;
+    border-top: 1px solid #e3e8f0;
+}
+
+.popular-routes-label {
+    display: block;
+    margin-bottom: 10px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: #8492a6;
+}
+
+.popular-routes-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.popular-route-chip {
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid #d6e2f5;
+    background: #eef4ff;
+    color: #0052cc;
+    font: 600 13px 'Inter', 'Segoe UI', sans-serif;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.popular-route-chip:hover,
+.popular-route-chip:focus-visible {
+    background: #0052cc;
+    border-color: #0052cc;
+    color: #fff;
+    outline: none;
+}
+
+/* --- Випадний список станцій (рендериться в body) --- */
+.trips-autocomplete-dropdown.ant-select-dropdown {
+    padding: 8px;
+    border-radius: 14px;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.15);
+}
+
+.trips-autocomplete-dropdown .ant-select-item-option {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 10px 14px;
+    margin-bottom: 2px;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 500;
+    color: #333;
+}
+
+.trips-autocomplete-dropdown .ant-select-item-option-active {
+    background-color: #eef4ff !important;
+    color: #0052cc;
+}
+
+.trips-autocomplete-dropdown .ant-select-item-option-selected {
+    background-color: #dce8ff !important;
+    color: #003d99;
+    font-weight: 700;
+}
+
+@media (max-width: 600px) {
+    .trips-search-form {
+        padding: 24px 20px;
+        border-radius: 20px;
+    }
+
+    .form-title {
+        font-size: 22px;
+    }
 }

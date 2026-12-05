@@ -1,74 +1,64 @@
 ﻿import React from 'react';
-import { Row, Col, Typography, Space, Divider } from 'antd';
 import {
     GithubOutlined,
     LinkedinOutlined,
     SendOutlined,
     MailOutlined,
-    PhoneOutlined,
-    RocketOutlined
+    PhoneOutlined
 } from '@ant-design/icons';
 import { Link } from 'react-router-dom';
 import './Footer.css';
-
-const { Title, Text } = Typography;
 
 const Footer = () => {
     return (
         <footer className="footer-wrapper">
             <div className="footer-container">
-                <Row gutter={[32, 32]} justify="space-between">
-                    {/* Секція Бренду */}
-                    <Col xs={24} sm={12} md={8}>
+                <div className="footer-grid">
+                    <div className="footer-brand-block">
                         <div className="footer-brand">
-                            <RocketOutlined className="footer-logo-icon" />
-                            <Title level={3} className="footer-brand-name">Shevchenko Railway</Title>
+                            <img src="/background_images/44.png" alt="" className="footer-logo" />
+                            <span className="footer-brand-name">Shevchenko Railway</span>
                         </div>
-                        <Text className="footer-slogan">
-                            Перша приватна залізнична компанія України. <br />
+                        <p className="footer-slogan">
+                            Перша приватна залізнична компанія України.
                             Комфорт, безпека та сучасні технології у кожній подорожі.
-                        </Text>
-                    </Col>
+                        </p>
+                    </div>
 
-                    {/* Секція Навігації */}
-                    <Col xs={12} sm={6} md={4}>
-                        <Title level={5} className="footer-title">Пасажирам</Title>
-                        <Space direction="vertical" className="footer-links">
-                            <Link to="/#ticket-search">Пошук квитків</Link>
-                            <Link to="/#schedule-board">Розклад руху</Link>
-                            <Link to="/services">Послуги</Link>
-                            <Link to="/user-ticket-bookings/active">Мої квитки</Link>
-                        </Space>
-                    </Col>
+                    <nav aria-labelledby="footer-passengers">
+                        <h2 id="footer-passengers" className="footer-title">Пасажирам</h2>
+                        <ul className="footer-links">
+                            <li><Link to="/#ticket-search">Пошук квитків</Link></li>
+                            <li><Link to="/#schedule-board">Розклад руху</Link></li>
+                            <li><Link to="/#services">Сервіси</Link></li>
+                            <li><Link to="/user-ticket-bookings/active">Мої квитки</Link></li>
+                        </ul>
+                    </nav>
 
-                    {/* Секція Контактів */}
-                    <Col xs={12} sm={6} md={5}>
-                        <Title level={5} className="footer-title">Допомога</Title>
-                        <Space direction="vertical" className="footer-contacts">
-                            <Text><PhoneOutlined /> +38 066 343 99 44</Text>
-                            <Text><MailOutlined />shevchenkorailway@gmail.com</Text>
-                            <Text><SendOutlined /> Telegram-бот</Text>
-                        </Space>
-                    </Col>
+                    <div>
+                        <h2 className="footer-title">Допомога</h2>
+                        <ul className="footer-links footer-contacts">
+                            <li><a href="tel:+380663439944"><PhoneOutlined /> +38 066 343 99 44</a></li>
+                            <li><a href="mailto:shevchenkorailway@gmail.com"><MailOutlined /> shevchenkorailway@gmail.com</a></li>
+                            <li><span><SendOutlined /> Telegram-бот</span></li>
+                        </ul>
+                    </div>
 
-                    {/* Секція Соцмереж та Розробника */}
-                    <Col xs={24} md={5}>
-                        <Title level={5} className="footer-title">Стежте за нами</Title>
-                        <Space size="large" className="footer-socials">
-                            <a href="https://github.com" target="_blank" rel="noreferrer"><GithubOutlined /></a>
-                            <a href="https://linkedin.com" target="_blank" rel="noreferrer"><LinkedinOutlined /></a>
-                        </Space>
-                    </Col>
-                </Row>
-
-                <Divider className="footer-divider" />
+                    <div>
+                        <h2 className="footer-title">Стежте за нами</h2>
+                        <div className="footer-socials">
+                            <a href="https://github.com" target="_blank" rel="noreferrer" aria-label="GitHub"><GithubOutlined /></a>
+                            <a href="https://linkedin.com" target="_blank" rel="noreferrer" aria-label="LinkedIn"><LinkedinOutlined /></a>
+                        </div>
+                    </div>
+                </div>
 
                 <div className="footer-bottom">
-                    <Text style = {{color: "white"}}>© 2026 Shevchenko Railway. Всі права захищені.</Text>
-                    <Space split={<Divider type="vertical" />} className="footer-bottom-links">
-                        <Text type style = {{color: "white"}}>Політика конфіденційності</Text>
-                        <Text type style = {{color: "white"}}>Публічна оферта</Text>
-                    </Space>
+                    <span>© {new Date().getFullYear()} Shevchenko Railway. Всі права захищені.</span>
+                    <div className="footer-bottom-links">
+                        <span>Політика конфіденційності</span>
+                        <span>Публічна оферта</span>
+                    </div>
                 </div>
             </div>
         </footer>

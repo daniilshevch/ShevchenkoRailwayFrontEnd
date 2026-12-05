@@ -4,7 +4,8 @@
 import {userAuthenticationService} from "../../UserAuthenticationService/UserAuthenticationService.js";
 import {SERVER_URL} from "../../ServerConnectionConfiguration/ConnectionConfiguration.js";
 
-const maxTicketsInCart = 40;
+// Максимальна кількість квитків у кошику (одному замовленні); тексти кошика беруть число звідси
+export const maxTicketsInCart = 4;
 class TicketBookingProcessingService {
     GET_POTENTIAL_TICKET_CART_FROM_STORAGE(potentialTicketCartDispatch) {
         try {
