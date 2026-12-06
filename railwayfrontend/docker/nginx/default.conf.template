@@ -10,7 +10,14 @@ server {
 
     # API: /api/<шлях> -> ${BACKEND_URL}/<шлях> (префікс /api зрізається)
     location /api/ {
-        proxy_pass ${BACKEND_URL}/;
+        # Адреса бекенду через змінну: DNS-ім'я резолвиться під час запиту (через DNS docker),
+        # а не один раз при старті nginx. Інакше після перестворення контейнерів nginx
+        # може слати запити на стару IP-адресу (вже зайняту іншим контейнером) і віддавати 502.
+        resolver 127.0.0.11 valid=10s ipv6=off;
+        set $backend_upstream ${BACKEND_URL};
+        rewrite ^/api/(.*)$ /$1 break;
+        proxy_pass $backend_upstream;
+
         proxy_http_version 1.1;
         proxy_set_header Host               $http_host;
         proxy_set_header X-Forwarded-For    $proxy_add_x_forwarded_for;
