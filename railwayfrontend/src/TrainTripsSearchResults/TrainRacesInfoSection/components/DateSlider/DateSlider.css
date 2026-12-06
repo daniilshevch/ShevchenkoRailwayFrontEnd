@@ -34,9 +34,11 @@
     gap: 4px;
 }
 
+/* Без transition на фоні: під час руху синю мітку малює thumb, а після зупинки фон обраного дня
+   має з'явитися миттєво на тому ж місці — інакше видно «блимання» в кінці анімації */
 .date-strip__segmented .ant-segmented-item {
     border-radius: 12px;
-    transition: background 0.2s, color 0.2s;
+    transition: none;
 }
 
 .date-strip__segmented .ant-segmented-item:hover:not(.ant-segmented-item-selected) {
@@ -51,6 +53,7 @@
 
 .date-strip__segmented .ant-segmented-thumb {
     border-radius: 12px;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1) !important;
     background: #0052cc !important;
     box-shadow: 0 6px 16px rgba(0, 82, 204, 0.3);
 }
@@ -88,9 +91,18 @@
     color: #7a879c;
 }
 
-.date-strip__segmented .ant-segmented-item-selected .date_pill_day_number,
-.date-strip__segmented .ant-segmented-item-selected .date_pill_weekday {
+/* Колір тексту прив'язаний до вибраної радіокнопки (вона змінюється одразу після кліку),
+   а не до класу -item-selected (той з'являється лише після анімації). Затримка — щоб текст
+   побілів, коли мітка вже під ним, а не на світлому фоні. */
+.date_pill_day_number,
+.date_pill_weekday {
+    transition: color 0.15s ease;
+}
+
+.date-strip__segmented .ant-segmented-item-input:checked + .ant-segmented-item-label .date_pill_day_number,
+.date-strip__segmented .ant-segmented-item-input:checked + .ant-segmented-item-label .date_pill_weekday {
     color: #fff;
+    transition: color 0.15s ease 0.12s;
 }
 
 /* На вузьких екранах стрічку можна гортати пальцем */

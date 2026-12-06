@@ -60,6 +60,11 @@ function TrainTripsSearchResultsPage() {
         return trainSearchService.FILTER_TRIPS(trainTripsList, showTrainsWithoutFreePlaces);
     }, [trainTripsList, showTrainsWithoutFreePlaces]);
 
+    // Під час зміни дати старі картки лишаються на місці (притушені), доки не прийдуть нові,
+    // щоб сторінка не «стрибала» через підміну списку на спінер. Спінер — лише коли показати ще нічого.
+    const isRefreshing = loading && displayedTrains.length > 0;
+    const showLoader = loading && !isRefreshing;
+
     const startStationUkrainian = stationTitleIntoUkrainian(start);
     const endStationUkrainian = stationTitleIntoUkrainian(end);
     const formattedDepartureDate = dayjs(departureDate).isValid() ? dayjs(departureDate).format('dddd, D MMMM YYYY') : '';
@@ -115,8 +120,10 @@ function TrainTripsSearchResultsPage() {
                             {formattedDepartureDate && (
                                 <span className="trips-hero-date"><CalendarOutlined /> {formattedDepartureDate}</span>
                             )}
-                            {!loading && (
-                                <span className="trips-hero-count">{formatTrainsCount(displayedTrains.length)}</span>
+                            {!showLoader && (
+                                <span className={`trips-hero-count${isRefreshing ? ' is-refreshing' : ''}`}>
+                                    {formatTrainsCount(displayedTrains.length)}
+                                </span>
                             )}
                         </div>
                     </div>
@@ -141,18 +148,20 @@ function TrainTripsSearchResultsPage() {
             </section>
             <main className="train-cards-container">
                 <h2 className="train-cards-container-header">Знайдені поїзди</h2>
-                {loading ? (
+                {showLoader ? (
                     <div className="loader-center">
                         <Spin indicator={antIcon} />
                     </div>
                 ) : displayedTrains.length > 0 ? (
-                    displayedTrains.map(train => (
-                        <TrainTripCard
-                            key={train.train_race_id}
-                            train={train}
-                            showWithoutFreePlaces={showTrainsWithoutFreePlaces}
-                        />
-                    ))
+                    <div className={`train-cards-list${isRefreshing ? ' is-refreshing' : ''}`} aria-busy={isRefreshing}>
+                        {displayedTrains.map(train => (
+                            <TrainTripCard
+                                key={train.train_race_id}
+                                train={train}
+                                showWithoutFreePlaces={showTrainsWithoutFreePlaces}
+                            />
+                        ))}
+                    </div>
                 ) : renderNoResultsMessage()}
             </main>
         </div>

@@ -132,6 +132,27 @@
     color: #5b6b86;
 }
 
+.train-cards-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    transition: opacity 0.2s ease;
+}
+
+/* Нові дані ще вантажаться: старі картки притушені й некликабельні, висота сторінки не змінюється */
+.train-cards-list.is-refreshing {
+    opacity: 0.45;
+    pointer-events: none;
+}
+
+.trips-hero-count {
+    transition: opacity 0.2s ease;
+}
+
+.trips-hero-count.is-refreshing {
+    opacity: 0.5;
+}
+
 .loader-center {
     display: flex;
     justify-content: center;
