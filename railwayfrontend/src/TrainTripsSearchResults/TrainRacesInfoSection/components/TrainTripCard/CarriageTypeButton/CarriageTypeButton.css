@@ -1,44 +1,76 @@
-﻿.carriage-type-card-for-race {
-    margin-right: 10px;
-    margin-left: 0;
-    margin-top: 10px;
+/* Блок типу вагона: назва (клікабельна), вільні місця, ціна «від», нижче — класи вагонів */
+.carriage-type-card-for-race {
     flex: 1 1 300px;
-    max-width: 375px;
-    background-color: #fafafa;
+    max-width: 440px;
+    display: flex;
+    flex-direction: column;
+    border-radius: 16px;
+    border: 1px solid #e3e9f3;
+    background: #f8fafd;
+    overflow: hidden;
+    transition: border-color 0.2s, box-shadow 0.2s;
 }
+
+.carriage-type-card-for-race:hover {
+    border-color: #b8c9e6;
+    box-shadow: 0 8px 20px rgba(11, 31, 68, 0.08);
+}
+
 .card-title-header {
     display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
     justify-content: space-between;
-    align-items: center;
-    width: 100%;
+    gap: 4px 10px;
+    padding: 12px 14px;
 }
 
 .card-title-clickable {
+    padding: 0;
+    border: none;
+    background: none;
+    font: 800 16px 'Inter', 'Segoe UI', sans-serif;
+    color: #0052cc;
     cursor: pointer;
-    margin-bottom: 0 !important;
-    color: #1677ff !important;
 }
+
 .card-title-clickable:hover {
-    text-decoration: none;
-    font-weight: bold;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.card-title-clickable:focus-visible {
+    outline: 2px solid #0052cc;
+    outline-offset: 3px;
+    border-radius: 4px;
+}
+
+.card-title-places {
+    font-size: 13px;
+    color: #7a879c;
+    white-space: nowrap;
+}
+
+.card-title-places strong {
+    color: #0b1f44;
 }
 
 .card-title-price {
-    font-weight: bold;
-    font-size: 16px;
-    color: #333;
+    font-size: 17px;
+    font-weight: 800;
+    color: #0b1f44;
+    white-space: nowrap;
+}
+
+.card-title-price small {
+    font-size: 12px;
+    font-weight: 600;
+    color: #7a879c;
 }
 
 .subclass-tags-wrapper {
     display: flex;
     flex-wrap: wrap;
-    gap: 0;
-}
-.carriage-type-card-for-race .ant-card-body {
-    padding: 0;
-}
-.carriage-type-card-for-race .ant-card-head {
-    min-height: auto;
-    padding-top: 10px;
-    padding-bottom: 10px;
+    gap: 6px;
+    padding: 0 10px 10px;
 }

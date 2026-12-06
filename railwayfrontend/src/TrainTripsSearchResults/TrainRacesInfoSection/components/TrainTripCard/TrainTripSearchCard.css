@@ -1,0 +1,308 @@
+/* Картка поїзда в результатах пошуку (класи tsc-*).
+   Ідея картки та сама: стрічки в кутах, час зліва/справа, тривалість зі спідометром по центру,
+   маршрут із кнопками, нижче — типи вагонів із кольоровими класами. */
+.tsc-card {
+    position: relative;
+    padding: 0 28px 24px;
+    border-radius: 20px;
+    background: #fff;
+    border: 1px solid #e3e9f3;
+    box-shadow: 0 10px 30px rgba(11, 31, 68, 0.07);
+    font-family: 'Inter', 'Segoe UI', sans-serif;
+    color: #0b1f44;
+    transition: box-shadow 0.25s, transform 0.25s;
+}
+
+.tsc-card:hover {
+    box-shadow: 0 18px 44px rgba(11, 31, 68, 0.13);
+    transform: translateY(-2px);
+}
+
+/* --- СТРІЧКИ В КУТАХ --- */
+.tsc-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin: -1px -29px 0;
+    min-height: 34px;
+}
+
+.tsc-ribbon {
+    display: flex;
+    overflow: hidden;
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1;
+    color: #fff;
+}
+
+.tsc-ribbon-left {
+    border-radius: 20px 0 14px 0;
+}
+
+.tsc-ribbon-right {
+    margin-left: auto;
+    border-radius: 0 20px 0 14px;
+}
+
+.tsc-ribbon-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 14px;
+    white-space: nowrap;
+}
+
+.tsc-ribbon-number {
+    background: #2f54eb;
+    letter-spacing: 0.3px;
+}
+
+.tsc-ribbon-class {
+    min-width: 34px;
+    justify-content: center;
+}
+
+.tsc-ribbon-class-s { background: #722ed1; }
+.tsc-ribbon-class-a { background: #f5222d; }
+.tsc-ribbon-class-b { background: #52c41a; }
+.tsc-ribbon-class-c { background: #1677ff; }
+.tsc-ribbon-class-default { background: #8c8c8c; }
+
+.tsc-ribbon-branded {
+    background: linear-gradient(90deg, #fa8c16, #ffa940);
+}
+
+.tsc-ribbon-fastest {
+    background: #13c2c2;
+}
+
+.tsc-ribbon-cheapest {
+    background: #722ed1;
+}
+
+/* --- ЧАС І ТРИВАЛІСТЬ --- */
+.tsc-times {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: 16px;
+    margin-top: 10px;
+}
+
+/* Лінія маршруту між відправленням і прибуттям; центр картки її перекриває */
+.tsc-times::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 24%;
+    right: 24%;
+    border-top: 2px dashed #cfd9ea;
+}
+
+.tsc-time-block {
+    position: relative;
+    text-align: center;
+}
+
+.tsc-time-label {
+    display: block;
+    margin-bottom: 2px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: #8a97ad;
+}
+
+.tsc-time {
+    font-size: 32px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+}
+
+.tsc-date {
+    margin-top: 2px;
+    font-size: 15px;
+    color: #5b6b86;
+}
+
+.tsc-station {
+    margin-top: 6px;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.tsc-journey {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0 18px;
+    background: #fff;
+}
+
+.tsc-duration {
+    margin-bottom: 4px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: #e8f0ff;
+    font-size: 15px;
+    font-weight: 800;
+    color: #0052cc;
+    white-space: nowrap;
+}
+
+/* --- МАРШРУТ --- */
+.tsc-route-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    justify-items: center;
+    gap: 16px;
+    margin-top: 12px;
+}
+
+.tsc-route-button.ant-btn {
+    height: 38px;
+    padding: 0 16px;
+    border-radius: 10px;
+    border-color: #dbe3ef;
+    font-weight: 700;
+    color: #0b1f44;
+}
+
+.tsc-route-button.ant-btn:hover {
+    border-color: #0052cc;
+    color: #0052cc;
+}
+
+.tsc-route-button .anticon {
+    color: #0052cc;
+}
+
+.tsc-full-route {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    border-radius: 999px;
+    background: #f2f5fa;
+    font-size: 15px;
+    font-weight: 500;
+    text-align: center;
+}
+
+.tsc-full-route strong {
+    font-weight: 800;
+}
+
+/* --- ВАГОНИ --- */
+.tsc-carriages {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 14px;
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px solid #edf1f7;
+}
+
+.tsc-carriages:empty {
+    display: none;
+}
+
+/* Планшет */
+@media (max-width: 900px) {
+    .tsc-card {
+        padding: 0 20px 20px;
+    }
+
+    .tsc-header {
+        margin: -1px -21px 0;
+    }
+
+    .tsc-times::before {
+        display: none;
+    }
+
+    .tsc-time {
+        font-size: 26px;
+    }
+
+    .tsc-station {
+        font-size: 16px;
+    }
+
+    .tsc-route-row {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .tsc-full-route {
+        grid-column: 1 / -1;
+        grid-row: 1;
+    }
+}
+
+/* Телефон: стрічки переносяться, час — у два стовпці, спідометр під ними */
+@media (max-width: 600px) {
+    .tsc-card {
+        padding: 0 14px 16px;
+        border-radius: 16px;
+    }
+
+    .tsc-header {
+        flex-wrap: wrap;
+        margin: -1px -15px 0;
+    }
+
+    .tsc-ribbon-left {
+        border-radius: 16px 0 12px 0;
+    }
+
+    .tsc-ribbon-right {
+        border-radius: 12px 0 12px 12px;
+        margin-right: 8px;
+        margin-top: 8px;
+    }
+
+    .tsc-ribbon-item {
+        padding: 8px 10px;
+        font-size: 12px;
+    }
+
+    .tsc-times {
+        grid-template-columns: 1fr 1fr;
+        gap: 12px 8px;
+    }
+
+    .tsc-journey {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        padding: 0;
+    }
+
+    .tsc-time {
+        font-size: 24px;
+    }
+
+    .tsc-full-route {
+        flex-wrap: wrap;
+        justify-content: center;
+        border-radius: 14px;
+        font-size: 14px;
+    }
+
+    .tsc-route-button.ant-btn {
+        width: 100%;
+        padding: 0 8px;
+    }
+
+    .tsc-carriages {
+        gap: 10px;
+    }
+}

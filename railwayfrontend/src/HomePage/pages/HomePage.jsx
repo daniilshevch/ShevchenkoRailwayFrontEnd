@@ -66,15 +66,15 @@ function HomePage()
                         <div className="hero-text" key="default">
                             <span className="hero-eyebrow">Shevchenko Railway</span>
                             <h1 className="hero-title">
-                                Подорожуйте Україною <span className="hero-title-accent">з комфортом</span>
+                                Нове покоління <span className="hero-title-accent">української залізниці</span>
                             </h1>
                             <p className="hero-subtitle">
                                 Квитки на поїзди онлайн: обирайте місце на схемі вагона, оплачуйте кілька квитків
                                 однією транзакцією та отримуйте PDF на пошту.
                             </p>
                             <ul className="hero-highlights">
-                                <li>Резерв місця одразу після вибору</li>
-                                <li>Схеми всіх типів вагонів</li>
+                                <li>Купівля квитків на декілька рейсів однією оплатою</li>
+                                <li>AI-асистент для комфортної взаємодії з сайтом</li>
                                 <li>Вхід через Google</li>
                             </ul>
                         </div>

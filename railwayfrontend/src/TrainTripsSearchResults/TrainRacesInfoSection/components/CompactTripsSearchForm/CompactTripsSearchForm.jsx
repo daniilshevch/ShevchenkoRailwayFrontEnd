@@ -67,7 +67,7 @@ const CompactTripSearchForm = ({
                 theme={{
                     token: {
                         colorPrimary: '#0052cc',
-                        borderRadius: 8,
+                        borderRadius: 12,
                         fontFamily: "'Inter', 'Segoe UI', sans-serif",
                     }
                 }}
@@ -156,14 +156,11 @@ const CompactTripSearchForm = ({
                             />
                         </Form.Item>
 
-                        {/* --- ТУТ ОСНОВНІ ЗМІНИ --- */}
                         <Form.Item className="cts-submit">
-                            {/* Обгортка div для горизонтального розміщення кнопок */}
-                            <div style={{ display: 'flex', gap: '8px' }}>
-
+                            <div className="cts-actions">
                                 <Popover
                                     content={
-                                        <div style={{ padding: '4px 0' }}>
+                                        <div className="cts-filters-popover">
                                             <Checkbox
                                                 checked={showTrainsWithoutFreePlaces}
                                                 onChange={handleShowTrainsWithoutFreePlacesChange}
@@ -178,29 +175,12 @@ const CompactTripSearchForm = ({
                                     <Button
                                         icon={<FilterOutlined />}
                                         size="large"
-                                        style={{
-                                            display: 'flex',
-                                            alignItems: 'center',
-                                            fontWeight: 500,
-
-                                            // Гібридна логіка:
-                                            // 1. Фон: Сірий (якщо вимкнено) / Світло-блакитний (якщо увімкнено)
-                                            backgroundColor: showTrainsWithoutFreePlaces ? '#e6f7ff' : '#f5f5f5',
-
-                                            // 2. Текст: Темно-сірий / Яскраво-синій
-                                            color: showTrainsWithoutFreePlaces ? '#0052cc' : '#595959',
-
-                                            // 3. Рамка: Прозора (щоб кнопка не "стрибала") / Синя
-                                            border: `1px solid ${showTrainsWithoutFreePlaces ? '#0052cc' : 'transparent'}`,
-
-                                            transition: 'all 0.3s' // Плавна анімація переходу кольорів
-                                        }}
+                                        className={`cts-filter-btn${showTrainsWithoutFreePlaces ? ' is-active' : ''}`}
                                     >
                                         Фільтри
                                     </Button>
                                 </Popover>
 
-                                {/* Кнопка пошуку */}
                                 <Button
                                     type="primary"
                                     htmlType="submit"
@@ -212,7 +192,6 @@ const CompactTripSearchForm = ({
                                 </Button>
                             </div>
                         </Form.Item>
-                        {/* --- КІНЕЦЬ ЗМІН --- */}
 
                     </Form>
                 </div>
