@@ -1,7 +1,6 @@
-﻿import React from 'react';
+import React from 'react';
 import "./CarriageQualityClassButton.css";
 import { useNavigate } from 'react-router-dom';
-import { Tag } from 'antd';
 import {trainSearchService} from "../../../services/TrainTripsSearchService.js";
 
 //January
@@ -39,13 +38,14 @@ function CarriageQualityClassButton({ trainRaceId, startStation, endStation, car
         }
     };
     return (
-        <Tag
+        <button
+            type="button"
             className={`quality-class-tag ${getColorClass(qualityClass)}`}
             onClick={() => handleCarriageTypeAndQualityClassClick(carriageType, qualityClass, trainRaceId)}
         >
             <span className="tag-class-name">Клас {qualityClass}</span>
-            <span className="tag-class-info">{data.free_places} місць, {data.min_price}грн</span>
-        </Tag>
+            <span className="tag-class-info">{data.free_places} місць · {data.min_price} грн</span>
+        </button>
     )
 }
 

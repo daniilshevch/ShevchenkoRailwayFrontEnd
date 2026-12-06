@@ -1,14 +1,11 @@
-﻿import React from "react";
+import React from "react";
 import "./CarriageTypeButton.css";
 import CarriageQualityClassButton from "../CarriageQualityClassButton/CarriageQualityClassButton.jsx";
 import { useNavigate } from 'react-router-dom';
-import { Card, Typography } from 'antd';
 import {trainSearchService} from "../../../services/TrainTripsSearchService.js";
 import {
     changeCarriageTypeIntoUkrainian
 } from "../../../../../../SystemUtils/InterpreterMethodsAndDictionaries/CarriagesDictionaries.js";
-
-const { Title, Text } = Typography;
 
 function CarriageTypeButton({ trainRaceId, startStation, endStation, type, classStats, generalTrainRaceInfo, showWithoutFreePlaces }) {
 
@@ -22,25 +19,19 @@ function CarriageTypeButton({ trainRaceId, startStation, endStation, type, class
         navigate(url);
     }
 
-    const cardTitle = (
-        <div className="card-title-header">
-            <Title level={5} onClick={() => handleCarriageTypeClick(type, trainRaceId)} className="card-title-clickable">
-                {changeCarriageTypeIntoUkrainian(type)}
-            </Title>
-            <Text type="secondary" className="card-title-places">
-                Місця: {classStats.free_places}/{classStats.total_places}
-            </Text>
-            <span className="card-title-price">
-                {classStats.min_price} грн
-            </span>
-        </div>
-    );
-
     return (
-        <Card
-            title={cardTitle}
-            className="carriage-type-card-for-race"
-        >
+        <div className="carriage-type-card-for-race">
+            <div className="card-title-header">
+                <button type="button" onClick={() => handleCarriageTypeClick(type, trainRaceId)} className="card-title-clickable">
+                    {changeCarriageTypeIntoUkrainian(type)}
+                </button>
+                <span className="card-title-places">
+                    Місця: <strong>{classStats.free_places}</strong>/{classStats.total_places}
+                </span>
+                <span className="card-title-price">
+                    <small>від</small> {classStats.min_price} грн
+                </span>
+            </div>
             <div className="subclass-tags-wrapper">
                 {Object.entries(classStats.carriage_quality_class_dictionary).map(([qualityClass, data]) => (
                     <CarriageQualityClassButton
@@ -56,7 +47,7 @@ function CarriageTypeButton({ trainRaceId, startStation, endStation, type, class
                     />
                 ))}
             </div>
-        </Card>
+        </div>
     );
 }
 export default CarriageTypeButton;

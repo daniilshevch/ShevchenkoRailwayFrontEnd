@@ -1,12 +1,16 @@
 ﻿import React, {useState} from 'react';
-import './TrainTripCard.css';
+import './TrainTripSearchCard.css';
 import CarriageTypeButton from './CarriageTypeButton/CarriageTypeButton.jsx';
 import {stationTitleIntoUkrainian} from "../../../../../SystemUtils/InterpreterMethodsAndDictionaries/StationsDictionary.js";
-import {Button, Tag} from 'antd';
+import {Button} from 'antd';
+import {ThunderboltOutlined, WalletOutlined, ScheduleOutlined, EnvironmentOutlined} from '@ant-design/icons';
 import TrainScheduleModal from '../TrainScheduleModal/TrainScheduleModal.jsx';
 import SpeedometerComponent from './SpeedometerComponent/SpeedometerComponent.jsx';
 import changeTrainRouteIdIntoUkrainian from "../../../../../SystemUtils/InterpreterMethodsAndDictionaries/TrainRoutesDictionary.js";
 import changeTrainRouteBrandedNameIntoUkrainian from "../../../../../SystemUtils/InterpreterMethodsAndDictionaries/TrainBrandedNamesDictionary.js";
+
+// Стилі картки — у TrainTripSearchCard.css (класи tsc-*).
+// TrainTripCard.css лишився для сторінки «Мої квитки», яка використовує старі класи.
 
 //January
 function formatTimeDate(dateStr) {
@@ -16,193 +20,98 @@ function formatTimeDate(dateStr) {
     return { time, day };
 }
 
-function trainNumberTag(train_route_id)
-{
-    return (
-        <Tag color="#2f54eb" style={{
-            color: 'white',
-            fontWeight: 'bold',
-            borderRadius: '12px 0 0',
-            padding: '2px 12px',
-            borderTop: '2px solid #2f54eb',
-            borderBottom: '2px solid #2f54eb',
-            borderLeft: '2px solid #2f54eb',
-            borderRight: 'none'
-        }}>
-            {changeTrainRouteIdIntoUkrainian(train_route_id)}
-        </Tag>
-    )
+function formatTripDuration(totalTripDuration) {
+    const [hours, minutes] = totalTripDuration.split(":");
+    return `${Math.floor(parseInt(hours))} год ${parseInt(minutes)} хв`;
 }
-function trainQualityClassTag(quality_class)
-{
-    const defineQualityClassColor = (quality_class) =>
-    {
-        switch (quality_class) {
-            case "S":
-                return "purple";
-            case "A":
-                return "red";
-            case "B":
-                return "green";
-            case "C":
-                return "blue";
-        }
-    }
-    return (
-        <Tag color={defineQualityClassColor(quality_class)} style={{
-            color: 'white',
-            backgroundColor: defineQualityClassColor(quality_class),
-            fontWeight: 'bold',
-            borderRadius: '0 0',
-            padding: '2px 15px',
-            borderTop: `2px solid ${defineQualityClassColor(quality_class)}`,
-            borderBottom: `2px solid ${defineQualityClassColor(quality_class)}`,
-            borderLeft: 'none',
-            borderRight: 'none'
-        }}>
-            {quality_class}
-        </Tag>
-    )
-}
-function trainBrandedNameTag(branded_name)
-{
-    const ukrainian_branded_name = changeTrainRouteBrandedNameIntoUkrainian(branded_name);
-    return (
-        <Tag color="orange" style={{
-            backgroundColor: "orange",
-            color: 'white',
-            fontWeight: 'bold',
-            borderRadius: '0px 0 12px 0',
-            padding: '2px 15px',
-            borderTop: '2px solid orange',
-            borderBottom: '2px solid orange',
-            borderLeft: '2px solid orange',
-            borderRight: 'none'
-        }}>
-            {ukrainian_branded_name}
-        </Tag>
-    )
-}
-function isFastestTag(is_fastest, is_cheapest)
-{
-    if(is_fastest === true)
-    {
-        const borderRadius = is_cheapest ? '0' : '0 12px 0 0';
-        const borderRight = is_cheapest ? 'none' : '2px solid #00CED1';
 
-        return (
-            <Tag color='#40E0D0' style={{
-                color: 'white',
-                backgroundColor: '#00CED1',
-                fontWeight: 'bold',
-                borderRadius: borderRadius,
-                padding: '2px 12px',
-                borderTop: `2px solid #00CED1`,
-                borderBottom: `2px solid #00CED1`,
-                borderLeft: 'none',
-                borderRight: borderRight
-            }}>
-                Найшвидший
-            </Tag>
-        );
-    }
-    else
-    {
+const QUALITY_CLASS_MODIFIERS = { S: "s", A: "a", B: "b", C: "c" };
+
+// Стрічка в лівому верхньому куті: номер поїзда, клас поїзда, фірмова назва
+function TrainRibbon({ trainRouteId, qualityClass, brandedName }) {
+    const ukrainianBrandedName = changeTrainRouteBrandedNameIntoUkrainian(brandedName);
+    const qualityModifier = QUALITY_CLASS_MODIFIERS[qualityClass] ?? "default";
+    return (
+        <div className="tsc-ribbon tsc-ribbon-left">
+            <span className="tsc-ribbon-item tsc-ribbon-number">{changeTrainRouteIdIntoUkrainian(trainRouteId)}</span>
+            <span className={`tsc-ribbon-item tsc-ribbon-class tsc-ribbon-class-${qualityModifier}`} title={`Клас поїзда ${qualityClass}`}>
+                {qualityClass}
+            </span>
+            {ukrainianBrandedName && (
+                <span className="tsc-ribbon-item tsc-ribbon-branded">{ukrainianBrandedName}</span>
+            )}
+        </div>
+    );
+}
+
+// Стрічка в правому верхньому куті: «Найшвидший» / «Найдешевший»
+function TrainHighlightsRibbon({ isFastest, isCheapest }) {
+    if (!isFastest && !isCheapest) {
         return null;
     }
+    return (
+        <div className="tsc-ribbon tsc-ribbon-right">
+            {isFastest && (
+                <span className="tsc-ribbon-item tsc-ribbon-fastest"><ThunderboltOutlined /> Найшвидший</span>
+            )}
+            {isCheapest && (
+                <span className="tsc-ribbon-item tsc-ribbon-cheapest"><WalletOutlined /> Найдешевший</span>
+            )}
+        </div>
+    );
 }
-function isCheapestTag(is_fastest, is_cheapest)
-{
-    let marginLeft = 0;
-    if(!is_fastest)
-    {
-        marginLeft = 0;
-    }
-    if(is_cheapest === true)
-    {
-        return (
-            <Tag color='light-blue' style={{
-                color: 'white',
-                backgroundColor: 'purple',
-                fontWeight: 'bold',
-                borderRadius: '0 12px 0 0',
-                padding: '2px 12px',
-                borderTop: `2px solid purple`,
-                borderBottom: `2px solid purple`,
-                borderLeft: 'none',
-                borderRight: '2px solid purple',
-                marginLeft: `${marginLeft}px`
-            }}>
-                Найдешевший
-            </Tag>
-        );
-    }
-    else
-    {
-        return null;
-    }
-}
+
 function TrainTripCard({ train, showWithoutFreePlaces })
 {
     const [isScheduleVisible, setIsScheduleVisible] = useState(false);
     const departure = formatTimeDate(train.trip_starting_station_departure_time);
     const arrival = formatTimeDate(train.trip_ending_station_arrival_time);
     return (
-        <div className="train-card">
-            <div className="train-header">
-                <div className="left-train-header-block">
-                    <span className="train-number">{trainNumberTag(train.train_route_id)}</span>
-                    <span className="train-quality-class">{trainQualityClassTag(train.train_route_class)}</span>
-                    <span className="train-branded-name">{trainBrandedNameTag(train.train_route_branded_name)}</span>
+        <article className="tsc-card">
+            <header className="tsc-header">
+                <TrainRibbon
+                    trainRouteId={train.train_route_id}
+                    qualityClass={train.train_route_class}
+                    brandedName={train.train_route_branded_name}
+                />
+                <TrainHighlightsRibbon isFastest={train.is_fastest === true} isCheapest={train.is_cheapest === true} />
+            </header>
+
+            <div className="tsc-times">
+                <div className="tsc-time-block">
+                    <span className="tsc-time-label">Відправлення</span>
+                    <div className="tsc-time">{departure.time}</div>
+                    <div className="tsc-date">{departure.day}</div>
+                    <div className="tsc-station">{stationTitleIntoUkrainian(train.trip_starting_station_title)}</div>
                 </div>
-                <div className="right-train-header-block">
-                    <span className="is-fastest">{isFastestTag(train.is_fastest, train.is_cheapest)}</span>
-                    <span className="is-cheapest">{isCheapestTag(train.is_fastest, train.is_cheapest)}</span>
+                <div className="tsc-journey">
+                    <span className="tsc-duration">{formatTripDuration(train.total_trip_duration)}</span>
+                    <SpeedometerComponent speed={train.average_speed_on_trip} />
+                </div>
+                <div className="tsc-time-block">
+                    <span className="tsc-time-label">Прибуття</span>
+                    <div className="tsc-time">{arrival.time}</div>
+                    <div className="tsc-date">{arrival.day}</div>
+                    <div className="tsc-station">{stationTitleIntoUkrainian(train.trip_ending_station_title)}</div>
                 </div>
             </div>
-            <div className="train-times">
-                <div className="time-block left">
-                    <div className="time">{departure.time}</div>
-                    <div className="date">{departure.day}</div>
-                    <div className="station">{stationTitleIntoUkrainian(train.trip_starting_station_title)}</div>
-                </div>
-                <div className="center-blocks">
-                    <div className="duration-block">
-                        <span className="duration">
-                            {Math.floor(parseInt(train.total_trip_duration.split(":")[0]))} год{" "}
-                            {parseInt(train.total_trip_duration.split(":")[1])} хв
-                        </span>
-                    </div>
-                    <SpeedometerComponent speed = {train.average_speed_on_trip} />
-                </div>
-                <div className="time-block right">
-                    <div className="time">{arrival.time}</div>
-                    <div className="date">{arrival.day}</div>
-                    <div className="station">{stationTitleIntoUkrainian(train.trip_ending_station_title)}</div>
-                </div>
 
+            <div className="tsc-route-row">
+                <Button className="tsc-route-button" icon={<ScheduleOutlined />} onClick={() => setIsScheduleVisible(true)}>
+                    Розклад руху
+                </Button>
+                <div className="tsc-full-route">
+                    <strong>{changeTrainRouteIdIntoUkrainian(train.train_route_id)}</strong>
+                    {stationTitleIntoUkrainian(train.full_route_starting_station_title)} → {stationTitleIntoUkrainian(train.full_route_ending_station_title)}
+                </div>
+                <Button className="tsc-route-button" icon={<EnvironmentOutlined />} onClick={() => setIsScheduleVisible(true)}>
+                    Карта маршруту
+                </Button>
             </div>
 
-            <div className="route-footer">
-                <div>
-                    <Button className="train-schedule-button" type="default" onClick={() => setIsScheduleVisible(true)}>
-                        Розклад руху
-                    </Button>
-                </div>
-                <div className="full-route">
-                    <strong>{changeTrainRouteIdIntoUkrainian(train.train_route_id)}</strong> {stationTitleIntoUkrainian(train.full_route_starting_station_title)} → {stationTitleIntoUkrainian(train.full_route_ending_station_title)}
-                </div>
-                <div>
-                    <Button className="train-trip-map-button" type="default" onClick={() => setIsScheduleVisible(true)}>
-                        Карта маршруту
-                    </Button>
-                </div>
-
-            </div>
-
-            <div className="wagon-buttons">
+            <div className="tsc-carriages">
                 {train.grouped_carriage_statistics_list &&
-                    Object.entries(train.grouped_carriage_statistics_list).filter(([type, classStats]) => showWithoutFreePlaces || classStats.free_places > 0).map(([type, classStats]) => (
+                    Object.entries(train.grouped_carriage_statistics_list).filter(([, classStats]) => showWithoutFreePlaces || classStats.free_places > 0).map(([type, classStats]) => (
                         <CarriageTypeButton
                             key={type}
                             trainRaceId={train.train_race_id}
@@ -224,7 +133,7 @@ function TrainTripCard({ train, showWithoutFreePlaces })
                 startingStationUkrainianTitle={stationTitleIntoUkrainian(train.full_route_starting_station_title)}
                 endingStationUkraininTitle={stationTitleIntoUkrainian(train.full_route_ending_station_title)}
             />
-        </div>
+        </article>
     );
 }
 export default TrainTripCard;

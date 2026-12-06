@@ -56,19 +56,6 @@ const Footer = () => {
 
                 <div className="footer-bottom">
                     <span>© {new Date().getFullYear()} Shevchenko Railway. Всі права захищені.</span>
-                    <span className="footer-photo-credits">
-                        Фото на головній (Wikimedia Commons):{' '}
-                        {WESTERN_EXPRESS_PHOTO_CREDITS.map((credit, index) => (
-                            <React.Fragment key={credit.sourceUrl}>
-                                {index > 0 && '; '}
-                                <a href={credit.sourceUrl} target="_blank" rel="noopener noreferrer">{credit.subject}</a>
-                                {' — '}{credit.author},{' '}
-                                {credit.licenseUrl
-                                    ? <a href={credit.licenseUrl} target="_blank" rel="noopener noreferrer">{credit.license}</a>
-                                    : credit.license}
-                            </React.Fragment>
-                        ))}
-                    </span>
                     <div className="footer-bottom-links">
                         <span>Політика конфіденційності</span>
                         <span>Публічна оферта</span>
