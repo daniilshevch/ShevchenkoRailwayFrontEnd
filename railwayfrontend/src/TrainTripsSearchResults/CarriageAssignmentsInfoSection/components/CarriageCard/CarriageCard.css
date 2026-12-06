@@ -2,8 +2,8 @@
 .carriage-card {
     display: flex;
     align-items: flex-start;
-    gap: 28px;
-    padding: 20px 22px;
+    gap: 18px;
+    padding: 18px;
     border: 1px solid #e3e9f3;
     border-radius: 18px;
     background-color: #fff;
@@ -20,7 +20,7 @@
 
 .carriage-info-side {
     flex-shrink: 0;
-    width: 200px;
+    width: 176px;
 }
 
 .carriage-seats-side {

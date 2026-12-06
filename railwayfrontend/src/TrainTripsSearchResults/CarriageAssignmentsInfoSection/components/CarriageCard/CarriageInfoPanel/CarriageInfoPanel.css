@@ -29,10 +29,10 @@
     cursor: default;
 }
 
-.cip-class-s { background: #722ed1; }
-.cip-class-a { background: #f5222d; }
+.cip-class-s { background: mediumorchid; }
+.cip-class-a { background: #ff4d4f; }
 .cip-class-b { background: #52c41a; }
-.cip-class-c { background: #1677ff; }
+.cip-class-c { background: #1890ff; }
 
 .cip-title-block {
     display: flex;

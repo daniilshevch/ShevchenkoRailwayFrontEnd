@@ -205,6 +205,25 @@
     border: 2px solid #c9d3e3;
     border-radius: 18px;
     background-color: #fbfcfe;
+    /* Схема завжди в один ряд: туалет не переноситься на новий рядок.
+       Якщо місця не вистачає — картка прокручується горизонтально (.carriage-seats-side). */
+    flex-wrap: nowrap;
+    width: max-content;
+    margin-left: 0;
+}
+
+/* Менші бокові поля всередині схеми (раніше 20px / 55px), щоб вагон уміщався на ноутбуках */
+.carriage-seat-layout,
+.carriage-seat-layout-coupe-40,
+.carriage-seat-layout-sv-20 {
+    padding-left: 12px;
+    padding-right: 12px;
+}
+
+.carriage-seat-layout-coupe-36,
+.carriage-seat-layout-sv-18 {
+    padding-left: 32px;
+    padding-right: 32px;
 }
 
 .left-wc-block,

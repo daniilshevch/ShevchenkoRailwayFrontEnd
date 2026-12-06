@@ -55,10 +55,10 @@
     justify-content: center;
 }
 
-.train-race-ribbon-class-s { background: #722ed1; }
-.train-race-ribbon-class-a { background: #f5222d; }
+.train-race-ribbon-class-s { background: mediumorchid; }
+.train-race-ribbon-class-a { background: #ff4d4f; }
 .train-race-ribbon-class-b { background: #52c41a; }
-.train-race-ribbon-class-c { background: #1677ff; }
+.train-race-ribbon-class-c { background: #1890ff; }
 .train-race-ribbon-class-default { background: #8c8c8c; }
 
 .train-race-stop {
