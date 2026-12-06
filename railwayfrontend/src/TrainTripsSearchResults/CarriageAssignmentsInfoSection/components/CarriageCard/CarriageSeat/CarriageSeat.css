@@ -3,15 +3,22 @@
     width: 35px;
     height: 35px;
     margin: 1px;
-    border-radius: 5px;
+    border-radius: 7px;
+    font-family: 'Inter', 'Segoe UI', sans-serif;
     font-weight: 700;
     border: none;
     cursor: pointer;
-    transition: 0.2s;
+    transition: background-color 0.2s, transform 0.2s, box-shadow 0.2s;
 }
 
 .seat-free {
     color: white;
+    box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.12);
+}
+
+.seat-free:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 10px rgba(11, 31, 68, 0.22);
 }
 .seat-selected-in-potential-cart {
     background-color:  #faad14;
@@ -43,16 +50,17 @@
 }
 
 .seat-taken {
-    background-color: #ccc;
-    color: #666;
+    background-color: #e4e8ef;
+    color: #9aa5b5;
     cursor: not-allowed;
 }
 
+/* Кольори класів — як у стрічках поїзда; при наведенні трохи темніші */
 .seat-S.seat-free {
-    background-color: mediumorchid;
+    background-color: #722ed1;
 }
 .seat-A.seat-free {
-    background-color: #ff4d4f;
+    background-color: #f5222d;
 }
 
 .seat-B.seat-free {
@@ -60,22 +68,22 @@
 }
 
 .seat-C.seat-free {
-    background-color: #1890ff;
+    background-color: #1677ff;
 }
 .seat-S.seat-free:hover {
-    background-color: mediumpurple;
+    background-color: #531dab;
 }
 
 .seat-A.seat-free:hover {
-    background-color: deeppink;
+    background-color: #cf1322;
 }
 
 .seat-B.seat-free:hover {
-    background-color: lawngreen;
+    background-color: #389e0d;
 }
 
 .seat-C.seat-free:hover {
-    background-color: deepskyblue;
+    background-color: #0958d9;
 }
 .seat-type-SV.seat-free {
     width: 35px;
@@ -84,8 +92,8 @@
 .seat-type-SV.seat-taken {
     width: 35px;
     height: 70px;
-    background-color: #ccc;
-    color: #666;
+    background-color: #e4e8ef;
+    color: #9aa5b5;
     cursor: not-allowed;
 }
 .seat-type-SV.seat-selected-in-potential-cart {

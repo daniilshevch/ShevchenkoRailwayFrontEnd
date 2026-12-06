@@ -1,13 +1,12 @@
-﻿import React, { useState } from 'react';
+import React from 'react';
 import CarriageTypeAndQualityFilter from "../CarriageTypeAndQualityFilter/CarriageTypeAndQualityFilter.jsx";
-import { Button, Popover, Checkbox, theme } from "antd";
-import { FilterOutlined } from "@ant-design/icons";
+import { Button, Popover, Checkbox } from "antd";
+import { FilterOutlined, ReloadOutlined } from "@ant-design/icons";
 import { useSearchParams } from 'react-router-dom';
 import "./CarriageFilteringHeader.css";
 
 function CarriageFilteringHeader({groupedSeats, initialSelectedTypes, initialSelectedSubtypes, onChange, onRefresh, isLoading})
 {
-    const { token } = theme.useToken();
     const [searchParams] = useSearchParams();
     const showCarriagesWithoutFreePlaces = searchParams.get("showFull") === "true";
 
@@ -30,11 +29,11 @@ function CarriageFilteringHeader({groupedSeats, initialSelectedTypes, initialSel
                 />
             </div>
 
-            <div className="toolbar-right" style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+            <div className="toolbar-right">
 
                 <Popover
                     content={
-                        <div style={{ padding: '4px 0' }}>
+                        <div className="carriage-filters-popover">
                             <Checkbox
                                 checked={showCarriagesWithoutFreePlaces}
                                 onChange={handleShowCarriagesWithoutFreePlaces}
@@ -48,10 +47,7 @@ function CarriageFilteringHeader({groupedSeats, initialSelectedTypes, initialSel
                 >
                     <Button
                         icon={<FilterOutlined />}
-                        style={{
-                            borderColor: showCarriagesWithoutFreePlaces ? '#1677ff' : token.colorBorderSecondary,
-                            color: showCarriagesWithoutFreePlaces ? '#1677ff' : 'inherit'
-                        }}
+                        className={`carriage-filter-btn${showCarriagesWithoutFreePlaces ? ' is-active' : ''}`}
                     >
                         Фільтри
                     </Button>
@@ -59,6 +55,8 @@ function CarriageFilteringHeader({groupedSeats, initialSelectedTypes, initialSel
 
                 <Button
                     type="primary"
+                    icon={<ReloadOutlined />}
+                    className="carriage-refresh-btn"
                     onClick={onRefresh}
                     loading={isLoading}
                 >Оновити дані</Button>

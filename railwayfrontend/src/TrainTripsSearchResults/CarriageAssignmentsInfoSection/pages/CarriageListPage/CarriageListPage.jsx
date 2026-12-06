@@ -1,4 +1,4 @@
-﻿import React, {useEffect, useReducer, useState, useMemo, useCallback} from 'react';
+import React, {useEffect, useReducer, useState, useMemo, useCallback} from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 import CarriageListLayout from '../../components/CarriageListLayout/CarriageListLayout.jsx';
 import {message, Spin, Empty, Space, Button, Typography} from 'antd';
@@ -245,42 +245,25 @@ function CarriageListPage() //January
                         </div>
                     ) : displayedCarriages.length === 0 ? (
                         <>
-                    <div style={{
-                        padding: '120px 30px',
-                        background: 'white',
-                        borderRadius: '12px',
-                        boxShadow: '0 2px 8px rgba(0,0,0,0.05)',
-                        textAlign: 'center',
-                        margin: '0 auto',
-                        width: '95%',
-                    }} className="empty-result-card">
+                    <div className="empty-result-card">
                         <Empty
                             image={Empty.PRESENTED_IMAGE_SIMPLE}
                             description={
-                                <div style={{ marginTop: '16px' }}>
-                                    <Text strong style={{ fontSize: '18px', display: 'block', color: '#595959' }}>
+                                <div className="empty-result-text">
+                                    <Text strong className="empty-result-title">
                                         Вагонів не знайдено
                                     </Text>
-                                    <Text type = "secondary" style = {{fontWeight: 700}}>
+                                    <Text type="secondary" className="empty-result-subtitle">
                                         Місць в вагонах за такими критеріями пошуку не знайдено. Спробуйте змінити фільтри для вагонів
                                     </Text>
                                 </div>
                             }
                         >
-                            <Space size="middle" style={{ marginTop: '20px' }}>
+                            <Space size="middle" wrap className="empty-result-actions">
                                 <Button
                                     icon={<ReloadOutlined />}
                                     onClick={() => handleFilterChange({ queryParams: [] })}
                                     className="empty-action-btn secondary"
-                                    style={{
-                                        height: '40px',
-                                        borderRadius: '20px',
-                                        padding: '0 20px',
-                                        fontWeight: 600,
-                                        display: 'flex',
-                                        alignItems: 'center',
-                                        gap: '8px'
-                                    }}
                                 >
                                     Скинути типи
                                 </Button>
@@ -291,17 +274,6 @@ function CarriageListPage() //January
                                         icon={<EyeOutlined />}
                                         onClick={() => handleFilterChange({ showCarriagesWithoutFreePlaces: true })}
                                         className="empty-action-btn primary"
-                                        style={{
-                                            height: '40px',
-                                            borderRadius: '20px',
-                                            padding: '0 24px',
-                                            fontWeight: 600,
-                                            backgroundColor: '#1677ff',
-                                            boxShadow: '0 4px 10px rgba(22, 119, 255, 0.2)',
-                                            display: 'flex',
-                                            alignItems: 'center',
-                                            gap: '8px'
-                                        }}
                                     >
                                         Показати без місць
                                     </Button>

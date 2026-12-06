@@ -199,3 +199,34 @@
     color: #b9bec7;
 }
 .wc-icon { font-size: 30px; }
+/* --- Оформлення в стилі сайту (геометрію схеми вище не змінюємо) --- */
+.carriage-seat-layout,
+[class^="carriage-seat-layout-"] {
+    border: 2px solid #c9d3e3;
+    border-radius: 18px;
+    background-color: #fbfcfe;
+}
+
+.left-wc-block,
+.right-wc-block,
+[class^="left-wc-block-"],
+[class^="right-wc-block-"] {
+    border-color: #dfe6f1;
+    border-width: 2px;
+    background: #f1f4f9;
+    color: #a3afc2;
+}
+
+.wc-icon {
+    font-size: 26px;
+}
+
+/* Вузький екран: схема вагона не розривається, а прокручується горизонтально */
+@media (max-width: 768px) {
+    .carriage-seat-layout,
+    [class^="carriage-seat-layout-"] {
+        flex-wrap: nowrap;
+        width: max-content;
+        margin-left: 0;
+    }
+}
