@@ -54,7 +54,8 @@ function CarriageSeatLayout({ seats, carriageType, carriageQualityClass, carriag
     return (
         <div className={getCarriageSeatLayoutClassName(carriageType.toLowerCase(), seats.length)}>
             <div className = {getWcComponentClassName("left", carriageType.toLowerCase(),  seats.length)}>
-                <MdWc className = "wc-icon"></MdWc>
+                <span className="wc-badge"><MdWc className="wc-icon" /></span>
+                <span className="wc-label">WC</span>
             </div>
             {groupedSeats.map((groupOfSeats, index) => (
                 <CarriageSeatGroup
@@ -72,7 +73,8 @@ function CarriageSeatLayout({ seats, carriageType, carriageQualityClass, carriag
                 />
             ))}
             <div className = {getWcComponentClassName("right", carriageType.toLowerCase(), seats.length)}>
-                <MdWc className = "wc-icon"></MdWc>
+                <span className="wc-badge"><MdWc className="wc-icon" /></span>
+                <span className="wc-label">WC</span>
             </div>
         </div>
     );
