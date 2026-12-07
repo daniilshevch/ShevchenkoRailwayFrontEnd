@@ -1,0 +1,310 @@
+/* Кошик на сторінці «Мої квитки» → «В процесі бронювання» (класи ucp-*).
+   Бічна панель кошика має власні класи cart-* і цим файлом не зачіпається. */
+.ucp-panel {
+    font-family: 'Inter', 'Segoe UI', sans-serif;
+    color: #0b1f44;
+}
+
+.ucp-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.ucp-header-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: #e8f0ff;
+    color: #0052cc;
+    font-size: 20px;
+}
+
+.ucp-header-icon .ant-badge {
+    color: inherit;
+    font-size: inherit;
+}
+
+.ucp-header-title.ant-typography {
+    margin: 0;
+    font-family: inherit;
+    font-weight: 800;
+    color: #0b1f44;
+}
+
+.ucp-header-info {
+    color: #8a97ad;
+}
+
+.ucp-empty {
+    padding: 32px;
+    border-radius: 18px;
+    background: #fff;
+    border: 1px solid #e3e9f3;
+}
+
+/* Квитки зліва, підсумок справа */
+.ucp-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    align-items: start;
+    gap: 20px;
+}
+
+.ucp-tickets {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+
+/* --- Квиток у кошику --- */
+.ucp-ticket {
+    --ucp-status: #0052cc;
+    --ucp-status-bg: #e8f0ff;
+
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px 16px;
+    border: 1px solid #e3e9f3;
+    border-top: 4px solid var(--ucp-status);
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 8px 24px rgba(11, 31, 68, 0.06);
+}
+
+.ucp-status-reserved { --ucp-status: #52c41a; --ucp-status-bg: #eaf8e1; }
+.ucp-status-failed { --ucp-status: #ff4d4f; --ucp-status-bg: #fff1f0; }
+.ucp-status-expired { --ucp-status: #faad14; --ucp-status-bg: #fff7e6; }
+
+.ucp-ticket-top {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.ucp-status-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--ucp-status);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.ucp-train {
+    display: inline-flex;
+    overflow: hidden;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 800;
+    line-height: 1;
+    color: #fff;
+}
+
+.ucp-train > span {
+    padding: 6px 9px;
+}
+
+.ucp-train-number {
+    background: #2f54eb;
+}
+
+.ucp-train-class {
+    background: #8c8c8c;
+}
+
+.ucp-train-class.ucp-class-s { background: #722ed1; }
+.ucp-train-class.ucp-class-a { background: #f5222d; }
+.ucp-train-class.ucp-class-b { background: #52c41a; }
+.ucp-train-class.ucp-class-c { background: #1677ff; }
+
+.ucp-price {
+    margin-left: auto;
+    font-size: 20px;
+    font-weight: 800;
+    color: #0052cc;
+    white-space: nowrap;
+}
+
+.ucp-route {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 12px;
+}
+
+.ucp-stop {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.25;
+}
+
+.ucp-station {
+    font-size: 15px;
+    font-weight: 800;
+}
+
+.ucp-time {
+    font-size: 12px;
+    font-weight: 600;
+    color: #7a879c;
+}
+
+.ucp-arrow {
+    color: #0052cc;
+}
+
+.ucp-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.ucp-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: #f2f5fa;
+    font-size: 13px;
+    font-weight: 600;
+    color: #42526e;
+}
+
+.ucp-chip b {
+    font-weight: 800;
+    color: #0b1f44;
+}
+
+.ucp-chip-muted {
+    color: #7a879c;
+}
+
+.ucp-chip-class {
+    font-weight: 800;
+}
+
+.ucp-chip-class.ucp-class-s { color: #722ed1; }
+.ucp-chip-class.ucp-class-a { color: #f5222d; }
+.ucp-chip-class.ucp-class-b { color: #389e0d; }
+.ucp-chip-class.ucp-class-c { color: #1677ff; }
+
+.ucp-ticket-bottom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-top: 10px;
+    border-top: 1px dashed #e3e9f3;
+}
+
+.ucp-status {
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--ucp-status-bg);
+    font-size: 12px;
+    font-weight: 700;
+    color: #0b1f44;
+}
+
+.ucp-actions {
+    display: flex;
+    gap: 6px;
+}
+
+.ucp-actions .ant-btn {
+    border-radius: 8px;
+    font-weight: 600;
+}
+
+.ucp-back-btn.ant-btn {
+    border-color: #dbe3ef;
+    color: #0052cc;
+}
+
+.ucp-back-btn.ant-btn:hover {
+    border-color: #0052cc !important;
+}
+
+/* --- Підсумок --- */
+.ucp-summary {
+    position: sticky;
+    top: 75px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 22px;
+    border-radius: 18px;
+    background: linear-gradient(160deg, #0b1f44 0%, #0d3a82 100%);
+    color: #fff;
+    box-shadow: 0 14px 34px rgba(11, 31, 68, 0.22);
+}
+
+.ucp-summary-label {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.7);
+}
+
+.ucp-summary-total {
+    font-size: 34px;
+    font-weight: 800;
+    line-height: 1.1;
+    color: #fff;
+}
+
+.ucp-summary-meta {
+    font-size: 14px;
+    color: rgba(255, 255, 255, 0.8);
+}
+
+.ucp-checkout-btn.ant-btn {
+    height: 50px;
+    margin-top: 12px;
+    border: none;
+    border-radius: 12px;
+    background: #d4e157;
+    color: #0b1f44;
+    font-size: 16px;
+    font-weight: 800;
+}
+
+.ucp-checkout-btn.ant-btn:hover {
+    background: #e2ed7a !important;
+    color: #0b1f44 !important;
+}
+
+.ucp-summary-limit.ant-typography {
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.65);
+}
+
+@media (max-width: 1100px) {
+    .ucp-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .ucp-summary {
+        position: static;
+    }
+}
+
+@media (max-width: 768px) {
+    .ucp-tickets {
+        grid-template-columns: 1fr;
+    }
+}

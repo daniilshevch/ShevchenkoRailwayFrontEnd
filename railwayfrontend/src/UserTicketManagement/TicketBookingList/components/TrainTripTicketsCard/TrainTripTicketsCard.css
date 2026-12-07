@@ -1,4 +1,50 @@
-﻿.tickets-row
-{
+/* Картка поїздки зі списком квитків. Основа — класи tsc-* з картки пошуку (TrainTripSearchCard.css),
+   тут лише блок квитків унизу (класи ttc-*). */
+.ttc-card.tsc-card:hover {
+    transform: none;
+}
+
+.ttc-tickets {
+    margin-top: 12px;
+    padding-top: 14px;
+    border-top: 1px solid #edf1f7;
+}
+
+.ttc-tickets-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: #8a97ad;
+}
+
+.ttc-tickets-count {
+    min-width: 20px;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: #e8f0ff;
+    color: #0052cc;
+    font-size: 12px;
+    letter-spacing: 0;
+    text-align: center;
+}
+
+.ttc-tickets-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.ttc-tickets-empty {
+    font-size: 14px;
+    color: #8a97ad;
+}
+
+/* Старий клас лишаємо на випадок, якщо його десь ще використовують */
+.tickets-row {
     padding-top: 35px;
 }

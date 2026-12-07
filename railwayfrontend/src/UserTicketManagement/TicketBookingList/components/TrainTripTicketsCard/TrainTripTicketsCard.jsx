@@ -1,8 +1,12 @@
-﻿import React, {useState, useMemo} from 'react';
+import React, {useState, useMemo} from 'react';
+// Стара TrainTripCard.css лишається підключеною: її загальні класи (.time, .station тощо)
+// можуть використовуватись іншими сторінками. Сама картка тепер на класах tsc-* (як у пошуку).
 import '../../../../TrainTripsSearchResults/TrainRacesInfoSection/components/TrainTripCard/TrainTripCard.css';
+import '../../../../TrainTripsSearchResults/TrainRacesInfoSection/components/TrainTripCard/TrainTripSearchCard.css';
 import "./TrainTripTicketsCard.css";
 import {stationTitleIntoUkrainian} from "../../../../../SystemUtils/InterpreterMethodsAndDictionaries/StationsDictionary.js";
-import {Button, Tag} from 'antd';
+import {Button} from 'antd';
+import {ThunderboltOutlined, WalletOutlined, ScheduleOutlined, EnvironmentOutlined} from '@ant-design/icons';
 import TrainScheduleModal
     from "../../../../TrainTripsSearchResults/TrainRacesInfoSection/components/TrainScheduleModal/TrainScheduleModal.jsx";
 import SpeedometerComponent
@@ -62,107 +66,40 @@ function useNormalizedTrain(train) {
     }, [train]);
 }
 
-function trainNumberTag(train_route_id) {
+const QUALITY_CLASS_MODIFIERS = { S: "s", A: "a", B: "b", C: "c" };
+
+// Стрічка в лівому верхньому куті — як на картці поїзда в пошуку
+function TrainRibbon({ trainRouteId, qualityClass, brandedName }) {
+    const ukrainianBrandedName = changeTrainRouteBrandedNameIntoUkrainian(brandedName);
+    const qualityModifier = QUALITY_CLASS_MODIFIERS[qualityClass] ?? "default";
     return (
-        <Tag color="#2f54eb" style={{
-            color: 'white',
-            fontWeight: 'bold',
-            borderRadius: '12px 0 0',
-            padding: '2px 12px',
-            borderTop: '2px solid #2f54eb',
-            borderBottom: '2px solid #2f54eb',
-            borderLeft: '2px solid #2f54eb',
-            borderRight: 'none'
-        }}>
-            {changeTrainRouteIdIntoUkrainian(train_route_id)}
-        </Tag>
-    )
+        <div className="tsc-ribbon tsc-ribbon-left">
+            <span className="tsc-ribbon-item tsc-ribbon-number">{changeTrainRouteIdIntoUkrainian(trainRouteId)}</span>
+            <span className={`tsc-ribbon-item tsc-ribbon-class tsc-ribbon-class-${qualityModifier}`} title={`Клас поїзда ${qualityClass}`}>
+                {qualityClass}
+            </span>
+            {ukrainianBrandedName && (
+                <span className="tsc-ribbon-item tsc-ribbon-branded">{ukrainianBrandedName}</span>
+            )}
+        </div>
+    );
 }
-function trainQualityClassTag(quality_class) {
-    const defineQualityClassColor = (quality_class) => {
-        switch (quality_class) {
-            case "S": return "purple";
-            case "A": return "red";
-            case "B": return "green";
-            case "C": return "blue";
-            default: return "default";
-        }
+
+// Стрічка в правому верхньому куті: «Найшвидший» / «Найдешевший»
+function TrainHighlightsRibbon({ isFastest, isCheapest }) {
+    if (!isFastest && !isCheapest) {
+        return null;
     }
     return (
-        <Tag color={defineQualityClassColor(quality_class)} style={{
-            color: 'white',
-            backgroundColor: defineQualityClassColor(quality_class),
-            fontWeight: 'bold',
-            borderRadius: '0 0',
-            padding: '2px 15px',
-            borderTop: `2px solid ${defineQualityClassColor(quality_class)}`,
-            borderBottom: `2px solid ${defineQualityClassColor(quality_class)}`,
-            borderLeft: 'none',
-            borderRight: 'none'
-        }}>
-            {quality_class}
-        </Tag>
-    )
-}
-function trainBrandedNameTag(branded_name) {
-    const ukrainian_branded_name = changeTrainRouteBrandedNameIntoUkrainian(branded_name);
-    return (
-        <Tag color="orange" style={{
-            backgroundColor: "orange",
-            color: 'white',
-            fontWeight: 'bold',
-            borderRadius: '0px 0 12px 0',
-            padding: '2px 12px',
-            borderTop: '2px solid orange',
-            borderBottom: '2px solid orange',
-            borderLeft: '2px solid orange',
-            borderRight: 'none'
-        }}>
-            {ukrainian_branded_name}
-        </Tag>
-    )
-}
-function isFastestTag(is_fastest) {
-    if (is_fastest === true) {
-        return (
-            <Tag color='yellow' style={{
-                color: 'white',
-                backgroundColor: 'orange',
-                fontWeight: 'bold',
-                borderRadius: '0',
-                padding: '2px 12px',
-                borderTop: `2px solid orange`,
-                borderBottom: `2px solid orange`,
-                borderLeft: 'none',
-                borderRight: 'none'
-            }}>
-                Найшвидший
-            </Tag>
-        );
-    }
-    return null;
-}
-function isCheapestTag(is_fastest, is_cheapest) {
-    let marginLeft = !is_fastest ? 8 : 0;
-    if (is_cheapest === true) {
-        return (
-            <Tag color='light-blue' style={{
-                color: 'white',
-                backgroundColor: 'purple',
-                fontWeight: 'bold',
-                borderRadius: '0 12px 0 0',
-                padding: '2px 12px',
-                borderTop: `2px solid purple`,
-                borderBottom: `2px solid purple`,
-                borderLeft: 'none',
-                borderRight: 'none',
-                marginLeft: `${marginLeft}px`
-            }}>
-                Найдешевший
-            </Tag>
-        );
-    }
-    return null;
+        <div className="tsc-ribbon tsc-ribbon-right">
+            {isFastest && (
+                <span className="tsc-ribbon-item tsc-ribbon-fastest"><ThunderboltOutlined /> Найшвидший</span>
+            )}
+            {isCheapest && (
+                <span className="tsc-ribbon-item tsc-ribbon-cheapest"><WalletOutlined /> Найдешевший</span>
+            )}
+        </div>
+    );
 }
 
 function TrainTripTicketsCard({ train, onRefresh }) {
@@ -198,69 +135,70 @@ function TrainTripTicketsCard({ train, onRefresh }) {
         setIsTicketBookingModalVisible(true);
     };
 
+    const ticketsCount = tripInfo.ticket_bookings_list.length;
     return (
-        <div className="train-card">
-            <div className="train-header">
-                <div className="left-train-header-block">
-                    <span className="train-number">{trainNumberTag(tripInfo.train_route_id)}</span>
-                    <span className="train-quality-class">{trainQualityClassTag(tripInfo.train_route_class)}</span>
-                    <span className="train-branded-name">{trainBrandedNameTag(tripInfo.train_route_branded_name)}</span>
-                </div>
-                <div className="right-train-header-block">
-                    <span className="is-fastest">{isFastestTag(tripInfo.is_fastest)}</span>
-                    <span className="is-cheapest">{isCheapestTag(tripInfo.is_fastest, tripInfo.is_cheapest)}</span>
-                </div>
-            </div>
+        <article className="tsc-card ttc-card">
+            <header className="tsc-header">
+                <TrainRibbon
+                    trainRouteId={tripInfo.train_route_id}
+                    qualityClass={tripInfo.train_route_class}
+                    brandedName={tripInfo.train_route_branded_name}
+                />
+                <TrainHighlightsRibbon isFastest={tripInfo.is_fastest === true} isCheapest={tripInfo.is_cheapest === true} />
+            </header>
 
-            <div className="train-times">
-                <div className="time-block left">
-                    <div className="time">{departure.time}</div>
-                    <div className="date">{departure.day}</div>
-                    <div className="station">{stationTitleIntoUkrainian(tripInfo.startStation)}</div>
+            <div className="tsc-times">
+                <div className="tsc-time-block">
+                    <span className="tsc-time-label">Відправлення</span>
+                    <div className="tsc-time">{departure.time}</div>
+                    <div className="tsc-date">{departure.day}</div>
+                    <div className="tsc-station">{stationTitleIntoUkrainian(tripInfo.startStation)}</div>
                 </div>
-                <div className="center-blocks">
-                    <div className="duration-block">
-            <span className="duration">
-              {Math.floor(parseInt(tripInfo.duration.split(":")[0], 10))} год{" "}
-                {parseInt(tripInfo.duration.split(":")[1], 10)} хв
-            </span>
-                    </div>
+                <div className="tsc-journey">
+                    <span className="tsc-duration">
+                        {Math.floor(parseInt(tripInfo.duration.split(":")[0], 10))} год{" "}
+                        {parseInt(tripInfo.duration.split(":")[1], 10)} хв
+                    </span>
                     {typeof tripInfo.speed_on_trip !== "undefined" && (
                         <SpeedometerComponent speed={tripInfo.speed_on_trip} />
                     )}
                 </div>
-                <div className="time-block right">
-                    <div className="time">{arrival.time}</div>
-                    <div className="date">{arrival.day}</div>
-                    <div className="station">{stationTitleIntoUkrainian(tripInfo.endStation)}</div>
+                <div className="tsc-time-block">
+                    <span className="tsc-time-label">Прибуття</span>
+                    <div className="tsc-time">{arrival.time}</div>
+                    <div className="tsc-date">{arrival.day}</div>
+                    <div className="tsc-station">{stationTitleIntoUkrainian(tripInfo.endStation)}</div>
                 </div>
             </div>
 
-            <div className="route-footer">
-                <div>
-                    <Button className="train-schedule-button" type="default" onClick={handleOpenSchedule}>
-                        Розклад руху
-                    </Button>
-                </div>
-                <div className="full-route">
-                    <strong>{changeTrainRouteIdIntoUkrainian(tripInfo.train_route_id)}</strong>{" "}
+            <div className="tsc-route-row">
+                <Button className="tsc-route-button" icon={<ScheduleOutlined />} loading={isScheduleLoading} onClick={handleOpenSchedule}>
+                    Розклад руху
+                </Button>
+                <div className="tsc-full-route">
+                    <strong>{changeTrainRouteIdIntoUkrainian(tripInfo.train_route_id)}</strong>
                     {stationTitleIntoUkrainian(tripInfo.full_route_starting_station_title)} → {stationTitleIntoUkrainian(tripInfo.full_route_ending_station_title)}
                 </div>
-                <div>
-                    <Button className="train-trip-map-button" type="default" onClick={() => setIsScheduleVisible(true)}>
-                        Карта маршруту
-                    </Button>
-                </div>
+                <Button className="tsc-route-button" icon={<EnvironmentOutlined />} onClick={() => setIsScheduleVisible(true)}>
+                    Карта маршруту
+                </Button>
             </div>
 
-            <div className="tickets-row">
-                {tripInfo.ticket_bookings_list && tripInfo.ticket_bookings_list.length > 0 ? (
-                    tripInfo.ticket_bookings_list.map((ticket,index) => (
-                        <SingleTicketLabel key={ticket.full_ticket_id} t={ticket} onClick={() => handleTicketClick(index)}/>
-                    ))
-                ) : (
-                    <span className="tickets-empty">Квитків у цьому поїзді немає</span>
+            <div className="ttc-tickets">
+                {ticketsCount > 0 && (
+                    <div className="ttc-tickets-title">
+                        Ваші квитки <span className="ttc-tickets-count">{ticketsCount}</span>
+                    </div>
                 )}
+                <div className="ttc-tickets-row">
+                    {ticketsCount > 0 ? (
+                        tripInfo.ticket_bookings_list.map((ticket,index) => (
+                            <SingleTicketLabel key={ticket.full_ticket_id} t={ticket} onClick={() => handleTicketClick(index)}/>
+                        ))
+                    ) : (
+                        <span className="ttc-tickets-empty">Квитків у цьому поїзді немає</span>
+                    )}
+                </div>
             </div>
 
             <TrainScheduleModal
@@ -279,7 +217,7 @@ function TrainTripTicketsCard({ train, onRefresh }) {
                 initialIndex={initialTicketBookingIndex}
                 onRefresh = {onRefresh}
             />
-        </div>
+        </article>
     );
 }
 export default TrainTripTicketsCard;
