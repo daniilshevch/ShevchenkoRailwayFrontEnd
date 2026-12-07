@@ -105,6 +105,25 @@
     background: #f8f9fb;
 }
 
+/* Відсутня послуга: легка діагональна риска через іконку */
+.cip-feature {
+    position: relative;
+}
+
+.cip-feature.is-off::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 26px;
+    height: 1.5px;
+    border-radius: 1px;
+    background: rgba(207, 19, 34, 0.45);
+    box-shadow: 0 0 0 1.5px #f8f9fb;
+    transform: translate(-50%, -50%) rotate(-45deg);
+    pointer-events: none;
+}
+
 /* Телефон: зручності в один рядок, щоб картка була нижчою */
 @media (max-width: 768px) {
     .cip-features {
