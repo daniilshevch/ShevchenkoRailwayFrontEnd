@@ -1,29 +1,80 @@
-﻿.carriage-filtering-toolbar {
-    position: sticky;      /* щоб прилипала зверху при скролі */
+/* Панель фільтрів під шапкою: типи вагонів (з класами) зліва, «Фільтри» та «Оновити дані» справа */
+.carriage-filtering-toolbar {
+    position: sticky;
     top: 0;
-    z-index: 100;
-    background-color: white;   /* дуже світло-сірий фон */
-    border: 1px solid #EFEFEF;
+    z-index: 99;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    padding: 3px 12px;
-
+    padding: 8px max(20px, calc((100% - 1400px) / 2));
+    background: #fff;
+    border-bottom: 1px solid #e3e9f3;
+    box-shadow: 0 6px 18px rgba(11, 31, 68, 0.06);
+    font-family: 'Inter', 'Segoe UI', sans-serif;
 }
 
-/* Ліва частина розтягується, щоб фільтр міг переноситись */
 .carriage-filtering-toolbar .toolbar-left {
     flex: 1 1 auto;
-    min-width: 0;          /* важливо, щоб Segmented міг переноситись у кілька рядків */
+    min-width: 0;
 }
 
-/* Права частина — фіксована */
 .carriage-filtering-toolbar .toolbar-right {
     flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 10px;
 }
 
-/* На випадок довгого списку опцій */
 .carriage-filtering-toolbar .ant-segmented {
     flex-wrap: wrap;
+}
+
+.carriage-filter-btn.ant-btn,
+.carriage-refresh-btn.ant-btn {
+    height: 38px;
+    padding: 0 16px;
+    border-radius: 10px;
+    font-weight: 700;
+}
+
+.carriage-filter-btn.ant-btn {
+    border-color: transparent;
+    background: #eef2f8;
+    color: #42526e;
+}
+
+.carriage-filter-btn.ant-btn:hover,
+.carriage-filter-btn.ant-btn.is-active {
+    border-color: #0052cc !important;
+    background: #e8f0ff !important;
+    color: #0052cc !important;
+}
+
+.carriage-refresh-btn.ant-btn {
+    background: #0052cc;
+    box-shadow: 0 6px 16px rgba(0, 82, 204, 0.25);
+}
+
+.carriage-refresh-btn.ant-btn:hover {
+    background: #003d99 !important;
+}
+
+.carriage-filters-popover {
+    padding: 4px 0;
+}
+
+@media (max-width: 768px) {
+    .carriage-filtering-toolbar {
+        flex-wrap: wrap;
+        padding: 8px 12px;
+    }
+
+    .carriage-filtering-toolbar .toolbar-right {
+        width: 100%;
+    }
+
+    .carriage-filtering-toolbar .toolbar-right > * {
+        flex: 1;
+    }
 }

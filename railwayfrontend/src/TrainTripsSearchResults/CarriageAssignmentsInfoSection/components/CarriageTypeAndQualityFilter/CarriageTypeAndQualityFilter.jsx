@@ -1,4 +1,4 @@
-﻿import React, { useMemo, useState, useEffect } from "react";
+import React, { useMemo, useState, useEffect } from "react";
 import { Segmented, Popover, Checkbox, Tag, Space, theme } from "antd";
 import { DownOutlined } from "@ant-design/icons";
 import {
@@ -119,22 +119,10 @@ const TypeLabel = React.memo(({
             placement="bottom"
         >
             <div
-                style={{
-                    width: '100%',
-                    height: '100%',
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    gap: 8,
-                    padding: '4px 11px',
-                    backgroundColor: isActive ? '#e6f4ff' : 'transparent',
-                    color: isActive ? '#1677ff' : 'inherit',
-                    borderRadius: 0,
-                    transition: 'background-color 0.3s'
-                }}
+                className={`carriage-type-label${isActive ? ' is-active' : ''}`}
                 onClick={(e) => e.stopPropagation()}
             >
-                <span style={{ fontWeight: 500 }}>{changeCarriageTypeIntoUkrainian(type)}</span>
+                <span className="carriage-type-label-title">{changeCarriageTypeIntoUkrainian(type)}</span>
                 <div style={{ display: "flex", alignItems: "center", gap: 2, marginTop: 2 }}>
                     {isAllSelected ? (
                         <div style={{
@@ -329,18 +317,13 @@ export default function CarriageTypeAndQualityFilter({
     if (carriageTypes.length === 0) return null;
 
     return (
-        <div style={{ display: 'flex', padding: '2px 0' }}>
+        <div className="carriage-type-filter">
             <Segmented
                 className="carriage-custom-segmented"
                 options={segmentedItems}
                 multiple
                 size="middle"
                 value={selectedTypes}
-                style={{
-                    backgroundColor: 'white',
-                    border: `1px solid ${token.colorBorderSecondary}`,
-                    boxShadow: '0 2px 6px rgba(0,0,0,0.05)',
-                }}
             />
         </div>
     );

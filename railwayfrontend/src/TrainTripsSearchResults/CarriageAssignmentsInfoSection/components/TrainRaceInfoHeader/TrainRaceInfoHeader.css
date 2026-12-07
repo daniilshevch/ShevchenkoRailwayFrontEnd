@@ -1,85 +1,169 @@
-﻿.train-race-info-toolbar {
-    position: sticky;      /* щоб прилипала зверху при скролі */
+﻿/* Шапка сторінки вагонів: номер і клас поїзда, станції з часом, кнопка розкладу.
+   Стиль — як у шапки сторінки пошуку поїздів (темно-синій градієнт із фото). */
+.train-race-info-toolbar {
+    position: sticky;
     top: 0;
     z-index: 100;
-    background-color: white;   /* дуже світло-сірий фон */
-    border: 1px solid #EFEFEF;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
-    padding: 4px 14px;
-    padding-left: 25px;
+    gap: 16px;
     margin-top: 55px;
+    padding: 12px max(20px, calc((100% - 1400px) / 2));
+    background:
+        linear-gradient(100deg, rgba(8, 17, 33, 0.94) 0%, rgba(11, 31, 68, 0.88) 55%, rgba(0, 82, 204, 0.7) 100%),
+        url('/background_images/trips_search.jpg') center 40% / cover no-repeat;
+    color: #fff;
+    font-family: 'Inter', 'Segoe UI', sans-serif;
 }
 
 .train-race-info-toolbar .toolbar-left {
     flex: 1 1 auto;
     min-width: 0;
     display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 16px;
 }
 
-/* Права частина — фіксована */
 .train-race-info-toolbar .toolbar-right {
     flex: 0 0 auto;
 }
 
-/* На випадок довгого списку опцій */
-.train-race-info-toolbar .ant-segmented {
-    flex-wrap: wrap;
+/* Номер і клас поїзда — як стрічка на картці поїзда */
+.train-race-ribbon {
+    display: inline-flex;
+    overflow: hidden;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1;
 }
 
-.train-route-id
-{
+.train-race-ribbon > span {
+    display: inline-flex;
+    align-items: center;
+    padding: 7px 11px;
+}
+
+.train-race-ribbon-number {
+    background: #2f54eb;
+}
+
+.train-race-ribbon-class {
+    min-width: 30px;
+    justify-content: center;
+}
+
+.train-race-ribbon-class-s { background: mediumorchid; }
+.train-race-ribbon-class-a { background: #ff4d4f; }
+.train-race-ribbon-class-b { background: #52c41a; }
+.train-race-ribbon-class-c { background: #1890ff; }
+.train-race-ribbon-class-default { background: #8c8c8c; }
+
+.train-race-stop {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 8px;
+    min-width: 0;
+}
+
+.train-race-station-title {
+    font-size: 17px;
+    font-weight: 800;
+    color: #fff;
+}
+
+.train-race-station-time {
+    font-size: 14px;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.72);
+    white-space: nowrap;
+}
+
+.train-race-arrow {
+    font-size: 15px;
+    color: #d4e157;
+}
+
+.train-schedule-bar-button.ant-btn {
+    height: 36px;
+    border-radius: 10px;
+    border-color: rgba(255, 255, 255, 0.3);
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
     font-weight: 700;
 }
-.train-class-section-S
-{
+
+.train-schedule-bar-button.ant-btn:hover {
+    border-color: #d4e157 !important;
+    background: rgba(255, 255, 255, 0.18) !important;
+    color: #fff !important;
+}
+
+/* Скелетон на темному фоні */
+.train-race-info-toolbar .ant-skeleton-button,
+.train-race-info-toolbar .ant-skeleton-input {
+    background: rgba(255, 255, 255, 0.15) !important;
+}
+
+@media (max-width: 768px) {
+    .train-race-info-toolbar {
+        flex-wrap: wrap;
+        padding: 10px 12px;
+    }
+
+    .train-race-station-title {
+        font-size: 15px;
+    }
+
+    .train-race-station-time {
+        font-size: 12px;
+    }
+
+    .train-race-info-toolbar .toolbar-right,
+    .train-schedule-bar-button.ant-btn {
+        width: 100%;
+    }
+}
+
+/* Старі глобальні класи: їх досі використовує сторінка підтвердження квитка
+   (SingleTicketBookingConfirmationInfoComponent). Залишені без змін. */
+.train-route-id {
+    font-weight: 700;
+}
+.train-class-section-S {
     font-weight: 700;
     color: purple;
 }
-.train-class-section-A
-{
+.train-class-section-A {
     font-weight: 700;
     color: red;
     margin-right: 5px;
 }
-.train-class-section-B
-{
+.train-class-section-B {
     font-weight: 700;
     color: green;
     margin-right: 5px;
 }
-.train-class-section-C
-{
+.train-class-section-C {
     font-weight: 700;
     color: blue;
     margin-right: 5px;
 }
-
 .cart-limit {
     display: block;
     margin-top: 8px;
     font-size: 12px;
 }
-.station-title
-{
+.station-title {
     font-weight: 700;
 }
-.station-time
-{
+.station-time {
     font-weight: 500;
     margin-right: 5px;
 }
-.arrow
-{
+.arrow {
     font-weight: 500;
     margin-right: 5px;
-}
-
-.train-schedule-bar-button
-{
-    font-weight: 700;
-    margin-right: 0;
-    color: blue;
 }

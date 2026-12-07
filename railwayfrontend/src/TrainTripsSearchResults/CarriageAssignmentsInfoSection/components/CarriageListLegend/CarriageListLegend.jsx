@@ -1,5 +1,5 @@
-﻿import React from 'react';
-import { Avatar, Typography, Divider } from 'antd';
+import React from 'react';
+import { Typography, Divider } from 'antd';
 import './CarriageListLegend.css';
 
 const { Text, Title } = Typography;
@@ -13,7 +13,7 @@ function CarriageListLegend() {
                 <div className="legend-left-side">
                     <div className="legend-class-row">
                         <div className="legend-visuals">
-                            <Avatar size="default" style={{ backgroundColor: '#ff4d4f', fontWeight: 'bold' }}>A</Avatar>
+                            <span className="legend-class-badge legend-class-a">A</span>
                             <div className="seat-sample seat seat-free seat-A">1</div>
                         </div>
                         <div className="legend-text">
@@ -23,7 +23,7 @@ function CarriageListLegend() {
                     </div>
                     <div className="legend-class-row">
                         <div className="legend-visuals">
-                            <Avatar size="default" style={{ backgroundColor: '#52c41a', fontWeight: 'bold' }}>B</Avatar>
+                            <span className="legend-class-badge legend-class-b">B</span>
                             <div className="seat-sample seat seat-free seat-B">1</div>
                         </div>
                         <div className="legend-text">
@@ -33,7 +33,7 @@ function CarriageListLegend() {
                     </div>
                     <div className="legend-class-row">
                         <div className="legend-visuals">
-                            <Avatar size="default" style={{ backgroundColor: '#1890ff', fontWeight: 'bold' }}>C</Avatar>
+                            <span className="legend-class-badge legend-class-c">C</span>
                             <div className="seat-sample seat seat-free seat-C">1</div>
                         </div>
                         <div className="legend-text">

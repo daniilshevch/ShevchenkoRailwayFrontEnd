@@ -199,3 +199,100 @@
     color: #b9bec7;
 }
 .wc-icon { font-size: 30px; }
+/* --- Оформлення в стилі сайту (геометрію схеми вище не змінюємо) --- */
+.carriage-seat-layout,
+[class^="carriage-seat-layout-"] {
+    border: 2px solid #c9d3e3;
+    border-radius: 18px;
+    background-color: #fbfcfe;
+    /* Схема завжди в один ряд: туалет не переноситься на новий рядок.
+       Якщо місця не вистачає — картка прокручується горизонтально (.carriage-seats-side). */
+    flex-wrap: nowrap;
+    width: max-content;
+    margin-left: 0;
+}
+
+/* Менші бокові поля всередині схеми (раніше 20px / 55px), щоб вагон уміщався на ноутбуках */
+.carriage-seat-layout,
+.carriage-seat-layout-coupe-40,
+.carriage-seat-layout-sv-20 {
+    padding-left: 12px;
+    padding-right: 12px;
+}
+
+.carriage-seat-layout-coupe-36,
+.carriage-seat-layout-sv-18 {
+    padding-left: 32px;
+    padding-right: 32px;
+}
+
+.left-wc-block,
+.right-wc-block,
+[class^="left-wc-block-"],
+[class^="right-wc-block-"] {
+    border-color: #dfe6f1;
+    border-width: 2px;
+    background: #f1f4f9;
+    color: #a3afc2;
+}
+
+/* Туалети в торцях вагона: іконка в білому кружечку і підпис WC */
+.left-wc-block,
+.right-wc-block,
+[class^="left-wc-block-"],
+[class^="right-wc-block-"] {
+    flex-direction: column;
+    gap: 4px;
+    background: linear-gradient(180deg, #f4f7fb 0%, #e9eef6 100%);
+}
+
+.wc-badge {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: #fff;
+    color: #5b6b86;
+    box-shadow: 0 2px 6px rgba(11, 31, 68, 0.1);
+}
+
+.wc-icon {
+    font-size: 18px;
+}
+
+.wc-label {
+    font-family: 'Inter', 'Segoe UI', sans-serif;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    color: #8a97ad;
+}
+
+/* Прохід у купе та СВ: ледь помітна пунктирна лінія коридору */
+[class^="carriage-seat-layout-coupe-"],
+[class^="carriage-seat-layout-sv-"] {
+    position: relative;
+}
+
+[class^="carriage-seat-layout-coupe-"]::after,
+[class^="carriage-seat-layout-sv-"]::after {
+    content: "";
+    position: absolute;
+    left: 24px;
+    right: 24px;
+    bottom: 42px;
+    border-top: 2px dashed #dfe6f1;
+    pointer-events: none;
+}
+
+/* Вузький екран: схема вагона не розривається, а прокручується горизонтально */
+@media (max-width: 768px) {
+    .carriage-seat-layout,
+    [class^="carriage-seat-layout-"] {
+        flex-wrap: nowrap;
+        width: max-content;
+        margin-left: 0;
+    }
+}

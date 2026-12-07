@@ -1,41 +1,89 @@
-﻿.main-layout-container {
+/* Сторінка вагонів: шапка й фільтри зверху, нижче прокручується список вагонів та легенда.
+   Механіка та сама (контейнер на висоту екрана з власною прокруткою списку), змінено лише вигляд. */
+.main-layout-container {
     height: 100vh;
     display: flex;
     flex-direction: column;
     overflow: hidden;
+    background: #eef2f8;
+    font-family: 'Inter', 'Segoe UI', sans-serif;
 }
 
 .carriage-list-page {
     flex: 1;
     overflow-y: auto;
-    background-size: cover;
-    background-repeat: no-repeat;
-    background-position: center center;
-    background-attachment: fixed;
-    padding: 40px 0 0px;
+    padding: 20px max(20px, calc((100% - 1400px) / 2)) 40px;
 }
+
 .loading-container {
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     width: 100%;
-    padding: 50px 0;
+    padding: 80px 0;
 }
 
 .loading-container .ant-spin-text {
     margin-top: 20px;
-    font-size: 16px;
+    font-size: 15px;
+    font-weight: 600;
+    color: #42526e;
 }
 
 .empty-result-card {
-    padding: 80px 40px;
-    background: #ffffff;
-    border-radius: 12px;
-    border: 1px solid #f0f0f0;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
     display: flex;
     justify-content: center;
     align-items: center;
-    min-height: 400px;
+    min-height: 320px;
+    padding: 56px 32px;
+    border-radius: 20px;
+    background: #fff;
+    border: 1px solid #e3e9f3;
+    box-shadow: 0 10px 30px rgba(11, 31, 68, 0.07);
+    text-align: center;
+}
+
+.empty-result-text {
+    margin-top: 16px;
+}
+
+.empty-result-title.ant-typography {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 20px;
+    font-weight: 800;
+    color: #0b1f44;
+}
+
+.empty-result-subtitle.ant-typography {
+    font-size: 15px;
+    font-weight: 500;
+}
+
+.empty-result-actions {
+    margin-top: 20px;
+    justify-content: center;
+}
+
+.empty-action-btn.ant-btn {
+    height: 42px;
+    padding: 0 20px;
+    border-radius: 12px;
+    font-weight: 700;
+}
+
+.empty-action-btn.primary.ant-btn {
+    background: #0052cc;
+    box-shadow: 0 6px 16px rgba(0, 82, 204, 0.25);
+}
+
+@media (max-width: 768px) {
+    .carriage-list-page {
+        padding: 12px 12px 32px;
+    }
+
+    .empty-result-card {
+        padding: 36px 16px;
+    }
 }

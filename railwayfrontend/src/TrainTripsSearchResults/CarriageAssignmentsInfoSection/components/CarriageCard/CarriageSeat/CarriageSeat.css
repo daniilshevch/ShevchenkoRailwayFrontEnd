@@ -3,15 +3,21 @@
     width: 35px;
     height: 35px;
     margin: 1px;
-    border-radius: 5px;
+    border-radius: 7px;
+    font-family: 'Inter', 'Segoe UI', sans-serif;
     font-weight: 700;
     border: none;
     cursor: pointer;
-    transition: 0.2s;
+    transition: background-color 0.2s, transform 0.2s, box-shadow 0.2s;
 }
 
 .seat-free {
     color: white;
+}
+
+.seat-free:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15);
 }
 .seat-selected-in-potential-cart {
     background-color:  #faad14;

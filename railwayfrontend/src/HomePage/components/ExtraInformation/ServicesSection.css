@@ -1,4 +1,4 @@
-﻿.services-section {
+.services-section {
     width: 100%;
     padding: 80px 0 96px;
     background: #ffffff;
@@ -60,15 +60,27 @@
     display: grid;
     place-items: center;
     font-size: 20px;
-    color: #0052cc;
-    background: #e8f0fe;
+    color: var(--service-tone, #0052cc);
+    background: var(--service-tone-bg, #e8f0fe);
     transition: background 0.25s, color 0.25s;
 }
 
 .service-card:hover .service-icon {
-    background: #0052cc;
+    background: var(--service-tone, #0052cc);
     color: #fff;
 }
+
+/* Кожен сервіс має свій колір бейджа: м'який фон, насичена іконка */
+.service-icon-olive   { --service-tone: #5b8c00; --service-tone-bg: #f1f8e6; }
+.service-icon-orange  { --service-tone: #d46b08; --service-tone-bg: #fff3e6; }
+.service-icon-cyan    { --service-tone: #08979c; --service-tone-bg: #e6f7f7; }
+.service-icon-brown   { --service-tone: #a0522d; --service-tone-bg: #faf0e9; }
+.service-icon-red     { --service-tone: #cf1322; --service-tone-bg: #fff0f0; }
+.service-icon-purple  { --service-tone: #722ed1; --service-tone-bg: #f4edff; }
+.service-icon-blue    { --service-tone: #0052cc; --service-tone-bg: #e8f0fe; }
+.service-icon-indigo  { --service-tone: #2f54eb; --service-tone-bg: #eef1ff; }
+.service-icon-magenta { --service-tone: #c41d7f; --service-tone-bg: #fff0f7; }
+.service-icon-gold    { --service-tone: #ad8b00; --service-tone-bg: #fffae0; }
 
 .service-title {
     margin: 2px 0 6px;
