@@ -1,5 +1,5 @@
-﻿import {Button, Divider, Drawer, Space, Typography, Tooltip, Badge} from "antd";
-import {ShoppingCartOutlined, InfoCircleOutlined} from "@ant-design/icons";
+﻿import {Button, Drawer, Typography, Tooltip, Badge} from "antd";
+import {ShoppingCartOutlined, InfoCircleOutlined, ArrowRightOutlined, CloseOutlined} from "@ant-design/icons";
 import React, {useState} from "react";
 import {stationTitleIntoUkrainian} from "../../InterpreterMethodsAndDictionaries/StationsDictionary.js";
 import changeTrainRouteIdIntoUkrainian, {getTrainRouteIdFromTrainRaceId} from "../../InterpreterMethodsAndDictionaries/TrainRoutesDictionary.js";
@@ -19,6 +19,14 @@ import {ticketBookingProcessingService, maxTicketsInCart} from "../TicketManagem
 import {userAuthenticationService} from "../../UserAuthenticationService/UserAuthenticationService.js";
 
 const { Text } = Typography;
+
+// Статус квитка в кошику → модифікатор кольору картки (лише для відображення)
+const STATUS_MODIFIERS = {
+    SELECTED_YET_NOT_RESERVED: "selected",
+    RESERVED: "reserved",
+    BOOKING_FAILED: "failed",
+    EXPIRED: "expired",
+};
 function UserPotentialTicketCartDrawer({cartState, removePotentialTicketFromCart, dispatch})
 {
     const navigate = useNavigate();
@@ -52,73 +60,93 @@ function UserPotentialTicketCartDrawer({cartState, removePotentialTicketFromCart
                 open={cartState.potentialTicketsList.length > 0}
                 placement="bottom"
                 mask={false}
-                height="202px"
+                height="218px"
                 maskClosable={false}
                 closable={true}
+                rootClassName="ucd-drawer"
                 title={
-                    <Space align="center" size={8}>
-                        <Badge count={cartState.potentialTicketsList.length} size="small" color="#1677ff">
-                            <ShoppingCartOutlined style={{ fontSize: 18 }} />
-                        </Badge>
-                        <Text strong>Кошик квитків ({cartState.potentialTicketsList.length}/{maxTicketsInCart})</Text>
+                    <div className="ucd-title">
+                        <span className="ucd-title-icon">
+                            <Badge count={cartState.potentialTicketsList.length} size="small" color="#1677ff">
+                                <ShoppingCartOutlined />
+                            </Badge>
+                        </span>
+                        <span className="ucd-title-text">Кошик квитків</span>
+                        <span className="ucd-title-count">{cartState.potentialTicketsList.length}/{maxTicketsInCart}</span>
+                        <span className="ucd-capacity" aria-hidden="true">
+                            {Array.from({ length: maxTicketsInCart }, (_, i) => (
+                                <span key={i} className={i < cartState.potentialTicketsList.length ? "ucd-capacity-filled" : ""} />
+                            ))}
+                        </span>
                         <Tooltip title={`Обрані місця для одного замовлення (до ${maxTicketsInCart} в одному кошику)`}>
-                            <InfoCircleOutlined style={{ color: "#999" }} />
+                            <InfoCircleOutlined className="ucd-title-info" />
                         </Tooltip>
-                    </Space>
+                    </div>
                 }
-                bodyStyle={{
-                    padding: "3px",
-                    overflowY: "auto",
-                }}
-                headerStyle={{
-                    padding: "4px 12px",
-                    minHeight: "40px",
-                    borderTopLeftRadius: "12px",
-                    borderTopRightRadius: "12px",
+                styles={{
+                    body: {
+                        padding: "8px 12px 10px",
+                        overflowY: "auto",
+                    },
+                    header: {
+                        padding: "6px 14px",
+                        minHeight: "44px",
+                    },
                 }}
             >
                 {tickets.length === 0 ? (
                     <Text type="secondary">Кошик порожній</Text>
                 ) : (
-                    <div className="cart-wrapper">
-                        <div className="cart-tickets-grid">
+                    <div className="ucd-layout">
+                        <div className="ucd-tickets">
                             {tickets.map((potential_ticket, index) => (
                                 <div
                                     key={`${potential_ticket.train_race_id}-${potential_ticket.carriage_position_in_squad}-${potential_ticket.place_in_carriage}-${potential_ticket.trip_starting_station}-${potential_ticket.trip_ending_station}-${index}`}
-                                    className="cart-ticket"
+                                    className={`ucd-ticket ucd-status-${STATUS_MODIFIERS[potential_ticket.ticket_status] ?? "selected"}`}
                                 >
                                     <div
-                                        className="cart-ticket-info"
-                                        style = {{cursor: "pointer"}}
+                                        className="ucd-ticket-info"
                                         onClick = {() => goToTrainTripBooking(potential_ticket.train_race_id, potential_ticket.trip_starting_station, potential_ticket.trip_ending_station)}
                                     >
-                                        <div className="cart-ticket-header">
-                                            <b>Поїзд:</b> <Text className="train-route-id">{changeTrainRouteIdIntoUkrainian(getTrainRouteIdFromTrainRaceId(potential_ticket.train_race_id))}</Text> |&nbsp;
-                                            <b>Вагон:</b> <Text className="carriage-number">{potential_ticket.carriage_position_in_squad}</Text><Text className="carriage-section">({changeCarriageTypeIntoUkrainian(potential_ticket.carriage_type)}, </Text><Text className={`carriage-class-section-${potential_ticket.carriage_quality_class}`}>{potential_ticket.carriage_quality_class}</Text><Text className="carriage-section">)</Text> |&nbsp;
-                                            <b>Місце:</b> <Text className="place-number">{potential_ticket.place_in_carriage}</Text> |&nbsp;
-                                            <b>Статус:</b> <Text className="place-number">{changeTicketBookingCartStatusIntoUkrainian(potential_ticket.ticket_status)}</Text>
-                                            {potential_ticket.ticket_status === "RESERVED" && potential_ticket.booking_expiration_time && (
-                                                <TicketTimer
-                                                    expirationTime={potential_ticket.booking_expiration_time}
-                                                    onExpire={() => {
-                                                        markTicketAsExpired(potential_ticket);
-                                                        dispatch({
-                                                            type: "CHANGE_TICKET_STATUS_FOR_CART",
-                                                            ticket: { ...potential_ticket, ticket_status: "EXPIRED" }
-                                                        });
-                                                    }}
-                                                />
-                                            )}
+                                        <div className="ucd-ticket-top">
+                                            <span className="ucd-train">{changeTrainRouteIdIntoUkrainian(getTrainRouteIdFromTrainRaceId(potential_ticket.train_race_id))}</span>
+                                            <span className="ucd-chip">
+                                                Вагон <b>{potential_ticket.carriage_position_in_squad}</b>
+                                                <span className="ucd-chip-muted">{changeCarriageTypeIntoUkrainian(potential_ticket.carriage_type)}</span>
+                                                <span className={`ucd-class ucd-class-${String(potential_ticket.carriage_quality_class).toLowerCase()}`}>{potential_ticket.carriage_quality_class}</span>
+                                            </span>
+                                            <span className="ucd-chip">
+                                                Місце <b>{potential_ticket.place_in_carriage}</b>
+                                            </span>
+                                            <span className="ucd-status">
+                                                {changeTicketBookingCartStatusIntoUkrainian(potential_ticket.ticket_status)}
+                                                {potential_ticket.ticket_status === "RESERVED" && potential_ticket.booking_expiration_time && (
+                                                    <TicketTimer
+                                                        expirationTime={potential_ticket.booking_expiration_time}
+                                                        onExpire={() => {
+                                                            markTicketAsExpired(potential_ticket);
+                                                            dispatch({
+                                                                type: "CHANGE_TICKET_STATUS_FOR_CART",
+                                                                ticket: { ...potential_ticket, ticket_status: "EXPIRED" }
+                                                            });
+                                                        }}
+                                                    />
+                                                )}
+                                            </span>
                                         </div>
-                                        <div className="cart-ticket-route">
-                                            <Text className="station-title">{stationTitleIntoUkrainian(potential_ticket.trip_starting_station)}</Text><Text className="station-time">({formatDM_HM(potential_ticket.trip_starting_station_departure_time)})</Text><Text className="arrow">→</Text><Text className="station-title">{stationTitleIntoUkrainian(potential_ticket.trip_ending_station)}</Text><Text className="station-time">({formatDM_HM(potential_ticket.trip_ending_station_arrival_time)})</Text>
+                                        <div className="ucd-route">
+                                            <span className="ucd-station">{stationTitleIntoUkrainian(potential_ticket.trip_starting_station)}</span>
+                                            <span className="ucd-time">{formatDM_HM(potential_ticket.trip_starting_station_departure_time)}</span>
+                                            <ArrowRightOutlined className="ucd-arrow" />
+                                            <span className="ucd-station">{stationTitleIntoUkrainian(potential_ticket.trip_ending_station)}</span>
+                                            <span className="ucd-time">{formatDM_HM(potential_ticket.trip_ending_station_arrival_time)}</span>
                                         </div>
                                     </div>
-                                    <div className="cart-ticket-actions">
-                                        <Text className="ticket-price-in-drawer" type="primary">
-                                             {potential_ticket.price ?? 0} ₴
-                                        </Text>
-                                        <Button danger size="small" onClick={() => removePotentialTicketFromCart(potential_ticket)}>
+                                    <div className="ucd-actions">
+                                        <span className="ucd-price">
+                                             {potential_ticket.price ?? 0} <small>₴</small>
+                                        </span>
+                                        <Button danger size="small" className="ucd-cancel-btn" icon={<CloseOutlined />} onClick={() => removePotentialTicketFromCart(potential_ticket)}>
                                             Скасувати
                                         </Button>
                                     </div>
@@ -127,18 +155,17 @@ function UserPotentialTicketCartDrawer({cartState, removePotentialTicketFromCart
                         </div>
 
 
-                        <div className="cart-sidebar">
-                            <div className="cart-total">
-                                <Text strong>До сплати:</Text>
-                                <Text strong className="cart-total-price">{cartState.totalSum} ₴</Text>
+                        <div className="ucd-summary">
+                            <div className="ucd-total">
+                                <span className="ucd-total-label">До сплати</span>
+                                <span className="ucd-total-price">{cartState.totalSum} <small>₴</small></span>
                             </div>
-                            <Divider style={{ margin: "12px 0" }} />
-                            <Button type="primary" block size="large" onClick={()=> handleCheckoutAttempt()}>
+                            <Button type="primary" block size="large" className="ucd-checkout-btn" icon={<ArrowRightOutlined />} iconPosition="end" onClick={()=> handleCheckoutAttempt()}>
                                 Оформити
                             </Button>
-                            <Text type="secondary" className="cart-limit">
+                            <span className="ucd-limit">
                                 Обмеження: максимум квитків у кошику — {maxTicketsInCart}.
-                            </Text>
+                            </span>
                         </div>
                     </div>
                 )}
