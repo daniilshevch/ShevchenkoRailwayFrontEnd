@@ -1,9 +1,10 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 
 /* ======================================================= */
-/* ====== ГЛОБАЛЬНІ НАЛАШТУВАННЯ (PERFORMANCE) =========== */
+/* ===== СТАРІ ГЛОБАЛЬНІ ПРАВИЛА (залишені навмисно) ===== */
 /* ======================================================= */
-
+/* CSS у проєкті глобальний: ці правила здавна діють і на інших сторінках
+   (.route-row — картки поїздок, .class-tag — кнопки класів), тому їх не прибираємо. */
 * {
     box-sizing: border-box;
 }
@@ -12,242 +13,9 @@ body, html {
     margin: 0;
     padding: 0;
     height: 100%;
-    background-color: #f0f2f5; /* Резервний колір */
+    background-color: #f0f2f5;
 }
 
-/* ======================================================= */
-/* ============= СТРУКТУРА СТОРІНКИ ====================== */
-/* ======================================================= */
-
-/* --- Загальна обгортка --- */
-.booking-page-wrapper {
-    margin-top: 25px;
-    height: 100vh;
-    width: 100%;
-    /* Фонове зображення залишаємо, воно статичне і не впливає на скрол списку */
-    background: url('/background_images/tickets6.png'), linear-gradient(135deg, #f0f2f5 0%, #e6f7ff 100%);
-    background-size: cover;
-    background-position: center 90%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0 20px;
-    font-family: 'Inter', sans-serif;
-}
-
-/* --- Головний контейнер (FLAT STYLE - ШВИДКИЙ) --- */
-.booking-glass-container {
-    display: flex;
-    width: 100%;
-    max-width: 1100px;
-    height: 100%;
-
-    /* ⚡ ОПТИМІЗАЦІЯ: Суцільний білий фон замість напівпрозорого */
-    background: #ffffff;
-
-    /* ⚡ ОПТИМІЗАЦІЯ: Прибрано backdrop-filter (розмиття) - це головний прискорювач */
-    /* backdrop-filter: blur(20px); <-- ВИДАЛЕНО */
-
-    border-radius: 24px;
-
-    /* Спрощена тінь, яка малюється один раз */
-    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
-
-    overflow: hidden;
-    border: 1px solid #e0e0e0; /* Проста рамка замість напівпрозорої */
-}
-
-/* --- Ліва панель (Summary) --- */
-.booking-summary-panel {
-    flex: 0 0 350px;
-    background: #fff; /* Суцільний колір */
-    border-right: 1px solid #f0f0f0;
-    padding: 40px 30px;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    position: relative;
-    z-index: 2;
-}
-
-.summary-content {
-    text-align: center;
-}
-
-.summary-subtitle {
-    display: block;
-    margin-bottom: 40px;
-    font-size: 15px;
-    color: #888;
-    font-weight: bold;
-}
-
-.progress-section {
-    margin-bottom: 40px;
-}
-
-.progress-text {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    line-height: 1.2;
-}
-.progress-value {
-    font-size: 24px;
-    font-weight: 700;
-    color: #333;
-}
-.progress-label {
-    font-size: 13px;
-    color: #888;
-}
-
-.total-price-block {
-    margin-bottom: 30px;
-    padding: 20px;
-    background: #f8fbff; /* Дуже світлий блакитний, суцільний */
-    border-radius: 16px;
-    border: 1px dashed #adc6ff;
-}
-
-.total-label {
-    font-size: 14px;
-    color: #555;
-    display: block;
-    margin-bottom: 5px;
-}
-
-.total-value {
-    color: #0052cc !important;
-    margin: 0 !important;
-}
-
-.pay-button {
-    width: 100%;
-    height: 50px;
-    border-radius: 12px;
-    font-weight: 600;
-    background: linear-gradient(135deg, #0052cc 0%, #003d99 100%);
-    border: none;
-    cursor: pointer;
-    color: white;
-    box-shadow: 0 4px 12px rgba(0, 82, 204, 0.2);
-    transition: background 0.2s;
-}
-.pay-button:hover {
-    background: linear-gradient(135deg, #0065ff 0%, #0052cc 100%);
-}
-.pay-button:disabled {
-    background: #ccc;
-    color: #666;
-    box-shadow: none;
-    cursor: not-allowed;
-}
-
-
-/* --- Права панель (Tickets List) --- */
-.booking-tickets-list {
-    flex: 1;
-    /* ⚡ ОПТИМІЗАЦІЯ: Суцільний сірий фон замість прозорого.
-       Браузеру не треба змішувати шари при скролі. */
-    background: #f5f7fa;
-    padding: 40px;
-    display: flex;
-    flex-direction: column;
-}
-
-.tickets-scroll-area {
-    flex: 1;
-    overflow-y: auto;
-    padding-right: 10px;
-
-    /* Запобігає скролу сторінки, коли список закінчується */
-    overscroll-behavior-y: contain;
-
-    /* Апаратне прискорення */
-    transform: translateZ(0);
-    will-change: scroll-position;
-
-    /* Стилізація скролбару */
-    scrollbar-width: thin;
-    scrollbar-color: #d9d9d9 transparent;
-}
-.tickets-scroll-area::-webkit-scrollbar {
-    width: 6px;
-}
-.tickets-scroll-area::-webkit-scrollbar-thumb {
-    background-color: #d9d9d9;
-    border-radius: 10px;
-}
-
-/* --- Картка квитка --- */
-.ticket-card-item {
-    background: #fff;
-    border-radius: 16px;
-    margin-bottom: 20px;
-
-    /* ⚡ ОПТИМІЗАЦІЯ: Тінь прибрана або зроблена мінімальною/швидкою */
-    /* box-shadow: none; <--- Можна взагалі прибрати для макс. швидкості */
-    box-shadow: 0 2px 4px rgba(0,0,0,0.05); /* Дуже легка, швидка тінь */
-    border: 1px solid #e8e8e8; /* Рамка замість тіні для виділення */
-
-    position: relative;
-    overflow: hidden;
-    /* transition видалено для скролу, або можна залишити лише для кольору */
-    display: flex;
-
-    /* Хак для продуктивності */
-    transform: translateZ(0);
-}
-
-/* Кольорова смужка зліва */
-.status-stripe {
-    width: 6px;
-    background: #d9d9d9;
-    /* Прибираємо транзишн, якщо він не критичний, або лишаємо */
-    transition: background 0.3s;
-}
-.ticket-card-item.processing .status-stripe { background: #1890ff; }
-.ticket-card-item.finish .status-stripe { background: #52c41a; }
-.ticket-card-item.error .status-stripe { background: #ff4d4f; }
-
-.ticket-card-content {
-    flex: 1;
-    padding: 20px;
-}
-
-/* Активний стан квитка (Processing) */
-.ticket-card-item.processing {
-    /* Прибираємо scale, бо зміна розміру при перемалюванні списку може лагати */
-    /* transform: scale(1.02); <-- ВИДАЛЕНО */
-    border-color: #1890ff;
-    box-shadow: 0 4px 12px rgba(24, 144, 255, 0.15); /* Легка тінь для активного */
-}
-
-/* Header Row */
-.header-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 15px;
-    padding-bottom: 10px;
-    border-bottom: 1px dashed #f0f0f0;
-}
-
-.passenger-info {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    color: #333;
-}
-.passenger-info .icon {
-    background: #f0f5ff;
-    padding: 6px;
-    border-radius: 50%;
-    color: #0052cc;
-}
-
-/* Route Row */
 .route-row {
     display: flex;
     justify-content: space-between;
@@ -255,102 +23,795 @@ body, html {
     margin-bottom: 20px;
 }
 
-.station-block {
-    display: flex;
-    flex-direction: column;
-}
-.station-block.to { text-align: right; }
-
-.station-block .time {
-    font-size: 20px;
-    font-weight: 700;
-    color: #1a1a1a;
-}
-.station-block .city {
-    font-size: 14px;
-    font-weight: 500;
-    color: #555;
-}
-.date-small {
-    font-size: 14px;
-    color: #888;
-    font-weight: 500;
-}
-
-.route-visual {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    margin: 0 20px;
-    color: #888;
-}
-.line-with-arrow {
-    width: 100%;
-    height: 1px;
-    background: #d9d9d9;
-    position: relative;
-    margin-top: 3px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-.line-with-arrow .anticon {
-    background: #fff;
-    padding: 0 5px;
-    color: #d9d9d9;
-}
-
-/* Footer Row */
-.ticket-details-footer {
-    display: flex;
-    gap: 10px;
-    align-items: center;
-    flex-wrap: wrap;
-}
-
-.detail-tag {
-    background: #f5f5f5;
-    padding: 4px 10px;
-    border-radius: 6px;
-    font-size: 14px;
-    color: #666;
-}
-.detail-tag .value {
-    font-weight: 700;
-    color: #333;
-    margin-left: 4px;
-}
 .class-tag {
     background: #e6f7ff;
     color: #0052cc;
 }
 
-.ticket-price {
-    margin-left: auto;
-    font-size: 18px;
+/* ======================================================= */
+/* ====== СТОРІНКА ЗАВЕРШЕННЯ БРОНЮВАННЯ (tbr-*) ========= */
+/* ======================================================= */
+/* Сторінка займає рівно висоту екрана (прокрутка body вимкнена в логіці сторінки):
+   ліворуч — підсумок з колом прогресу, праворуч — список квитків із власною прокруткою. */
+.tbr-page {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    padding-top: 55px;
+    overflow: hidden;
+    background: #eef2f8;
+    font-family: 'Inter', 'Segoe UI', sans-serif;
+    color: #0b1f44;
+}
+
+/* --- ШАПКА --- */
+.tbr-hero {
+    flex: 0 0 auto;
+    padding: 18px 0 60px;
+    background:
+        linear-gradient(100deg, rgba(8, 17, 33, 0.93) 0%, rgba(11, 31, 68, 0.84) 50%, rgba(0, 82, 204, 0.6) 100%),
+        url('/background_images/tickets6.png') center 80% / cover no-repeat;
+    color: #fff;
+    transition: background 0.6s ease;
+}
+
+.tbr-page-done .tbr-hero {
+    background:
+        linear-gradient(100deg, rgba(8, 17, 33, 0.93) 0%, rgba(11, 31, 68, 0.82) 50%, rgba(56, 158, 13, 0.6) 100%),
+        url('/background_images/tickets6.png') center 80% / cover no-repeat;
+}
+
+.tbr-hero-inner,
+.tbr-content {
+    width: min(1180px, 100% - 40px);
+    margin: 0 auto;
+}
+
+.tbr-hero-inner {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    column-gap: 14px;
+}
+
+.tbr-hero-title {
+    margin: 0;
+    font-size: clamp(22px, 2.4vw, 30px);
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    line-height: 1.15;
+    color: #fff;
+}
+
+.tbr-hero-eyebrow {
+    justify-self: start;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    font-size: 11px;
     font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.tbr-hero-subtitle {
+    grid-column: 1 / -1;
+    margin: 2px 0 0;
+    font-size: 15px;
+    color: rgba(255, 255, 255, 0.78);
+}
+
+/* --- ДВІ КОЛОНКИ --- */
+.tbr-content {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 340px minmax(0, 1fr);
+    gap: 18px;
+    margin-top: -44px;
+    padding-bottom: 20px;
+}
+
+.tbr-summary,
+.tbr-list {
+    min-height: 0;
+    border-radius: 20px;
+    border: 1px solid #e3e9f3;
+    box-shadow: 0 16px 40px rgba(11, 31, 68, 0.1);
+}
+
+/* --- ПІДСУМОК (ліва колонка) --- */
+.tbr-summary {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    padding: 20px 22px;
+    overflow-y: auto;
+    background: #fff;
+}
+
+.tbr-progress {
+    position: relative;
+    display: flex;
+    justify-content: center;
+}
+
+/* М'яке світіння навколо кола, поки йде оплата, і зелене — після успіху */
+.tbr-progress::before {
+    content: "";
+    position: absolute;
+    inset: 6px;
+    border-radius: 50%;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.4s ease;
+}
+
+.tbr-progress-running::before {
+    opacity: 1;
+    animation: tbr-glow 1.8s ease-in-out infinite;
+}
+
+.tbr-progress-done::before {
+    opacity: 1;
+    box-shadow: 0 0 0 10px rgba(82, 196, 26, 0.1), 0 0 36px rgba(82, 196, 26, 0.35);
+}
+
+@keyframes tbr-glow {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(0, 82, 204, 0.18), 0 0 18px rgba(0, 82, 204, 0.12); }
+    50%      { box-shadow: 0 0 0 12px rgba(0, 82, 204, 0), 0 0 34px rgba(0, 82, 204, 0.28); }
+}
+
+.tbr-progress .ant-progress-text {
+    color: inherit !important;
+    font-size: inherit !important;
+    white-space: normal !important;
+}
+
+.tbr-progress-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+}
+
+.tbr-progress-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    font-size: 30px;
+    animation: tbr-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.tbr-progress-icon-idle   { background: #f2f5fa; color: #c3cddc; }
+.tbr-progress-icon-active { background: #e8f0ff; color: #0052cc; }
+.tbr-progress-icon-done   { background: #eaf8e1; color: #52c41a; font-size: 36px; }
+
+@keyframes tbr-pop {
+    from { opacity: 0; transform: scale(0.4); }
+    to   { opacity: 1; transform: scale(1); }
+}
+
+.tbr-progress-label {
+    min-height: 36px;
+    padding: 0 16px;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.4;
+    color: #42526e;
+}
+
+/* Етапи оформлення */
+.tbr-stages {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.tbr-stage {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+}
+
+/* Лінія між кружечками етапів */
+.tbr-stage + .tbr-stage::before {
+    content: "";
+    position: absolute;
+    top: 13px;
+    right: calc(50% + 15px);
+    width: calc(100% - 30px);
+    height: 2px;
+    border-radius: 2px;
+    background: #e3e9f3;
+    transition: background 0.4s ease;
+}
+
+.tbr-stage-done + .tbr-stage::before,
+.tbr-stage-done + .tbr-stage-done::before {
+    background: #52c41a;
+}
+
+.tbr-stage-dot {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: #f2f5fa;
+    border: 2px solid #e3e9f3;
+    color: #a3b0c4;
+    font-size: 12px;
+    transition: all 0.35s ease;
+}
+
+.tbr-stage-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    color: #8a97ad;
+}
+
+.tbr-stage-active .tbr-stage-dot {
+    border-color: #0052cc;
+    background: #e8f0ff;
+    color: #0052cc;
+    animation: tbr-stage-pulse 1.2s ease-in-out infinite;
+}
+
+.tbr-stage-active .tbr-stage-label {
     color: #0052cc;
 }
 
-/* Адаптивність */
-@media (max-width: 900px) {
-    .booking-glass-container {
-        flex-direction: column;
-        height: auto;
-        /* На мобільному дозволяємо прокрутку всередині контейнера */
-        overflow-y: auto;
-    }
-    .booking-summary-panel {
-        flex: none;
-        border-right: none;
-        border-bottom: 1px solid #e0e0e0;
-    }
-    .booking-tickets-list {
-        padding: 20px;
-        background: #f5f7fa;
-    }
+.tbr-stage-done .tbr-stage-dot {
+    border-color: #52c41a;
+    background: #52c41a;
+    color: #fff;
 }
+
+.tbr-stage-done .tbr-stage-label {
+    color: #389e0d;
+}
+
+@keyframes tbr-stage-pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(0, 82, 204, 0.35); }
+    50%      { box-shadow: 0 0 0 6px rgba(0, 82, 204, 0); }
+}
+
+.tbr-summary-bottom {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+}
+
+.tbr-total {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding: 14px 18px;
+    border-radius: 14px;
+    border: 1px dashed #b7c9ea;
+    background: #f5f8ff;
+}
+
+.tbr-total-label {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: #5b6b86;
+}
+
+.tbr-total-value {
+    font-size: 30px;
+    font-weight: 800;
+    line-height: 1;
+    color: #0052cc;
+    font-variant-numeric: tabular-nums;
+}
+
+.tbr-total-value small,
+.tbr-price small {
+    font-size: 0.65em;
+    font-weight: 700;
+}
+
+.tbr-paid {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    border-radius: 14px;
+    border: 1px solid #b7eb8f;
+    background: #f6ffed;
+}
+
+.tbr-paid-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: #52c41a;
+    color: #fff;
+    font-size: 18px;
+    animation: tbr-pop 0.5s 0.15s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.tbr-paid-title {
+    font-size: 15px;
+    font-weight: 800;
+    color: #237804;
+}
+
+.tbr-paid-sum {
+    font-size: 13px;
+    color: #5b6b86;
+}
+
+.tbr-pay-btn.ant-btn {
+    width: 100%;
+    height: 50px;
+    border: none;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #0052cc 0%, #003d99 100%);
+    box-shadow: 0 10px 22px rgba(0, 82, 204, 0.3);
+    font-size: 15px;
+    font-weight: 800;
+    color: #fff;
+    transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.tbr-pay-btn.ant-btn:not(:disabled):hover {
+    background: linear-gradient(135deg, #0065ff 0%, #0052cc 100%) !important;
+    box-shadow: 0 12px 26px rgba(0, 82, 204, 0.38);
+    transform: translateY(-1px);
+}
+
+.tbr-pay-btn.ant-btn:disabled {
+    background: #dfe5ee;
+    color: #7a879c;
+    box-shadow: none;
+}
+
+.tbr-success-btn.ant-btn {
+    background: linear-gradient(135deg, #52c41a 0%, #389e0d 100%) !important;
+    box-shadow: 0 10px 22px rgba(82, 196, 26, 0.32);
+}
+
+.tbr-success-btn.ant-btn:hover {
+    background: linear-gradient(135deg, #73d13d 0%, #52c41a 100%) !important;
+}
+
+.tbr-secure {
+    text-align: center;
+    font-size: 12px;
+    color: #8a97ad;
+}
+
+/* --- СПИСОК КВИТКІВ (права колонка) --- */
+.tbr-list {
+    display: flex;
+    flex-direction: column;
+    padding: 16px 18px 0;
+    background: #f6f8fc;
+}
+
+.tbr-list-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.tbr-list-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    font-size: 19px;
+    font-weight: 800;
+    color: #0b1f44;
+}
+
+.tbr-list-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 26px;
+    height: 26px;
+    padding: 0 8px;
+    border-radius: 999px;
+    background: #0052cc;
+    color: #fff;
+    font-size: 13px;
+}
+
+.tbr-edit-btn.ant-btn {
+    height: 38px;
+    border-radius: 10px;
+    border-color: #c7d7f2;
+    background: #e8f0ff;
+    color: #0052cc;
+    font-weight: 700;
+}
+
+.tbr-edit-btn.ant-btn:not(:disabled):hover {
+    border-color: #0052cc !important;
+    background: #dde8ff !important;
+    color: #0052cc !important;
+}
+
+.tbr-scroll {
+    flex: 1;
+    min-height: 0;
+    margin: 0 -10px;
+    padding: 2px 10px 16px;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #c9d3e3 transparent;
+}
+
+.tbr-scroll::-webkit-scrollbar {
+    width: 6px;
+}
+
+.tbr-scroll::-webkit-scrollbar-thumb {
+    border-radius: 10px;
+    background: #c9d3e3;
+}
+
+/* Картка квитка */
+.tbr-ticket {
+    --tbr-tone: #c3cddc;
+
+    position: relative;
+    margin-bottom: 12px;
+    padding: 14px 18px 14px 22px;
+    overflow: hidden;
+    border-radius: 16px;
+    border: 1px solid #e3e9f3;
+    background: #fff;
+    box-shadow: 0 4px 14px rgba(11, 31, 68, 0.05);
+    transition: border-color 0.3s ease, box-shadow 0.3s ease, background 0.3s ease;
+    animation: tbr-rise 0.45s ease-out both;
+}
+
+@keyframes tbr-rise {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Кольорова смужка статусу зліва */
+.tbr-ticket::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 6px;
+    background: var(--tbr-tone);
+    transition: background 0.3s ease;
+}
+
+.tbr-ticket-processing { --tbr-tone: #1677ff; border-color: #91caff; box-shadow: 0 6px 18px rgba(22, 119, 255, 0.15); }
+.tbr-ticket-finish     { --tbr-tone: #52c41a; border-color: #b7eb8f; }
+.tbr-ticket-expired    { --tbr-tone: #faad14; border-color: #ffe58f; }
+.tbr-ticket-failed     { --tbr-tone: #ff4d4f; border-color: #ffccc7; }
+
+/* Світловий відблиск, що пробігає по квитку під час обробки */
+.tbr-ticket-processing::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 40%;
+    background: linear-gradient(90deg, transparent, rgba(22, 119, 255, 0.08), transparent);
+    animation: tbr-shimmer 1.4s ease-in-out infinite;
+    pointer-events: none;
+}
+
+@keyframes tbr-shimmer {
+    from { transform: translateX(-100%); }
+    to   { transform: translateX(260%); }
+}
+
+.tbr-ticket-finish .tbr-route-train {
+    animation: tbr-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+/* Легке штрихування квитка, з яким щось не так */
+.tbr-ticket-veil {
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(-45deg, transparent 0 10px, color-mix(in srgb, var(--tbr-tone) 6%, transparent) 10px 20px);
+    pointer-events: none;
+}
+
+.tbr-ticket-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 12px;
+    padding-bottom: 10px;
+    margin-bottom: 12px;
+    border-bottom: 1px dashed #e3e9f3;
+}
+
+.tbr-passenger {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.tbr-avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #0b1f44 0%, #0052cc 100%);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+}
+
+.tbr-passenger-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.tbr-badge {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 6px 4px 12px;
+    border-radius: 999px;
+    border: 1px solid #e3e9f3;
+    background: #f6f8fc;
+    font-size: 12px;
+    transition: all 0.3s ease;
+}
+
+.tbr-badge-text {
+    font-weight: 700;
+    white-space: nowrap;
+    color: #5b6b86;
+}
+
+.tbr-badge-timer {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: -0.2px;
+    font-variant-numeric: tabular-nums;
+}
+
+.tbr-badge-divider {
+    width: 1px;
+    height: 14px;
+    background: #dbe3ef;
+}
+
+.tbr-badge-icon {
+    display: inline-flex;
+    align-items: center;
+    font-size: 18px;
+    color: #c3cddc;
+}
+
+.tbr-badge-finish  { border-color: #b7eb8f; background: #f6ffed; }
+.tbr-badge-finish .tbr-badge-text,
+.tbr-badge-finish .tbr-badge-icon { color: #52c41a; }
+
+.tbr-badge-expired { border-color: #ffe58f; background: #fffbe6; }
+.tbr-badge-expired .tbr-badge-text { color: #d48806; }
+.tbr-badge-expired .tbr-badge-icon { color: #faad14; }
+
+.tbr-badge-failed  { border-color: #ffccc7; background: #fff1f0; }
+.tbr-badge-failed .tbr-badge-text { color: #cf1322; }
+.tbr-badge-failed .tbr-badge-icon { color: #ff4d4f; }
+
+/* Маршрут */
+.tbr-route {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 18px;
+    margin-bottom: 12px;
+}
+
+.tbr-stop {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.tbr-stop-end {
+    align-items: flex-end;
+    text-align: right;
+}
+
+.tbr-time {
+    font-size: 22px;
+    font-weight: 800;
+    line-height: 1.15;
+    font-variant-numeric: tabular-nums;
+}
+
+.tbr-city {
+    font-size: 14px;
+    font-weight: 600;
+    color: #42526e;
+}
+
+.tbr-date {
+    font-size: 12px;
+    font-weight: 500;
+    color: #8a97ad;
+}
+
+.tbr-route-visual {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+    min-width: 0;
+}
+
+.tbr-train-name {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 12px;
+    font-weight: 600;
+    color: #7a879c;
+}
+
+.tbr-train-number {
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: #2f54eb;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.tbr-route-line {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 2px;
+    background-image: linear-gradient(90deg, #c3cddc 50%, transparent 50%);
+    background-size: 8px 2px;
+}
+
+.tbr-route-train {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: #0052cc;
+    color: #fff;
+    box-shadow: 0 0 0 4px #fff;
+    transition: background 0.3s ease;
+}
+
+.tbr-ticket-finish .tbr-route-train  { background: #52c41a; }
+.tbr-ticket-expired .tbr-route-train { background: #faad14; }
+.tbr-ticket-failed .tbr-route-train  { background: #ff4d4f; }
+
+/* Деталі внизу квитка */
+.tbr-ticket-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.tbr-chip {
+    padding: 4px 10px;
+    border-radius: 8px;
+    background: #f2f5fa;
+    font-size: 13px;
+    color: #5b6b86;
+}
+
+.tbr-chip b {
+    margin-left: 3px;
+    color: #0b1f44;
+}
+
+.tbr-chip-class {
+    font-weight: 700;
+}
+
+.tbr-price {
+    margin-left: auto;
+    font-size: 20px;
+    font-weight: 800;
+    color: #0052cc;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Порожній кошик */
+.tbr-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100%;
+    padding: 30px 20px;
+    text-align: center;
+}
+
+.tbr-empty-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 76px;
+    height: 76px;
+    margin-bottom: 18px;
+    border-radius: 22px;
+    background: #e8f0ff;
+    color: #0052cc;
+    font-size: 36px;
+}
+
+.tbr-empty-title {
+    margin-bottom: 6px;
+    font-size: 19px;
+    font-weight: 800;
+}
+
+.tbr-empty-text {
+    font-size: 14px;
+    line-height: 1.5;
+    color: #5b6b86;
+}
+
+.tbr-empty-btn.ant-btn {
+    height: 44px;
+    margin-top: 20px;
+    padding: 0 24px;
+    border-radius: 12px;
+    font-weight: 700;
+}
+
 /* Анімація появи секції успіху */
 .fade-in {
     animation: fadeIn 0.5s ease-out forwards;
@@ -368,36 +829,67 @@ body, html {
 
 @keyframes pulseText {
     0% { opacity: 1; }
-    50% { opacity: 0.5; }
+    50% { opacity: 0.55; }
     100% { opacity: 1; }
 }
 
-/* Стилізація блоку успіху */
-.payment-success-msg {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: 15px;
-    background: #f6ffed;
-    border: 1px solid #b7eb8f;
-    border-radius: 12px;
-    margin: 20px 0;
+/* --- Планшет і телефон: одна колонка, прокручується вся сторінка --- */
+@media (max-width: 900px) {
+    .tbr-page {
+        overflow-y: auto;
+    }
+
+    .tbr-content {
+        flex: none;
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .tbr-summary {
+        overflow: visible;
+    }
+
+    .tbr-list {
+        padding-bottom: 4px;
+    }
+
+    .tbr-scroll {
+        overflow: visible;
+    }
 }
 
-.success-icon-bg {
-    font-size: 24px;
-    margin-bottom: 5px;
-}
+@media (max-width: 600px) {
+    .tbr-hero-inner,
+    .tbr-content {
+        width: calc(100% - 24px);
+    }
 
-.success-btn {
-    background-color: #52c41a !important;
-    border-color: #52c41a !important;
-}
+    .tbr-hero-inner {
+        display: block;
+    }
 
-.progress-label-dynamic {
-    font-size: 12px;
-    color: #8c8c8c;
-    margin-top: 4px;
-    min-height: 18px;
-    transition: all 0.3s ease;
+    .tbr-hero-title {
+        margin: 8px 0 2px;
+    }
+
+    .tbr-ticket {
+        padding: 12px 12px 12px 18px;
+    }
+
+    .tbr-route {
+        grid-template-columns: auto 1fr auto;
+        gap: 10px;
+    }
+
+    .tbr-train-name {
+        display: none;
+    }
+
+    .tbr-time {
+        font-size: 19px;
+    }
+
+    .tbr-price {
+        width: 100%;
+        text-align: right;
+    }
 }
