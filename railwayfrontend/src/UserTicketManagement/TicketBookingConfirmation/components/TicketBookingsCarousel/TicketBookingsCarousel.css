@@ -7,11 +7,12 @@
     background: #eef2f8;
     font-family: 'Inter', 'Segoe UI', sans-serif;
     color: #0b1f44;
+    overflow-x: clip; /* без бічної прокрутки сторінки */
 }
 
 /* --- ШАПКА --- */
 .tbc-hero {
-    padding: 26px 0 70px;
+    padding: 22px 0 92px; /* більше видно фото вокзалу; на 1517×790 ще без прокрутки */
     background:
         linear-gradient(100deg, rgba(8, 17, 33, 0.93) 0%, rgba(11, 31, 68, 0.85) 50%, rgba(10, 48, 120, 0.72) 100%),
         url('/background_images/station2.jpg') center 55% / cover no-repeat;
@@ -24,7 +25,17 @@
     margin: 0 auto;
 }
 
+.tbc-hero-inner {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    column-gap: 14px;
+}
+
 .tbc-hero-eyebrow {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: start;
     display: inline-block;
     padding: 4px 10px;
     border-radius: 999px;
@@ -37,8 +48,10 @@
 }
 
 .tbc-hero-title {
-    margin: 10px 0 4px;
-    font-size: clamp(24px, 2.6vw, 32px);
+    grid-column: 1;
+    grid-row: 1;
+    margin: 0;
+    font-size: clamp(22px, 2.4vw, 30px);
     font-weight: 800;
     letter-spacing: -0.5px;
     line-height: 1.15;
@@ -46,21 +59,22 @@
 }
 
 .tbc-hero-subtitle {
-    margin: 0;
+    grid-column: 1 / -1;
+    margin: 2px 0 0;
     font-size: 15px;
     color: rgba(255, 255, 255, 0.78);
 }
 
 /* --- ПАНЕЛЬ (наїжджає на шапку) --- */
 .tbc-content {
-    margin-top: -46px;
-    padding-bottom: 48px;
+    margin-top: -44px;
+    padding-bottom: 20px;
 }
 
 .tbc-panel {
-    padding: 18px 22px 22px;
+    padding: 12px 16px 14px;
     border-radius: 22px;
-    background: #fff;
+    background: #f3f6fb; /* такий самий колір мають вирізи квитка (--tba-notch) */
     border: 1px solid #e3e9f3;
     box-shadow: 0 16px 40px rgba(11, 31, 68, 0.1);
 }
@@ -77,10 +91,11 @@
 
 /* --- КРОКИ (квитки з таймерами) --- */
 .tbc-steps {
-    margin-bottom: 18px;
-    padding: 6px;
+    margin-bottom: 6px;
+    padding: 4px;
     border-radius: 16px;
-    background: #f4f7fb;
+    background: #fff;
+    border: 1px solid #e3e9f3;
 }
 
 .tbc-steps .ant-steps-navigation {
@@ -88,7 +103,7 @@
 }
 
 .tbc-steps .ant-steps-navigation .ant-steps-item {
-    padding: 10px 12px !important;
+    padding: 6px 12px !important;
     border-radius: 12px;
     text-align: center;
     transition: background-color 0.2s, box-shadow 0.2s;
@@ -98,8 +113,9 @@
     display: none;
 }
 
+/* Без стрілочок між кроками */
 .tbc-steps .ant-steps-navigation .ant-steps-item::after {
-    border-color: #c9d3e3;
+    display: none !important;
 }
 
 .tbc-steps .ant-steps-item-container {
@@ -140,8 +156,8 @@
 .tbc-step-failed { --tbc-step: #ff4d4f; }
 
 .tbc-steps .ant-steps-item.ant-steps-item-active {
-    background: #fff;
-    box-shadow: 0 4px 14px rgba(11, 31, 68, 0.1);
+    background: color-mix(in srgb, var(--tbc-step) 9%, #fff);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tbc-step) 30%, #fff);
 }
 
 .tbc-step-icon {
@@ -179,9 +195,9 @@
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    margin-top: 18px;
-    padding-top: 18px;
-    border-top: 1px solid #edf1f7;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid #e3e9f3;
 }
 
 .tbc-nav-right {
@@ -192,7 +208,8 @@
 .tbc-counter {
     padding: 4px 12px;
     border-radius: 999px;
-    background: #f2f5fa;
+    background: #fff;
+    border: 1px solid #e3e9f3;
     font-size: 13px;
     font-weight: 700;
     color: #5b6b86;
@@ -288,6 +305,15 @@
     .tbc-hero-inner,
     .tbc-content {
         width: calc(100% - 24px);
+    }
+
+    /* На телефоні плашка кроку над заголовком */
+    .tbc-hero-inner {
+        display: block;
+    }
+
+    .tbc-hero-title {
+        margin: 8px 0 2px;
     }
 
     .tbc-steps .ant-steps-navigation .ant-steps-item {
