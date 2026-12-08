@@ -1,100 +1,46 @@
-﻿import React from "react";
-import { Tag, Tooltip } from "antd";
+import React from "react";
 import { UserOutlined } from "@ant-design/icons";
 import {
     changeCarriageTypeIntoUkrainian
 } from "../../../../../SystemUtils/InterpreterMethodsAndDictionaries/CarriagesDictionaries.js";
+import "./SingleTicketLabel.css";
 
 //January
-const getQualityStyles = (qualityClass, status = null) => {
-    if(status === "Returned")
-    {
-        return { color: "#8c8c8c", bg: "#f5f5f5", border: "#d9d9d9" };
-    }
-    switch (qualityClass) {
-        case "S": return { color: "#722ed1", bg: "#f9f0ff", border: "#d3adf7" };
-        case "A": return { color: "#cf1322", bg: "#fff1f0", border: "#ffa39e" };
-        case "B": return { color: "#389e0d", bg: "#f6ffed", border: "#b7eb8f" };
-        case "C": return { color: "#096dd9", bg: "#e6f7ff", border: "#91d5ff" };
-        default:  return { color: "#595959", bg: "#fafafa", border: "#d9d9d9" };
-    }
-};
+// Квиток у вигляді «корінця»: зліва кольорова смужка з класом вагона, справа вагон, місце та пасажир.
+// Кольори класів ті самі, що й раніше; повернений квиток — сірий.
+const QUALITY_CLASS_MODIFIERS = { S: "s", A: "a", B: "b", C: "c" };
 
 export default function SingleTicketLabel({ t, onClick }) {
-    const styles = getQualityStyles(t.carriage_quality_class, t.ticket_status);
+    const isReturned = t.ticket_status === "Returned";
+    const qualityModifier = isReturned ? "returned-ticket" : (QUALITY_CLASS_MODIFIERS[t.carriage_quality_class] ?? "default");
 
     const passengerFullName = [t.passenger_name, t.passenger_surname]
         .filter(Boolean)
         .join(" ");
 
     return (
-            <Tag
-                onClick={onClick}
-                style={{
-                    display: "inline-flex",
-                    flexDirection: "column",
-                    justifyContent: "center",
-                    padding: "6px 10px",
-                    margin: "0 8px 8px 0",
-                    backgroundColor: styles.bg,
-                    border: `1px solid ${styles.border}`,
-                    borderRadius: "6px",
-                    minWidth: "200px",
-                    cursor: "pointer"
-                }}
-            >
-                <div style={{
-                    fontSize: "15px",
-                    fontWeight: 700,
-                    color: styles.color,
-                    marginBottom: "4px",
-                    borderBottom: `1px solid ${styles.border}88`,
-                    paddingBottom: "4px"
-                }}>
-                    Вагон {t.carriage_position_in_squad}
-                    <span style={{ opacity: 0.6, margin: "0 4px", fontWeight: 400 }}>|</span>
-                    Місце {t.place_in_carriage}
-                </div>
-
-                <div style={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                    alignItems: "center",
-                    width: "100%"
-                }}>
-                    <span style={{
-                        fontSize: "10px",
-                        textTransform: "uppercase",
-                        fontWeight: 700,
-                        color: styles.color,
-                        opacity: 0.7,
-                        letterSpacing: "0.5px",
-                        marginRight: "10px"
-                    }}>
-                        {changeCarriageTypeIntoUkrainian(t.carriage_type)}
+        <button type="button" className={`stl-ticket stl-${qualityModifier}`} onClick={onClick}>
+            <span className="stl-stub">
+                <span className="stl-stub-label">Клас</span>
+                <span className="stl-stub-class">{t.carriage_quality_class}</span>
+            </span>
+            <span className="stl-body">
+                <span className="stl-seat">
+                    Вагон <b>{t.carriage_position_in_squad}</b>
+                    <span className="stl-dot" aria-hidden="true">·</span>
+                    Місце <b>{t.place_in_carriage}</b>
+                </span>
+                <span className="stl-meta">
+                    <span className="stl-type">{changeCarriageTypeIntoUkrainian(t.carriage_type)}</span>
+                    {isReturned && <span className="stl-returned-badge">Повернено</span>}
+                </span>
+                {passengerFullName && (
+                    <span className="stl-passenger">
+                        <UserOutlined />
+                        <span className="stl-passenger-name">{passengerFullName}</span>
                     </span>
-
-                    {passengerFullName && (
-                        <div style={{
-                            display: "flex",
-                            alignItems: "center",
-                            fontSize: "12px",
-                            color: styles.color,
-                            opacity: 0.9,
-                            maxWidth: "150px"
-                        }}>
-                            <UserOutlined style={{ marginRight: "2px", fontSize: "15px" }} />
-                            <span style={{
-                                whiteSpace: "nowrap",
-                                overflow: "hidden",
-                                textOverflow: "ellipsis",
-                                fontWeight: 700
-                            }}>
-                                {passengerFullName}
-                            </span>
-                        </div>
-                    )}
-                </div>
-            </Tag>
+                )}
+            </span>
+        </button>
     );
 }

@@ -1,5 +1,7 @@
-﻿import React, {useState, useEffect, useMemo} from "react";
-import { Typography, Divider, Row, Col, Tag, Dropdown, Button, Space, Modal, message } from "antd";
+import React, {useState, useEffect, useMemo} from "react";
+import { Dropdown, Button, Modal, message } from "antd";
+import { FaTrain } from "react-icons/fa";
+import "./SingleTicketBookingProfilePage.css";
 import { changeCarriageTypeIntoUkrainian } from "../../../../../SystemUtils/InterpreterMethodsAndDictionaries/CarriagesDictionaries.js";
 import { stationTitleIntoUkrainian } from "../../../../../SystemUtils/InterpreterMethodsAndDictionaries/StationsDictionary.js";
 import changeTrainRouteIdIntoUkrainian
@@ -16,7 +18,15 @@ import {
 } from "../../../../../SystemUtils/InterpreterMethodsAndDictionaries/TicketBookingStatusDictionary.js";
 import {userTicketManagementService} from "../../services/UserTicketManagementService.js";
 
-const { Title, Text } = Typography;
+// Модифікатори класів для оформлення (кольори класів вагонів ті самі, що були)
+const QUALITY_CLASS_MODIFIERS = { S: "s", A: "a", B: "b", C: "c" };
+const TICKET_STATUS_MODIFIERS = {
+    Booking_In_Progress: "in-progress",
+    Booked_And_Active: "active",
+    Booked_And_Used: "used",
+    Archieved: "archived",
+    Returned: "returned",
+};
 
 export default function SingleTicketBookingProfilePage({ ticket, onRefresh, onReturnClose }) {
     const [isReturning, setIsReturning] = useState(false);
@@ -34,23 +44,6 @@ export default function SingleTicketBookingProfilePage({ ticket, onRefresh, onRe
             day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit'
         });
     }
-    const colorForTicketStatus = (status) => {
-        switch (status) {
-            case "Booking_In_Progress":
-                return "cyan";
-            case "Booked_And_Active":
-                return "green";
-            case "Booked_And_Used":
-                return "orange";
-            case "Archieved":
-                return "purple";
-            case "Returned":
-                return "default";
-            default:
-                return "black";
-        }
-    }
-
     const handleDownloadPDF = async () => {
         try {
             await userTicketManagementService.DOWNLOAD_TICKET_PDF(ticket);
@@ -149,154 +142,92 @@ export default function SingleTicketBookingProfilePage({ ticket, onRefresh, onRe
     }, [ticketStatus]);
     const passengerName = [ticket.passenger_name, ticket.passenger_surname].filter(Boolean).join(" ");
 
-    const getBorderColor = (quality, status = null) => {
-        if(status === "Returned")
-        {
-            return "grey";
-        }
-        switch (quality) {
-            case "S": return "purple";
-            case "A": return "#cf1322";
-            case "B": return "#389e0d";
-            case "C": return "#096dd9";
-            default: return "#d9d9d9";
-        }
-    };
+    const isReturned = ticket.ticket_status === "Returned";
+    const qualityModifier = isReturned ? "returned" : (QUALITY_CLASS_MODIFIERS[ticket.carriage_quality_class] ?? "default");
+    const statusModifier = TICKET_STATUS_MODIFIERS[ticketStatus] ?? "default";
 
     return (
         <>
             {contextHolder}
             {messageContextHolder}
-            <div style={{
-                border: `2px solid ${getBorderColor(ticket.carriage_quality_class, ticket.ticket_status)}`,
-                borderRadius: "12px",
-                padding: "20px",
-                position: "relative",
-                overflow: "hidden",
-                backgroundColor: "#fff"
-            }}>
-                <div style={{
-                    position: "absolute",
-                    top: 0, left: 0, bottom: 0,
-                    width: "8px",
-                    backgroundColor: getBorderColor(ticket.carriage_quality_class, ticket.ticket_status)
-                }} />
-
-                <Row gutter={[24, 24]} align="middle">
-                    <Col xs={24} md={10} style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
-                        <div style={{
-                            padding: "10px",
-                            background: "white",
-                            borderRadius: "8px",
-                            boxShadow: "0 4px 12px rgba(0,0,0,0.1)"
-                        }}>
-                            <img
-                                src={ticket.qr_code}
-                                alt="QR Code"
-                                style={{ width: "100%", maxWidth: "220px", height: "auto", display: "block" }}
-                            />
-                        </div>
-                        <Tag color={colorForTicketStatus(ticketStatus)} style={{ marginTop: 20, fontWeight: "bold", fontSize: 13 }}>
+            <div className={`bpp-ticket bpp-class-${qualityModifier}`}>
+                {/* Верхня частина: поїзд, маршрут, статус */}
+                <div className="bpp-head">
+                    <div className="bpp-head-top">
+                        <span className="bpp-train">
+                            <span className="bpp-train-number">Поїзд {changeTrainRouteIdIntoUkrainian(ticket.train_route_id)}</span>
+                            <span className="bpp-full-route">
+                                {stationTitleIntoUkrainian(ticket.full_route_starting_station_title)} — {stationTitleIntoUkrainian(ticket.full_route_ending_station_title)}
+                            </span>
+                        </span>
+                        <span className={`bpp-status bpp-status-${statusModifier}`}>
                             {changeTicketBookingServerStatusIntoUkrainian(ticketStatus)}
-                        </Tag>
-                    </Col>
+                        </span>
+                    </div>
 
-                    <Col xs={24} md={14}>
-                        <Title level={3} style={{ margin: 0, color: "#1f1f1f" }}>
-                            Поїзд {changeTrainRouteIdIntoUkrainian(ticket.train_route_id)}
-                        </Title>
-                        <Text type="secondary" style={{fontSize: "16x", fontWeight: 500}}>
-                            {stationTitleIntoUkrainian(ticket.full_route_starting_station_title)} — {stationTitleIntoUkrainian(ticket.full_route_ending_station_title)}
-                        </Text>
+                    <div className="bpp-route">
+                        <div className="bpp-stop">
+                            <span className="bpp-label">Відправлення</span>
+                            <span className="bpp-station">{stationTitleIntoUkrainian(ticket.trip_starting_station_title)}</span>
+                            <span className="bpp-time">{formatDate(ticket.departure_time)}</span>
+                        </div>
+                        <div className="bpp-route-line" aria-hidden="true">
+                            <span className="bpp-route-dash" />
+                            <FaTrain className="bpp-route-icon" />
+                            <span className="bpp-route-dash" />
+                        </div>
+                        <div className="bpp-stop bpp-stop-end">
+                            <span className="bpp-label">Прибуття</span>
+                            <span className="bpp-station">{stationTitleIntoUkrainian(ticket.trip_ending_station_title)}</span>
+                            <span className="bpp-time">{formatDate(ticket.arrival_time)}</span>
+                        </div>
+                    </div>
+                </div>
 
-                        <Divider style={{ margin: "12px 0" }} />
+                {/* Лінія відриву */}
+                <div className="bpp-tear" aria-hidden="true" />
 
-                        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "15px" }}>
-                            <div>
-                                <Text type="secondary" style={{fontSize: "16x", fontWeight: 500}}>Відправлення</Text>
-                                <div style={{ fontWeight: 600, fontSize: "16px" }}>
-                                    {formatDate(ticket.departure_time)}
-                                </div>
-                                <div style={{ fontSize: "16px", fontWeight: "bold" }}>{stationTitleIntoUkrainian(ticket.trip_starting_station_title)}</div>
+                {/* Нижня частина: QR, вагон, місце, пасажир, дії */}
+                <div className="bpp-body">
+                    <div className="bpp-qr">
+                        <img src={ticket.qr_code} alt="QR Code" />
+                    </div>
+
+                    <div className="bpp-info">
+                        <div className="bpp-tiles">
+                            <div className="bpp-tile">
+                                <span className="bpp-label">Вагон</span>
+                                <span className="bpp-tile-value">{ticket.carriage_position_in_squad}</span>
+                                <span className="bpp-tile-note">
+                                    {changeCarriageTypeIntoUkrainian(ticket.carriage_type)}
+                                    <span className="bpp-class-text">• Клас {ticket.carriage_quality_class}</span>
+                                </span>
                             </div>
-                            <div>
-                                <Text type="secondary" style={{fontSize: "16x", fontWeight: 500}}>Прибуття</Text>
-                                <div style={{ fontWeight: 600, fontSize: "16px" }}>
-                                    {formatDate(ticket.arrival_time)}
-                                </div>
-                                <div style={{ fontSize: "16px", fontWeight: "bold" }}>{stationTitleIntoUkrainian(ticket.trip_ending_station_title)}</div>
+                            <div className="bpp-tile">
+                                <span className="bpp-label">Місце</span>
+                                <span className="bpp-tile-value">{ticket.place_in_carriage}</span>
+                                <span className="bpp-tile-note">{ticket.place_in_carriage % 2 === 0 ? "Верхнє" : "Нижнє"}</span>
                             </div>
                         </div>
 
-                        <Divider style={{ margin: "12px 0" }} />
-
-                        <Row gutter={[12, 12]}>
-                            <Col span={12}>
-                                <div style={{ background: "#f5f5f5", padding: "8px", borderRadius: "6px" }}>
-                                    <Text type="secondary" style={{ fontSize: "13px", fontWeight: 500 }}>ВАГОН</Text>
-                                    <div style={{ fontSize: "28px", fontWeight: "bold", color: "#1890ff", lineHeight: "1.2" }}>
-                                        {ticket.carriage_position_in_squad}
-                                    </div>
-                                    <div style={{ fontSize: "13px", fontWeight: 700, color: "#434343" }}>
-                                        {changeCarriageTypeIntoUkrainian(ticket.carriage_type)}
-                                        <span style={{
-                                            color: getBorderColor(ticket.carriage_quality_class),
-                                            marginLeft: "6px",
-                                            fontWeight: "700"
-                                        }}>
-                    • Клас {ticket.carriage_quality_class}
-                </span>
-                                    </div>
-                                </div>
-                            </Col>
-                            <Col span={12}>
-                                <div style={{ background: "#f5f5f5", padding: "8px", borderRadius: "6px" }}>
-                                    <Text type="secondary" style={{ fontSize: "13px", fontWeight    : 500 }}>МІСЦЕ</Text>
-                                    <div style={{ fontSize: "28px", fontWeight: "bold", color: "#1890ff", lineHeight: "1.2" }}>
-                                        {ticket.place_in_carriage}
-                                    </div>
-                                    <div style={{ fontSize: "13px", fontWeight: 700 }}>{ticket.place_in_carriage % 2 === 0 ? "Верхнє" : "Нижнє"}</div>
-                                </div>
-                            </Col>
-                        </Row>
-
-
-                        <div style={{
-                            marginTop: "20px",
-                            display: "flex",
-                            justifyContent: "space-between",
-                            alignItems: "flex-end"
-                        }}>
-                            <div>
-                                <Text type="secondary" style={{ fontSize: "14px", fontWeight: 700 }}><UserOutlined /> Пасажир</Text>
-                                <div style={{ fontSize: "16px", fontWeight: "bold" }}>{passengerName}</div>
+                        <div className="bpp-footer">
+                            <div className="bpp-passenger">
+                                <span className="bpp-passenger-icon"><UserOutlined /></span>
+                                <span>
+                                    <span className="bpp-label">Пасажир</span>
+                                    <span className="bpp-passenger-name">{passengerName}</span>
+                                </span>
                             </div>
 
                             <Dropdown menu={{ items: menuItems }} trigger={['hover']}>
-                                <Button
-                                    size="middle"
-                                    style={{
-                                        borderRadius: "10px",
-                                        padding: "0 24px",
-                                        height: "40px",
-                                        border: `1px solid ${getBorderColor(ticket.carriage_quality_class, ticket.ticket_status)}`,
-                                        background: "white",
-                                        color: getBorderColor(ticket.carriage_quality_class, ticket.ticket_status),
-                                        fontWeight: "600",
-                                        boxShadow: "0 2px 5px rgba(24, 144, 255, 0.15)",
-                                        transition: "all 0.3s ease"
-                                    }}
-                                    className="custom-action-btn"
-                                >
-                                    <Space size={8}>
-                                        <span>Дії з квитком</span>
-                                        <DownOutlined style={{ fontSize: "10px", marginLeft: 4 }} />
-                                    </Space>
+                                <Button className="bpp-action-btn custom-action-btn">
+                                    Дії з квитком
+                                    <DownOutlined className="bpp-action-arrow" />
                                 </Button>
                             </Dropdown>
                         </div>
-                    </Col>
-                </Row>
+                    </div>
+                </div>
             </div>
         </>
     );

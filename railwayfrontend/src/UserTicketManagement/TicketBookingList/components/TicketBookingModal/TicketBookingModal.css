@@ -1,0 +1,99 @@
+/* Вікно перегляду квитків (класи tbm-*). Вміст квитка — у SingleTicketBookingProfilePage.css. */
+.tbm-modal .ant-modal-content {
+    padding: 22px 24px 24px;
+    border-radius: 22px;
+    background: #eef2f8;
+}
+
+.tbm-modal .ant-modal-header {
+    margin-bottom: 16px;
+    background: transparent;
+}
+
+.tbm-title {
+    font-family: 'Inter', 'Segoe UI', sans-serif;
+    font-size: 18px;
+    font-weight: 800;
+    color: #0b1f44;
+}
+
+.tbm-title-count {
+    margin-left: 6px;
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: #e8f0ff;
+    font-size: 13px;
+    color: #0052cc;
+    vertical-align: 2px;
+}
+
+.tbm-loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 30px;
+    color: #5b6b86;
+}
+
+.tbm-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 18px;
+}
+
+.tbm-nav-btn.ant-btn {
+    height: 40px;
+    border-radius: 12px;
+    border-color: #dbe3ef;
+    font-weight: 700;
+    color: #0b1f44;
+}
+
+.tbm-nav-btn.ant-btn:not(:disabled):hover {
+    border-color: #0052cc !important;
+    color: #0052cc !important;
+}
+
+.tbm-dots {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.tbm-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: #c9d3e3;
+    transition: width 0.25s, background-color 0.25s;
+}
+
+.tbm-dot.is-active {
+    width: 22px;
+    background: #0052cc;
+}
+
+.tbm-counter {
+    margin-left: 6px;
+    font-family: 'Inter', 'Segoe UI', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: #5b6b86;
+}
+
+@media (max-width: 640px) {
+    .tbm-modal .ant-modal-content {
+        padding: 18px 12px 16px;
+    }
+
+    .tbm-nav-btn.ant-btn {
+        padding: 0 10px;
+    }
+
+    .tbm-dot {
+        display: none;
+    }
+}

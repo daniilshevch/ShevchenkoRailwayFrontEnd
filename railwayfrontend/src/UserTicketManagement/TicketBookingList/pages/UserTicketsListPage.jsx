@@ -1,14 +1,16 @@
 import React, {useEffect, useMemo, useState, useCallback, useReducer} from "react";
 import {useParams, useNavigate} from "react-router-dom";
-import {Alert, Divider, Spin, Tabs, Empty, Button, Typography, message} from "antd";
+import {Alert, Spin, Tabs, Button, message} from "antd";
 import {
     ShoppingCartOutlined,
     HistoryOutlined,
     EnvironmentOutlined,
-    LockOutlined
+    LockOutlined,
+    CalendarOutlined,
+    CarryOutOutlined
 } from "@ant-design/icons";
 import TrainTripTicketsCard from "../components/TrainTripTicketsCard/TrainTripTicketsCard.jsx";
-import ticketsBg from '../../../../public/background_images/tickets.jpg';
+import "./UserTicketsListPage.css";
 import {
     initialPotentialTicketCartState,
     potentialTicketCartReducer
@@ -23,7 +25,6 @@ import {
 } from "../../../../SystemUtils/UserTicketCart/TicketManagementService/TicketBookingProcessingService.js";
 import {userTicketManagementService} from "../services/UserTicketManagementService.js";
 
-const { Text, Paragraph } = Typography;
 function toDateKey(iso) {
     const d = new Date(iso);
     const y = d.getFullYear();
@@ -34,60 +35,47 @@ function toDateKey(iso) {
 
 const emptyConfig = {
     "in-progress": {
+        tone: "blue",
         description: (
-            <div style={{ marginTop: 12 }}>
-                <Paragraph strong style={{ fontSize: '18px', marginBottom: 4 }}>
-                    Ваш кошик порожній
-                </Paragraph>
-                <Text type="secondary" style={{ fontSize: '15px', fontWeight: '500' }}>
-                    Ви ще не обрали жодного квитка для бронювання.
-                    Виберіть рейс, щоб розпочати подорож.
-                </Text>
-            </div>
+            <>
+                <div className="utl-empty-title">Ваш кошик порожній</div>
+                <div className="utl-empty-text">Ви ще не обрали жодного квитка для бронювання. Виберіть рейс, щоб розпочати подорож.</div>
+            </>
         ),
-        icon: <ShoppingCartOutlined style={{ fontSize: 60, color: '#1890ff' }} />,
+        icon: <ShoppingCartOutlined />,
         actionText: "Знайти поїзд"
     },
     "active": {
+        tone: "green",
         description: (
-            <div style={{ marginTop: 12 }}>
-                <Paragraph strong style={{ fontSize: '18px', marginBottom: 4 }}>
-                    У Вас нема запланованих поїздок
-                </Paragraph>
-                <Text type="secondary" style={{ fontSize: '15px', fontWeight: '500' }}>
-                    Наразі Ви не купляли квитки для майбутніх поїздок. Всі Ваші завершені подорожі знаходяться в архіві.
-                </Text>
-            </div>
+            <>
+                <div className="utl-empty-title">У Вас нема запланованих поїздок</div>
+                <div className="utl-empty-text">Наразі Ви не купляли квитки для майбутніх поїздок. Всі Ваші завершені подорожі знаходяться в архіві.</div>
+            </>
         ),
-        icon: <EnvironmentOutlined style={{ fontSize: 60, color: '#52c41a' }} />,
+        icon: <EnvironmentOutlined />,
         actionText: "Планувати подорож"
     },
     "archived": {
+        tone: "grey",
         description: (
-            <div style={{ marginTop: 12 }}>
-                <Paragraph strong style={{ fontSize: '18px', marginBottom: 4 }}>
-                    Ваш архів квитків порожній
-                </Paragraph>
-                <Text type="secondary" style={{ fontSize: '15px', fontWeight: '500' }}>
-                    Наразі у Вас немає завершених подорожей. Після завершення поїздок архівні квитки з'являться тут
-                </Text>
-            </div>
+            <>
+                <div className="utl-empty-title">Ваш архів квитків порожній</div>
+                <div className="utl-empty-text">Наразі у Вас немає завершених подорожей. Після завершення поїздок архівні квитки з'являться тут</div>
+            </>
         ),
-        icon: <HistoryOutlined style={{ fontSize: 60, color: '#8c8c8c' }} />,
+        icon: <HistoryOutlined />,
         actionText: "На головну"
     },
     "unauthorized": {
+        tone: "red",
         description: (
-            <div style={{ marginTop: 12 }}>
-                <Paragraph strong style={{ fontSize: '18px', marginBottom: 4 }}>
-                    Ви не авторизовані
-                </Paragraph>
-                <Text type="secondary" style={{ fontSize: '15px', fontWeight: '500' }}>
-                    Будь ласка, увійдіть у свій акаунт, щоб переглянути квитки.
-                </Text>
-            </div>
+            <>
+                <div className="utl-empty-title">Ви не авторизовані</div>
+                <div className="utl-empty-text">Будь ласка, увійдіть у свій акаунт, щоб переглянути квитки.</div>
+            </>
         ),
-        icon: <LockOutlined style={{ fontSize: 60, color: '#ff4d4f' }} />,
+        icon: <LockOutlined />,
         actionText: "Увійти",
         path: "/login"
     }
@@ -130,21 +118,17 @@ export default function UserTicketsListPage() {
     const renderEmptyState = (tab) => {
         const config = emptyConfig[tab];
         return (
-            <div style={{ padding: '60px 0' }}>
-                <Empty
-                    image={config.icon}
-                    imageStyle={{ height: 80 }}
-                    description={config.description}
+            <div className="utl-empty">
+                <div className={`utl-empty-icon utl-empty-icon-${config.tone}`}>{config.icon}</div>
+                {config.description}
+                <Button
+                    type="primary"
+                    size="large"
+                    className="utl-empty-action"
+                    onClick={() => navigate(config.path || '/')}
                 >
-                    <Button
-                        type="primary"
-                        shape="round"
-                        size="large"
-                        onClick={() => navigate(config.path || '/')}
-                    >
-                        {config.actionText}
-                    </Button>
-                </Empty>
+                    {config.actionText}
+                </Button>
             </div>
         );
     };
@@ -198,29 +182,12 @@ export default function UserTicketsListPage() {
             .REMOVE_POTENTIAL_TICKET_FROM_CART_WITH_SERVER_TEMPORARY_RESERVATION_CANCELLATION(ticket, potentialTicketCartDispatch, messageApi);
     }
 
-    const backgroundStyle = {
-        backgroundImage: `url(${ticketsBg})`,
-        backgroundSize: 'cover',
-        backgroundPosition: 'center',
-        backgroundAttachment: 'fixed',
-        minHeight: '100vh',
-        width: '100%',
-        paddingTop: 60,
-        paddingBottom: 40
-    };
-
-    const contentContainerStyle = {
-        backgroundColor: 'rgba(255, 255, 255, 0.92)',
-        borderRadius: '20px',
-        padding: '32px',
-        boxShadow: '0 8px 32px rgba(0,0,0,0.15)',
-    };
-
     const renderTicketsContent = () => {
         if (loading) {
             return (
-                <div style={{ display: "grid", placeItems: "center", minHeight: "300px" }}>
-                    <Spin tip="Завантаження..." size="large"/>
+                <div className="utl-loading">
+                    <Spin size="large"/>
+                    <span>Завантаження...</span>
                 </div>
             );
         }
@@ -241,20 +208,23 @@ export default function UserTicketsListPage() {
                 err.message?.toLowerCase().includes("unauthorized")) {
                 return renderEmptyState("unauthorized");
             }
-            return <Alert type="error" showIcon message="Помилка завантаження" description={err.message} />;
+            return <Alert className="utl-error" type="error" showIcon message="Помилка завантаження" description={err.message} />;
         }
 
         if (groupedByDate.length === 0) {
             return renderEmptyState(activeTab);
         }
 
-        return groupedByDate.map(([dateKey, trips], idx) => (
-            <section key={dateKey} style={{ marginBottom: 28 }}>
-                {idx > 0 && <Divider style={{ borderColor: '#ddd' }} />}
-                <h2 style={{ margin: "8px 0 16px", fontWeight: 700, color: '#222' }}>
+        return groupedByDate.map(([dateKey, trips]) => (
+            <section key={dateKey} className="utl-date-group">
+                <h2 className="utl-date-title">
+                    <span className="utl-date-icon"><CalendarOutlined /></span>
                     {formatDateUkr(dateKey)}
+                    <span className="utl-date-count">
+                        {trips.length} {trips.length === 1 ? "поїздка" : trips.length < 5 ? "поїздки" : "поїздок"}
+                    </span>
                 </h2>
-                <div style={{ display: "grid", gap: 16 }}>
+                <div className="utl-trips">
                     {trips.map(trip => (
                         <TrainTripTicketsCard
                             key={trip.train_route_on_date_id}
@@ -267,37 +237,44 @@ export default function UserTicketsListPage() {
         ));
     };
 
+    const cartTicketsCount = potentialTicketCartState.potentialTicketsList.length;
     return (
         <>
             {contextHolder}
-            <div style={backgroundStyle}>
-                <div style={{ maxWidth: 1300, margin: "0 auto", paddingLeft: 16, paddingRight: 16,  }}>
-                    <div style={contentContainerStyle}>
-
+            <div className="utl-page">
+                <section className="utl-hero">
+                    <div className="utl-hero-inner">
+                        <span className="utl-hero-eyebrow">Особистий кабінет</span>
+                        <h1 className="utl-hero-title">Мої квитки</h1>
+                        <p className="utl-hero-subtitle">Поточні бронювання, заплановані поїздки та архів подорожей</p>
                         <Tabs
+                            className="utl-tabs"
                             activeKey={activeTab}
                             onChange={handleTabChange}
-                            centered
-                            size="large"
                             items={[
                                 {
-                                    label: 'В процесі бронювання',
+                                    label: (
+                                        <span className="utl-tab-label">
+                                            <ShoppingCartOutlined /> В процесі бронювання
+                                            {cartTicketsCount > 0 && <span className="utl-tab-count">{cartTicketsCount}</span>}
+                                        </span>
+                                    ),
                                     key: 'in-progress',
                                 },
                                 {
-                                    label: 'Активні квитки',
+                                    label: <span className="utl-tab-label"><CarryOutOutlined /> Активні квитки</span>,
                                     key: 'active',
                                 },
                                 {
-                                    label: 'Архів поїздок',
+                                    label: <span className="utl-tab-label"><HistoryOutlined /> Архів поїздок</span>,
                                     key: 'archived',
                                 },
                             ]}
-                            style={{ marginBottom: 20 }}
                         />
-
-                        {renderTicketsContent()}
                     </div>
+                </section>
+                <div className="utl-content">
+                    {renderTicketsContent()}
                 </div>
             </div>
         </>

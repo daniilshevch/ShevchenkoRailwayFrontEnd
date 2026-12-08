@@ -1,0 +1,336 @@
+/* Квиток у модалці — як посадковий документ (класи bpp-*):
+   темна шапка з маршрутом, лінія відриву з перфорацією, нижче QR, вагон, місце, пасажир. */
+.bpp-ticket {
+    --bpp-class: #096dd9;
+    --bpp-class-bg: #e6f7ff;
+
+    overflow: hidden;
+    border-radius: 20px;
+    background: #fff;
+    border: 1px solid #e3e9f3;
+    box-shadow: 0 16px 40px rgba(11, 31, 68, 0.12);
+    font-family: 'Inter', 'Segoe UI', sans-serif;
+    color: #0b1f44;
+}
+
+/* Кольори класів вагонів — ті самі, що були в цьому квитку */
+.bpp-class-s { --bpp-class: #722ed1; --bpp-class-bg: #f9f0ff; }
+.bpp-class-a { --bpp-class: #cf1322; --bpp-class-bg: #fff1f0; }
+.bpp-class-b { --bpp-class: #389e0d; --bpp-class-bg: #f6ffed; }
+.bpp-class-c { --bpp-class: #096dd9; --bpp-class-bg: #e6f7ff; }
+.bpp-class-returned,
+.bpp-class-default { --bpp-class: #8c8c8c; --bpp-class-bg: #f5f5f5; }
+
+/* --- Шапка --- */
+.bpp-head {
+    position: relative;
+    padding: 20px 24px 22px;
+    background:
+        linear-gradient(100deg, rgba(8, 17, 33, 0.95) 0%, rgba(11, 31, 68, 0.9) 55%, rgba(10, 48, 120, 0.9) 100%),
+        url('/background_images/tickets.jpg') center 45% / cover no-repeat;
+    color: #fff;
+    /* Тінь, щоб текст не губився на світлих деталях фото (логотип, вікна вагона) */
+    text-shadow: 0 1px 3px rgba(4, 10, 24, 0.55);
+}
+
+/* Кольорова смужка класу вагона зверху */
+.bpp-head::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 5px;
+    background: var(--bpp-class);
+}
+
+.bpp-head-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.bpp-train {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.bpp-train-number {
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.3px;
+    line-height: 1.2;
+}
+
+.bpp-full-route {
+    font-size: 13px;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.72);
+}
+
+.bpp-status {
+    flex: 0 0 auto;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    font-size: 12px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+/* Кольори статусів — відповідають тим, що були в тегу статусу */
+.bpp-status-in-progress { background: rgba(19, 194, 194, 0.25); border-color: #36cfc9; }
+.bpp-status-active { background: rgba(82, 196, 26, 0.28); border-color: #73d13d; }
+.bpp-status-used { background: rgba(250, 140, 22, 0.28); border-color: #ffa940; }
+.bpp-status-archived { background: rgba(114, 46, 209, 0.32); border-color: #b37feb; }
+.bpp-status-returned { background: rgba(255, 255, 255, 0.12); border-color: rgba(255, 255, 255, 0.35); }
+
+.bpp-route {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: 14px;
+    margin-top: 18px;
+}
+
+.bpp-stop {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.bpp-stop-end {
+    text-align: right;
+}
+
+.bpp-label {
+    display: block;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: #8a97ad;
+}
+
+.bpp-head .bpp-label {
+    color: rgba(255, 255, 255, 0.6);
+}
+
+.bpp-station {
+    font-size: 20px;
+    font-weight: 800;
+    line-height: 1.2;
+}
+
+.bpp-time {
+    margin-top: 2px;
+    font-size: 14px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.85);
+}
+
+.bpp-route-line {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.bpp-route-dash {
+    width: 34px;
+    border-top: 2px dashed rgba(255, 255, 255, 0.4);
+}
+
+.bpp-route-icon {
+    font-size: 18px;
+    color: #d4e157;
+}
+
+/* --- Лінія відриву з вирізами по краях --- */
+.bpp-tear {
+    position: relative;
+    height: 0;
+    margin: 0 18px;
+    border-top: 2px dashed #dbe3ef;
+}
+
+.bpp-tear::before,
+.bpp-tear::after {
+    content: "";
+    position: absolute;
+    top: -12px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    /* Колір фону вікна (.tbm-modal), щоб вирізи виглядали як надрізи квитка */
+    background: #eef2f8;
+    box-shadow: inset 0 0 0 1px #e3e9f3;
+}
+
+.bpp-tear::before { left: -30px; }
+.bpp-tear::after { right: -30px; }
+
+/* --- Нижня частина --- */
+.bpp-body {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 24px;
+    padding: 22px 24px 24px;
+}
+
+.bpp-qr {
+    padding: 10px;
+    border-radius: 14px;
+    background: #fff;
+    border: 1px solid #e3e9f3;
+    box-shadow: 0 6px 18px rgba(11, 31, 68, 0.08);
+}
+
+.bpp-qr img {
+    display: block;
+    width: 190px;
+    max-width: 100%;
+    height: auto;
+}
+
+
+.bpp-class-returned .bpp-qr img {
+    opacity: 0.45;
+    filter: grayscale(1);
+}
+
+.bpp-info {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+}
+
+.bpp-tiles {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.bpp-tile {
+    display: flex;
+    flex-direction: column;
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: var(--bpp-class-bg);
+}
+
+.bpp-tile-value {
+    font-size: 32px;
+    font-weight: 800;
+    line-height: 1.1;
+    color: var(--bpp-class);
+}
+
+.bpp-tile-note {
+    font-size: 13px;
+    font-weight: 700;
+    color: #42526e;
+}
+
+.bpp-class-text {
+    margin-left: 6px;
+    color: var(--bpp-class);
+}
+
+.bpp-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-top: 14px;
+    border-top: 1px solid #edf1f7;
+}
+
+.bpp-passenger {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.bpp-passenger-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: #f2f5fa;
+    color: #5b6b86;
+}
+
+.bpp-passenger-name {
+    display: block;
+    font-size: 16px;
+    font-weight: 800;
+}
+
+.bpp-action-btn.ant-btn {
+    height: 40px;
+    padding: 0 18px;
+    border-radius: 12px;
+    border: 1px solid var(--bpp-class);
+    color: var(--bpp-class);
+    font-weight: 700;
+}
+
+.bpp-action-btn.ant-btn:hover {
+    background: var(--bpp-class) !important;
+    border-color: var(--bpp-class) !important;
+    color: #fff !important;
+}
+
+.bpp-action-arrow {
+    font-size: 10px;
+}
+
+@media (max-width: 640px) {
+    .bpp-head {
+        padding: 18px 16px 20px;
+    }
+
+    .bpp-head-top {
+        flex-direction: column;
+    }
+
+    .bpp-route {
+        gap: 8px;
+    }
+
+    .bpp-station {
+        font-size: 16px;
+    }
+
+    .bpp-time {
+        font-size: 12px;
+    }
+
+    .bpp-route-dash {
+        width: 12px;
+    }
+
+    .bpp-body {
+        grid-template-columns: 1fr;
+        justify-items: center;
+        padding: 20px 16px;
+    }
+
+    .bpp-info {
+        width: 100%;
+    }
+
+    .bpp-action-btn.ant-btn {
+        width: 100%;
+    }
+}
