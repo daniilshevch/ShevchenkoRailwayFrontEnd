@@ -1,22 +1,382 @@
-/* SingleTicketBookingConfirmationInfoComponent.css */
+/* Картка одного квитка на сторінці оформлення (класи tba-*):
+   ліворуч — деталі поїздки, праворуч — форма пасажира або панель із проблемою броні. */
+.tba-card {
+    padding: 4px 2px 18px;
+    font-family: 'Inter', 'Segoe UI', sans-serif;
+    color: #0b1f44;
+}
+
+.tba-card-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+.tba-card-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: #5b6b86;
+}
+
+.tba-card-title b {
+    font-weight: 800;
+    color: #0b1f44;
+}
+
+.tba-card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.tba-back-btn.ant-btn,
+.tba-cancel-btn.ant-btn {
+    height: 38px;
+    border-radius: 10px;
+    font-weight: 700;
+}
+
+.tba-back-btn.ant-btn {
+    border-color: #c7d7f2;
+    background: #e8f0ff;
+    color: #0052cc;
+}
+
+.tba-back-btn.ant-btn:hover {
+    border-color: #0052cc !important;
+    background: #dde8ff !important;
+    color: #0052cc !important;
+}
+
+.tba-cancel-btn.ant-btn {
+    background: #fff1f0;
+}
+
+/* Дві колонки */
 .ticket-two-col {
     display: grid;
-    grid-template-columns: 1fr 360px; /* ліворуч — гнучко, праворуч — фіксована ширина форми */
-    gap: 16px;
-    align-items: start; /* щоб верхні краї були на одному рівні */
+    grid-template-columns: minmax(0, 1fr) 360px;
+    gap: 18px;
+    align-items: stretch;
 }
 
 .ticket-two-col__left {
-    min-width: 0; /* щоб Descriptions не вилазив за межі */
+    min-width: 0;
 }
 
-.ticket-two-col__right {
-    /* вертикальне вирівнювання Form.Item нормально працює за замовчуванням */
+/* --- Деталі поїздки --- */
+.tba-trip {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    height: 100%;
+    padding: 18px 20px;
+    box-sizing: border-box;
+    border-radius: 18px;
+    border: 1px solid #e3e9f3;
+    background: linear-gradient(180deg, #f7f9fd 0%, #fff 100%);
 }
 
-/* На планшетах і менше — складай у стовпець */
+.tba-trip-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+.tba-ribbon {
+    display: inline-flex;
+    overflow: hidden;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1;
+    color: #fff;
+}
+
+.tba-ribbon > span {
+    padding: 7px 10px;
+}
+
+.tba-ribbon-number {
+    background: #2f54eb;
+}
+
+.tba-ribbon-class { background: #8c8c8c; }
+.tba-ribbon-class.tba-class-s { background: #722ed1; }
+.tba-ribbon-class.tba-class-a { background: #f5222d; }
+.tba-ribbon-class.tba-class-b { background: #52c41a; }
+.tba-ribbon-class.tba-class-c { background: #1677ff; }
+
+.tba-full-route {
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: #eef2f8;
+    font-size: 13px;
+    font-weight: 700;
+    color: #42526e;
+}
+
+.tba-route {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: 14px;
+}
+
+.tba-stop {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.tba-stop-end {
+    text-align: right;
+}
+
+.tba-label {
+    display: block;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: #8a97ad;
+}
+
+.tba-station {
+    font-size: 20px;
+    font-weight: 800;
+    line-height: 1.2;
+}
+
+.tba-time {
+    margin-top: 2px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #5b6b86;
+}
+
+.tba-route-arrow {
+    font-size: 18px;
+    color: #0052cc;
+}
+
+.tba-facts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: auto;
+}
+
+.tba-fact {
+    display: flex;
+    flex-direction: column;
+    padding: 10px 12px;
+    border-radius: 14px;
+    background: #fff;
+    border: 1px solid #e3e9f3;
+}
+
+.tba-fact-value {
+    font-size: 22px;
+    font-weight: 800;
+    line-height: 1.2;
+}
+
+.tba-fact-note {
+    font-size: 13px;
+    font-weight: 600;
+    color: #5b6b86;
+}
+
+.tba-fact-price {
+    background: #e8f0ff;
+    border-color: #c7d7f2;
+}
+
+.tba-fact-price .tba-fact-value {
+    color: #0052cc;
+}
+
+.tba-class-text { font-weight: 800; }
+.tba-class-text.tba-class-s { color: #722ed1; }
+.tba-class-text.tba-class-a { color: #f5222d; }
+.tba-class-text.tba-class-b { color: #389e0d; }
+.tba-class-text.tba-class-c { color: #1677ff; }
+
+/* --- Форма пасажира --- */
+.tba-passenger {
+    height: 100%;
+    padding: 18px 20px 4px;
+    box-sizing: border-box;
+    border-radius: 18px;
+    border: 1px solid #e3e9f3;
+    background: #fff;
+    box-shadow: 0 8px 24px rgba(11, 31, 68, 0.06);
+}
+
+.tba-passenger-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.tba-passenger-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: #e8f0ff;
+    color: #0052cc;
+    font-size: 20px;
+}
+
+.tba-passenger-title {
+    display: block;
+    font-size: 16px;
+    font-weight: 800;
+}
+
+.tba-passenger-hint {
+    display: block;
+    font-size: 12px;
+    color: #8a97ad;
+}
+
+.tba-passenger .ant-form-item-label > label {
+    font-weight: 700;
+    color: #42526e;
+}
+
+.tba-passenger .ant-input-affix-wrapper {
+    height: 44px;
+    border-radius: 12px;
+    border-color: #dbe3ef;
+    background: #f6f8fc;
+}
+
+.tba-passenger .ant-input-affix-wrapper:hover,
+.tba-passenger .ant-input-affix-wrapper-focused {
+    border-color: #0052cc;
+    background: #fff;
+}
+
+.tba-passenger .ant-input-affix-wrapper .ant-input {
+    background: transparent;
+    font-size: 15px;
+    font-weight: 600;
+    color: #0b1f44;
+}
+
+.tba-input-icon {
+    margin-right: 4px;
+    color: #8a97ad;
+}
+
+/* --- Проблема з бронню (час вийшов / місце зайняте) --- */
+.tba-problem {
+    --tba-problem: #faad14;
+    --tba-problem-bg: #fff7e6;
+    --tba-problem-border: #ffe7ba;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    padding: 22px 20px;
+    box-sizing: border-box;
+    border-radius: 18px;
+    border: 1px solid var(--tba-problem-border);
+    background: var(--tba-problem-bg);
+    text-align: center;
+}
+
+.tba-problem-failed {
+    --tba-problem: #ff4d4f;
+    --tba-problem-bg: #fff1f0;
+    --tba-problem-border: #ffccc7;
+}
+
+.tba-problem-icon {
+    font-size: 48px;
+    color: var(--tba-problem);
+}
+
+.tba-problem-title {
+    margin-top: 10px;
+    font-size: 19px;
+    font-weight: 800;
+    color: var(--tba-problem);
+}
+
+.tba-problem-failed .tba-problem-title {
+    color: #cf1322;
+}
+
+.tba-problem-text {
+    margin-top: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.5;
+    color: #5b6b86;
+}
+
+.tba-problem-btn.ant-btn {
+    height: 38px;
+    margin-top: 14px;
+    border-radius: 10px;
+    border-color: var(--tba-problem);
+    background: #fff;
+    color: var(--tba-problem);
+    font-weight: 700;
+}
+
+.tba-problem-btn.ant-btn:hover {
+    background: var(--tba-problem) !important;
+    border-color: var(--tba-problem) !important;
+    color: #fff !important;
+}
+
+/* Неактивний квиток трохи приглушений */
+.tba-card-expired .tba-trip,
+.tba-card-failed .tba-trip {
+    opacity: 0.75;
+}
+
+/* Планшет і менше — колонки одна під одною */
 @media (max-width: 992px) {
     .ticket-two-col {
         grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 600px) {
+    .tba-card-actions,
+    .tba-card-actions > .ant-btn {
+        width: 100%;
+    }
+
+    .tba-card-actions > .ant-btn {
+        flex: 1;
+    }
+
+    .tba-station {
+        font-size: 16px;
+    }
+
+    .tba-facts {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .tba-fact-price {
+        grid-column: 1 / -1;
     }
 }

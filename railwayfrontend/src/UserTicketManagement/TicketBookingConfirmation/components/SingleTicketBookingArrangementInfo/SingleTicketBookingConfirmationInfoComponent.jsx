@@ -1,6 +1,6 @@
-﻿import React, {useEffect, useReducer} from "react";
+import React from "react";
 import {useNavigate} from "react-router-dom";
-import { Card, Descriptions, Form, Input, Typography, Button, Popconfirm, Space, Result, message } from "antd";
+import { Form, Input, Button, Popconfirm, message } from "antd";
 import {
     stationTitleIntoUkrainian
 } from "../../../../../SystemUtils/InterpreterMethodsAndDictionaries/StationsDictionary.js";
@@ -12,12 +12,19 @@ import changeTrainRouteIdIntoUkrainian, {
 } from "../../../../../SystemUtils/InterpreterMethodsAndDictionaries/TrainRoutesDictionary.js";
 import {formatDM_HM} from "../../../../../SystemUtils/InterpreterMethodsAndDictionaries/TimeFormaters.js";
 import "./SingleTicketBookingConfirmationInfoComponent.css";
-const { Text, Title } = Typography;
-import {LeftOutlined} from "@ant-design/icons";
-import { CloseCircleFilled, ClockCircleOutlined, UndoOutlined, ArrowLeftOutlined } from '@ant-design/icons';
+import {
+    LeftOutlined,
+    CloseCircleFilled,
+    ClockCircleOutlined,
+    ArrowLeftOutlined,
+    ArrowRightOutlined,
+    UserOutlined,
+    IdcardOutlined
+} from "@ant-design/icons";
 import {
     ticketBookingProcessingService
 } from "../../../../../SystemUtils/UserTicketCart/TicketManagementService/TicketBookingProcessingService.js";
+
 function UpperOrLower(number)
 {
     if(number % 2 === 0)
@@ -30,6 +37,106 @@ function UpperOrLower(number)
     }
 
 }
+
+const QUALITY_CLASS_MODIFIERS = { S: "s", A: "a", B: "b", C: "c" };
+const qualityModifier = (qualityClass) => QUALITY_CLASS_MODIFIERS[qualityClass] ?? "default";
+
+// Шапка картки квитка: номер квитка і кнопки «До списку вагонів» / «Скасувати бронь»
+function TicketCardHeader({ index, total, onBackToCarriages, onCancelReservation })
+{
+    return (
+        <div className="tba-card-head">
+            <span className="tba-card-title">
+                Квиток <b>{index + 1}</b> із {total}
+            </span>
+            <div className="tba-card-actions">
+                <Button className="tba-back-btn" icon={<LeftOutlined />} onClick={onBackToCarriages}>
+                    До списку вагонів
+                </Button>
+                <Popconfirm
+                    title="Скасувати бронь на цей квиток?"
+                    okText="Так"
+                    cancelText="Ні"
+                    onConfirm={onCancelReservation}
+                >
+                    <Button danger className="tba-cancel-btn" icon={<CloseCircleFilled />}>
+                        Скасувати бронь
+                    </Button>
+                </Popconfirm>
+            </div>
+        </div>
+    );
+}
+
+// Інформація про поїздку: поїзд, маршрут, вагон, місце, ціна
+function TicketTripDetails({ ticket })
+{
+    const trainClass = ticket.train_route_quality_class;
+    const carriageClass = ticket.carriage_quality_class;
+    return (
+        <div className="tba-trip">
+            <div className="tba-trip-head">
+                <span className="tba-ribbon">
+                    <span className="tba-ribbon-number">{changeTrainRouteIdIntoUkrainian(getTrainRouteIdFromTrainRaceId(ticket.train_race_id))}</span>
+                    <span className={`tba-ribbon-class tba-class-${qualityModifier(trainClass)}`}>{trainClass}</span>
+                </span>
+                <span className="tba-full-route">
+                    {stationTitleIntoUkrainian(ticket.full_route_starting_station)} → {stationTitleIntoUkrainian(ticket.full_route_ending_station)}
+                </span>
+            </div>
+
+            <div className="tba-route">
+                <div className="tba-stop">
+                    <span className="tba-label">Відправлення</span>
+                    <span className="tba-station">{stationTitleIntoUkrainian(ticket.trip_starting_station)}</span>
+                    <span className="tba-time">{formatDM_HM(ticket.trip_starting_station_departure_time)}</span>
+                </div>
+                <ArrowRightOutlined className="tba-route-arrow" />
+                <div className="tba-stop tba-stop-end">
+                    <span className="tba-label">Прибуття</span>
+                    <span className="tba-station">{stationTitleIntoUkrainian(ticket.trip_ending_station)}</span>
+                    <span className="tba-time">{formatDM_HM(ticket.trip_ending_station_arrival_time)}</span>
+                </div>
+            </div>
+
+            <div className="tba-facts">
+                <div className="tba-fact">
+                    <span className="tba-label">Вагон</span>
+                    <span className="tba-fact-value">№{ticket.carriage_position_in_squad}</span>
+                    <span className="tba-fact-note">
+                        {changeCarriageTypeIntoUkrainian(ticket.carriage_type)},{" "}
+                        <span className={`tba-class-text tba-class-${qualityModifier(carriageClass)}`}>{carriageClass}</span>
+                    </span>
+                </div>
+                <div className="tba-fact">
+                    <span className="tba-label">Місце у вагоні</span>
+                    <span className="tba-fact-value">{ticket.place_in_carriage}</span>
+                    <span className="tba-fact-note">{UpperOrLower(ticket.place_in_carriage)}</span>
+                </div>
+                <div className="tba-fact tba-fact-price">
+                    <span className="tba-label">Ціна</span>
+                    <span className="tba-fact-value">{ticket.price} грн</span>
+                </div>
+            </div>
+        </div>
+    );
+}
+
+// Панель із проблемою броні (час вийшов / місце зайняте) замість форми пасажира
+function TicketProblemPanel({ tone, icon, title, text, onBack })
+{
+    return (
+        <div className={`tba-problem tba-problem-${tone}`}>
+            <span className="tba-problem-icon">{icon}</span>
+            <div className="tba-problem-title">{title}</div>
+            <div className="tba-problem-text">{text}</div>
+            <Button className="tba-problem-btn" icon={<ArrowLeftOutlined />} onClick={onBack}>
+                До списку вагонів
+            </Button>
+        </div>
+    );
+}
+
 function SingleTicketBookingConfirmationInfoComponent({ticket, index, total, namePrefix, potentialTicketCartState, potentialTicketCartDispatch})
 {
     const navigate = useNavigate();
@@ -54,330 +161,108 @@ function SingleTicketBookingConfirmationInfoComponent({ticket, index, total, nam
     {
         return null;
     }
-    if (ticket.ticket_status === "EXPIRED") {
-        return         (
-            <>
-            {contextHolder}
-            <Card
-                size="small"
-                title={`Квиток ${index + 1} із ${total}`}
-                extra={
-                    <Space size={6}>
-                        <Button
-                            icon={<LeftOutlined />}
-                            onClick={() => {returnToTrainTripBooking(ticket.train_race_id, ticket.trip_starting_station, ticket.trip_ending_station)}}
-                            style={{
-                                backgroundColor: '#e6f7ff',
-                                color: '#0052cc',
-                                borderColor: '#91d5ff',
-                                fontWeight: 600,
-                                borderRadius: '6px',
-                                display: 'flex',
-                                alignItems: 'center'
-                            }}
-                        >
-                            До списку вагонів
-                        </Button>
 
-                        <Popconfirm
-                            title="Скасувати бронь на цей квиток?"
-                            okText="Так"
-                            cancelText="Ні"
-                            onConfirm={() => cancelTicketReservation(ticket)}
-                        >
-                            <Button
-                                danger
-                                icon={<CloseCircleFilled style={{ fontSize: '14px' }} />}
-                                style={{
-                                    backgroundColor: '#fff1f0',
-                                    fontWeight: 600,
-                                    borderRadius: '6px',
-                                    display: 'flex',
-                                    alignItems: 'center'
-                                }}
-                            >
-                                Скасувати бронь
-                            </Button>
-                        </Popconfirm>
-                    </Space>
-                }
-            >
-                <div className="ticket-two-col">
-                    <div className="ticket-two-col__left">
-                        <Descriptions size="small" column={1} bordered style={{ marginBottom: 16 }}>
-                            <Descriptions.Item label="Поїзд" span={2}>
-                                <Text className="train-route-id">{changeTrainRouteIdIntoUkrainian(getTrainRouteIdFromTrainRaceId(ticket.train_race_id))}</Text><Text className={`train-class-section-${ticket.train_route_quality_class}`}>({ticket.train_route_quality_class})</Text><Text className="station-title"> ({stationTitleIntoUkrainian(ticket.full_route_starting_station)}</Text><Text className="arrow"> →</Text><Text className="station-title">{stationTitleIntoUkrainian(ticket.full_route_ending_station)})</Text>
-                            </Descriptions.Item>
-                            <Descriptions.Item label="Відправлення">
-                                <Text className="station-title">{stationTitleIntoUkrainian(ticket.trip_starting_station)}</Text><Text className="station-time"> ({formatDM_HM(ticket.trip_starting_station_departure_time)})</Text>
-                            </Descriptions.Item>
-                            <Descriptions.Item label="Прибуття">
-                                <Text className="station-title">{stationTitleIntoUkrainian(ticket.trip_ending_station)}</Text><Text className="station-time"> ({formatDM_HM(ticket.trip_ending_station_arrival_time)})</Text>
-                            </Descriptions.Item>
-                            <Descriptions.Item label="Вагон">
-                                <Text className="carriage-number">№{ticket.carriage_position_in_squad}</Text><Text className="carriage-section"> ({changeCarriageTypeIntoUkrainian(ticket.carriage_type)}, </Text><Text className={`carriage-class-section-${ticket.carriage_quality_class}`}>{ticket.carriage_quality_class}</Text><Text className="carriage-section">)</Text>
-                            </Descriptions.Item>
-                            <Descriptions.Item label="Місце у вагоні">
-                                <Text className="place-number">{ticket.place_in_carriage}, {UpperOrLower(ticket.place_in_carriage)}</Text>
-                            </Descriptions.Item>
-                            <Descriptions.Item label="Ціна">
-                                <Text className="place-number">{ticket.price} грн</Text>
-                            </Descriptions.Item>
-                        </Descriptions>
-                    </div>
-                    <div className="ticket-two-col__right" style={{
-                        display: 'flex',
-                        flexDirection: 'column',
-                        justifyContent: 'center',
-                        alignItems: 'center',
-                        padding: '16px',
-                        minWidth: '240px'
-                    }}>
-                        <Result
-                            style={{ padding: 0, marginTop: -10 }}
-                            icon={<ClockCircleOutlined style={{ color: '#faad14', fontSize: '64px' }} />}
-                            title={
-                                <Title level={4} style={{ margin: '-20px 0 -5px 0', color: '#faad14', fontSize: '20px', lineHeight: '1.3' }}>
-                                    Час резерву вийшов
-                                </Title>
-                            }
-                            subTitle={
-                                <Text type="secondary" style={{ fontSize: '13px', fontWeight: 500, display: 'block', marginTop: '0px', marginBottom: '0px' }}>
-                                    Тимчасова резервація квитка для Вашої покупки закінчилась. Поверніться до списку вагонів, видаліть місце з кошику
-                                    та спробуйте повторно його забронювати. Або оберіть інші місця.
-                                </Text>
-                            }
-                            extra={
-                                <div style={{ marginTop: '-15px' }}>
-                                    <Button
-                                        type="primary"
-                                        ghost
-                                        size="middle"
-                                        icon={<ArrowLeftOutlined />}
-                                        style={{ borderRadius: '6px', fontSize: '14px', color: '#faad14',
-                                            borderColor: '#faad14', }}
-                                        onClick={() => navigate(-1)}
-                                    >
-                                        До списку вагонів
-                                    </Button>
-                                </div>
-                            }
-                        />
+    const header = (
+        <TicketCardHeader
+            index={index}
+            total={total}
+            onBackToCarriages={() => {returnToTrainTripBooking(ticket.train_race_id, ticket.trip_starting_station, ticket.trip_ending_station)}}
+            onCancelReservation={() => cancelTicketReservation(ticket)}
+        />
+    );
+
+    if (ticket.ticket_status === "EXPIRED") {
+        return (
+            <>
+                {contextHolder}
+                <div className="tba-card tba-card-expired">
+                    {header}
+                    <div className="ticket-two-col">
+                        <div className="ticket-two-col__left">
+                            <TicketTripDetails ticket={ticket} />
+                        </div>
+                        <div className="ticket-two-col__right">
+                            <TicketProblemPanel
+                                tone="expired"
+                                icon={<ClockCircleOutlined />}
+                                title="Час резерву вийшов"
+                                text="Тимчасова резервація квитка для Вашої покупки закінчилась. Поверніться до списку вагонів, видаліть місце з кошику та спробуйте повторно його забронювати. Або оберіть інші місця."
+                                onBack={() => navigate(-1)}
+                            />
+                        </div>
                     </div>
                 </div>
-            </Card>
             </>
         )
     }
     if(ticket.ticket_status !== "RESERVED")
     {
-        return         (
+        return (
             <>
                 {contextHolder}
-            <Card
-            size="small"
-            title={`Квиток ${index + 1} із ${total}`}
-            extra={
-                <Space size={6}>
-                    <Button
-                        icon={<LeftOutlined />}
-                        onClick={() => {returnToTrainTripBooking(ticket.train_race_id, ticket.trip_starting_station, ticket.trip_ending_station)}}
-                        style={{
-                            backgroundColor: '#e6f7ff',
-                            color: '#0052cc',
-                            borderColor: '#91d5ff',
-                            fontWeight: 600,
-                            borderRadius: '6px',
-                            display: 'flex',
-                            alignItems: 'center'
-                        }}
-                    >
-                        До списку вагонів
-                    </Button>
-
-                    <Popconfirm
-                        title="Скасувати бронь на цей квиток?"
-                        okText="Так"
-                        cancelText="Ні"
-                        onConfirm={() => cancelTicketReservation(ticket)}
-                    >
-                        <Button
-                            danger
-                            icon={<CloseCircleFilled style={{ fontSize: '14px' }} />}
-                            style={{
-                                backgroundColor: '#fff1f0',
-                                fontWeight: 600,
-                                borderRadius: '6px',
-                                display: 'flex',
-                                alignItems: 'center'
-                            }}
-                        >
-                            Скасувати бронь
-                        </Button>
-                    </Popconfirm>
-                </Space>
-            }
-        >
-            <div className="ticket-two-col">
-                <div className="ticket-two-col__left" style = {{opacity: 1}}>
-                    <Descriptions size="small" column={1} bordered style={{ marginBottom: 16 }}>
-                        <Descriptions.Item label="Поїзд" span={2}>
-                            <Text className="train-route-id">{changeTrainRouteIdIntoUkrainian(getTrainRouteIdFromTrainRaceId(ticket.train_race_id))}</Text><Text className={`train-class-section-${ticket.train_route_quality_class}`}>({ticket.train_route_quality_class})</Text><Text className="station-title"> ({stationTitleIntoUkrainian(ticket.full_route_starting_station)}</Text><Text className="arrow"> →</Text><Text className="station-title">{stationTitleIntoUkrainian(ticket.full_route_ending_station)})</Text>
-                        </Descriptions.Item>
-                        <Descriptions.Item label="Відправлення">
-                            <Text className="station-title">{stationTitleIntoUkrainian(ticket.trip_starting_station)}</Text><Text className="station-time"> ({formatDM_HM(ticket.trip_starting_station_departure_time)})</Text>
-                        </Descriptions.Item>
-                        <Descriptions.Item label="Прибуття">
-                            <Text className="station-title">{stationTitleIntoUkrainian(ticket.trip_ending_station)}</Text><Text className="station-time"> ({formatDM_HM(ticket.trip_ending_station_arrival_time)})</Text>
-                        </Descriptions.Item>
-                        <Descriptions.Item label="Вагон">
-                            <Text className="carriage-number">№{ticket.carriage_position_in_squad}</Text><Text className="carriage-section"> ({changeCarriageTypeIntoUkrainian(ticket.carriage_type)}, </Text><Text className={`carriage-class-section-${ticket.carriage_quality_class}`}>{ticket.carriage_quality_class}</Text><Text className="carriage-section">)</Text>
-                        </Descriptions.Item>
-                        <Descriptions.Item label="Місце у вагоні">
-                            <Text className="place-number">{ticket.place_in_carriage}, {UpperOrLower(ticket.place_in_carriage)}</Text>
-                        </Descriptions.Item>
-                        <Descriptions.Item label="Ціна">
-                            <Text className="place-number">{ticket.price} грн</Text>
-                        </Descriptions.Item>
-                    </Descriptions>
+                <div className="tba-card tba-card-failed">
+                    {header}
+                    <div className="ticket-two-col">
+                        <div className="ticket-two-col__left">
+                            <TicketTripDetails ticket={ticket} />
+                        </div>
+                        <div className="ticket-two-col__right">
+                            <TicketProblemPanel
+                                tone="failed"
+                                icon={<CloseCircleFilled />}
+                                title="Місце вже зайняте"
+                                text="Інший пасажир встиг забронювати місце раніше за Вас. Поверніться до списку вагонів, видаліть місце з кошику та спробуйте повторно його забронювати. Або оберіть інші місця."
+                                onBack={() => navigate(-1)}
+                            />
+                        </div>
+                    </div>
                 </div>
-                <div className="ticket-two-col__right" style={{
-                    display: 'flex',
-                    flexDirection: 'column',
-                    justifyContent: 'center',
-                    alignItems: 'center',
-                    padding: '16px',
-                    minWidth: '240px'
-                }}>
-                    <Result
-                        style={{ padding: 0, marginTop: -10 }}
-                        icon={<CloseCircleFilled style={{ color: '#ff4d4f', fontSize: '64px' }} />}
-                        title={
-                            <Title level={4} style={{ margin: '-20px 0 -5px 0', color: '#cf1322', fontSize: '20px', lineHeight: '1.3' }}>
-                                Місце вже зайняте
-                            </Title>
-                        }
-                        subTitle={
-                            <Text type="secondary" style={{ fontSize: '13px', fontWeight: 500, display: 'block', marginTop: '0px', marginBottom: '0px' }}>
-                                Інший пасажир встиг забронювати місце раніше за Вас. Поверніться до списку вагонів, видаліть місце з кошику
-                                та спробуйте повторно його забронювати. Або оберіть інші місця.
-                            </Text>
-                        }
-                        extra={
-                            <div style={{ marginTop: '-15px' }}>
-                                <Button
-                                    danger
-                                    size="middle"
-                                    icon={<ArrowLeftOutlined />}
-                                    style={{ borderRadius: '6px', fontSize: '14px' }}
-                                    onClick={() => navigate(-1)}
-                                >
-                                    До списку вагонів
-                                </Button>
-                            </div>
-                        }
-                    />
-                </div>
-            </div>
-        </Card>
             </>
         )
     }
     return (
         <>
             {contextHolder}
-        <Card
-            size="small"
-            title={`Квиток ${index + 1} із ${total}`}
-            extra={
-                <Space size={6}>
-                    <Button
-                        icon={<LeftOutlined />}
-                        onClick={() => {returnToTrainTripBooking(ticket.train_race_id, ticket.trip_starting_station, ticket.trip_ending_station)}}
-                        style={{
-                            backgroundColor: '#e6f7ff',
-                            color: '#0052cc',
-                            borderColor: '#91d5ff',
-                            fontWeight: 600,
-                            borderRadius: '6px',
-                            display: 'flex',
-                            alignItems: 'center'
-                        }}
-                    >
-                        До списку вагонів
-                    </Button>
+            <div className="tba-card">
+                {header}
+                <div className="ticket-two-col">
+                    <div className="ticket-two-col__left">
+                        <TicketTripDetails ticket={ticket} />
+                    </div>
+                    <div className="ticket-two-col__right">
+                        <div className="tba-passenger">
+                            <div className="tba-passenger-head">
+                                <span className="tba-passenger-icon"><IdcardOutlined /></span>
+                                <span>
+                                    <span className="tba-passenger-title">Дані пасажира</span>
+                                    <span className="tba-passenger-hint">Як у документі, що посвідчує особу</span>
+                                </span>
+                            </div>
+                            <Form.Item
+                                name={[...namePrefix, "firstName"]}
+                                label="Ім'я пасажира"
+                                rules={[
+                                    { required: true, message: "Вкажіть ім'я" },
+                                    { whitespace: true, message: "Ім'я не може бути порожнім" },
+                                ]}
+                            >
+                                <Input allowClear prefix={<UserOutlined className="tba-input-icon" />} />
+                            </Form.Item>
 
-                    <Popconfirm
-                        title="Скасувати бронь на цей квиток?"
-                        okText="Так"
-                        cancelText="Ні"
-                        onConfirm={() => cancelTicketReservation(ticket)}
-                    >
-                        <Button
-                            danger
-                            icon={<CloseCircleFilled style={{ fontSize: '14px' }} />}
-                            style={{
-                                backgroundColor: '#fff1f0',
-                                fontWeight: 600,
-                                borderRadius: '6px',
-                                display: 'flex',
-                                alignItems: 'center'
-                            }}
-                        >
-                            Скасувати бронь
-                        </Button>
-                    </Popconfirm>
-                </Space>
-            }
-        >
-            <div className="ticket-two-col">
-                <div className="ticket-two-col__left">
-                    <Descriptions size="small" column={1} bordered style={{ marginBottom: 16 }}>
-                        <Descriptions.Item label="Поїзд" span={2}>
-                            <Text className="train-route-id">{changeTrainRouteIdIntoUkrainian(getTrainRouteIdFromTrainRaceId(ticket.train_race_id))}</Text><Text className={`train-class-section-${ticket.train_route_quality_class}`}>({ticket.train_route_quality_class})</Text><Text className="station-title"> ({stationTitleIntoUkrainian(ticket.full_route_starting_station)}</Text><Text className="arrow"> →</Text><Text className="station-title">{stationTitleIntoUkrainian(ticket.full_route_ending_station)})</Text>
-                        </Descriptions.Item>
-                        <Descriptions.Item label="Відправлення">
-                            <Text className="station-title">{stationTitleIntoUkrainian(ticket.trip_starting_station)}</Text><Text className="station-time"> ({formatDM_HM(ticket.trip_starting_station_departure_time)})</Text>
-                        </Descriptions.Item>
-                        <Descriptions.Item label="Прибуття">
-                            <Text className="station-title">{stationTitleIntoUkrainian(ticket.trip_ending_station)}</Text><Text className="station-time"> ({formatDM_HM(ticket.trip_ending_station_arrival_time)})</Text>
-                        </Descriptions.Item>
-                        <Descriptions.Item label="Вагон">
-                            <Text className="carriage-number">№{ticket.carriage_position_in_squad}</Text><Text className="carriage-section"> ({changeCarriageTypeIntoUkrainian(ticket.carriage_type)}, </Text><Text className={`carriage-class-section-${ticket.carriage_quality_class}`}>{ticket.carriage_quality_class}</Text><Text className="carriage-section">)</Text>
-                        </Descriptions.Item>
-                        <Descriptions.Item label="Місце у вагоні">
-                            <Text className="place-number">{ticket.place_in_carriage}, {UpperOrLower(ticket.place_in_carriage)}</Text>
-                        </Descriptions.Item>
-                        <Descriptions.Item label="Ціна">
-                            <Text className="place-number">{ticket.price} грн</Text>
-                        </Descriptions.Item>
-                    </Descriptions>
-                </div>
-                <div className="ticket-two-col__right">
-                    <Form.Item
-                        name={[...namePrefix, "firstName"]}
-                        label="Ім'я пасажира"
-                        rules={[
-                            { required: true, message: "Вкажіть ім'я" },
-                            { whitespace: true, message: "Ім'я не може бути порожнім" },
-                        ]}
-                    >
-                        <Input allowClear />
-                    </Form.Item>
-
-                    <Form.Item
-                        name={[...namePrefix, "lastName"]}
-                        label="Прізвище пасажира"
-                        rules={[
-                            { required: true, message: "Вкажіть прізвище" },
-                            { whitespace: true, message: "Прізвище не може бути порожнім" },
-                        ]}
-                    >
-                        <Input   allowClear />
-                    </Form.Item>
+                            <Form.Item
+                                name={[...namePrefix, "lastName"]}
+                                label="Прізвище пасажира"
+                                rules={[
+                                    { required: true, message: "Вкажіть прізвище" },
+                                    { whitespace: true, message: "Прізвище не може бути порожнім" },
+                                ]}
+                            >
+                                <Input allowClear prefix={<UserOutlined className="tba-input-icon" />} />
+                            </Form.Item>
+                        </div>
+                    </div>
                 </div>
             </div>
-        </Card>
         </>
     );
 }
