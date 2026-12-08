@@ -4,7 +4,7 @@ import {
     initialPotentialTicketCartState,
     potentialTicketCartReducer
 } from "../../../../../SystemUtils/UserTicketCart/UserPotentialTicketCartSystem.js";
-import { Button, message, Typography, Progress, Spin, Empty } from 'antd';
+import { Button, message, Progress, Spin } from 'antd';
 import {
     CheckCircleFilled,
     ClockCircleFilled,
@@ -16,7 +16,9 @@ import {
     SearchOutlined,
     MailOutlined,
     ShoppingOutlined,
-    LeftOutlined
+    LeftOutlined,
+    CheckOutlined,
+    LockOutlined
 } from '@ant-design/icons';
 import "./TicketBookingCompletionResultPage.css";
 import {
@@ -33,7 +35,6 @@ import {
     ticketBookingProcessingService
 } from "../../../../../SystemUtils/UserTicketCart/TicketManagementService/TicketBookingProcessingService.js";
 import {TicketTimer} from "../../../../../SystemUtils/UserTicketCart/TicketTimer/TicketTimer.jsx";
-const { Text, Title, Paragraph } = Typography;
 
 const getClassTagStyle = (qualityClass) => {
     const classLetter = qualityClass?.toUpperCase();
@@ -52,6 +53,25 @@ const getClassTagStyle = (qualityClass) => {
         borderStyle: 'solid'
     };
 };
+
+// Етапи оформлення: відсоток прогресу, на якому етап вважається пройденим
+const BOOKING_STAGES = [
+    { percent: 20, label: "Перевірка", icon: <SearchOutlined /> },
+    { percent: 40, label: "Квитки", icon: <SignatureOutlined /> },
+    { percent: 60, label: "Банк", icon: <CreditCardOutlined /> },
+    { percent: 80, label: "Пошта", icon: <MailOutlined /> },
+    { percent: 100, label: "Готово", icon: <CheckOutlined /> },
+];
+
+// Маленький поїзд посередині лінії маршруту
+function TrainGlyph()
+{
+    return (
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true">
+            <path d="M12 2c-4 0-7 .5-7 4v9.5A3.5 3.5 0 0 0 8.5 19L7 20.5v.5h2.2l2-2h1.6l2 2H17v-.5L15.5 19a3.5 3.5 0 0 0 3.5-3.5V6c0-3.5-3-4-7-4Zm-4.5 14a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Zm3.5-6H7V6h4v4Zm2 0V6h4v4h-4Zm3.5 6a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Z"/>
+        </svg>
+    );
+}
 
 //January
 function TicketBookingCompletionResultPage() {
@@ -147,77 +167,93 @@ function TicketBookingCompletionResultPage() {
         }
     };
 
+    const isDone = bookingProgress === 100;
+
+    // Етапи оформлення під колом прогресу (лише відображення поточного bookingProgress)
+    const stageItems = BOOKING_STAGES.map(stage => ({
+        ...stage,
+        state: bookingProgress >= stage.percent ? "done" : (running && bookingProgress === stage.percent - 20) ? "active" : "idle"
+    }));
+
     return (
-        <div className="booking-page-wrapper">
+        <div className={`tbr-page ${isDone ? "tbr-page-done" : ""}`}>
             {contextHolder}
-            <div className="booking-glass-container">
-                <div className="booking-summary-panel">
-                    <div className="summary-content">
-                        <Title level={2} style={{ color: '#0052cc', marginTop: 0 }}>
-                            {bookingProgress === 100 ? "Готово!" : "Оформлення"}
-                        </Title>
-                        <Text type="secondary" className="summary-subtitle">
-                            {bookingProgress === 100 ? "Квитки збережено у вашому кабінеті і надіслано на електронну пошту" : "Уважно перевірте дані ваших квитків перед оплатою"}
-                        </Text>
+            <section className="tbr-hero">
+                <div className="tbr-hero-inner">
+                    <h1 className="tbr-hero-title">{isDone ? "Готово!" : "Оформлення"}</h1>
+                    <span className="tbr-hero-eyebrow">{isDone ? "Квитки оформлено" : "Крок 3 з 3 · Оплата"}</span>
+                    <p className="tbr-hero-subtitle">
+                        {isDone ? "Квитки збережено у вашому кабінеті і надіслано на електронну пошту" : "Уважно перевірте дані ваших квитків перед оплатою"}
+                    </p>
+                </div>
+            </section>
 
-                        <div className="progress-section">
-                            <Progress
-                                type="circle"
-                                percent={bookingProgress}
-                                strokeColor={{ '0%': '#108ee9', '100%': '#87d068' }}
-                                width={270}
-                                format={(percent) => {
-                                    const getIcon = () => {
-                                        if (percent === 100) return <CheckCircleFilled style={{ color: '#52c41a', fontSize: '60px' }} />;
-                                        if (percent >= 80) return <MailOutlined style={{ color: '#1890ff', fontSize: '60px' }} />;
-                                        if (percent >= 60)  return <CreditCardOutlined style={{ color: '#1890ff', fontSize: '60px' }} />;
-                                        if (percent >= 40) return <SignatureOutlined style={{ color: '#1890ff', fontSize: '60px' }} />;
-                                        if (percent >= 20) return <SearchOutlined style={{ color: '#1890ff', fontSize: '60px' }} />;
-                                        if (running) return <SearchOutlined style={{ color: '#1890ff', fontSize: '60px' }} />;
-                                        return <ClockCircleFilled style={{ color: '#d9d9d9', fontSize: '60px' }} />;
-                                    };
-                                    return (
-                                        <div className={`progress-text-wrapper ${running ? 'pulsing' : ''}`} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-                                            <div className="progress-icon-center" style={{ marginBottom: '10px' }}>
-                                                {getIcon()}
-                                            </div>
-                                            <div className="progress-label-dynamic" style={{
-                                                fontWeight: 700,
-                                                whiteSpace: 'pre-line',
-                                                fontSize: '14px',
-                                                lineHeight: '1.4',
-                                                padding: '0 20px'
-                                            }}>
-                                                {statusLabel}
-                                            </div>
+            <div className="tbr-content">
+                <aside className="tbr-summary">
+                    <div className={`tbr-progress ${running ? "tbr-progress-running" : ""} ${isDone ? "tbr-progress-done" : ""}`}>
+                        <Progress
+                            type="circle"
+                            percent={bookingProgress}
+                            strokeColor={{ '0%': '#0052cc', '100%': '#52c41a' }}
+                            trailColor="#edf1f7"
+                            strokeWidth={6}
+                            width={210}
+                            format={(percent) => {
+                                const getIcon = () => {
+                                    if (percent === 100) return <CheckCircleFilled />;
+                                    if (percent >= 80) return <MailOutlined />;
+                                    if (percent >= 60)  return <CreditCardOutlined />;
+                                    if (percent >= 40) return <SignatureOutlined />;
+                                    if (percent >= 20) return <SearchOutlined />;
+                                    if (running) return <SearchOutlined />;
+                                    return <ClockCircleFilled />;
+                                };
+                                const iconTone = percent === 100 ? "done" : (percent > 0 || running) ? "active" : "idle";
+                                return (
+                                    <div className={`tbr-progress-inner ${running ? 'pulsing' : ''}`}>
+                                        <span key={percent} className={`tbr-progress-icon tbr-progress-icon-${iconTone}`}>
+                                            {getIcon()}
+                                        </span>
+                                        <div className="tbr-progress-label">
+                                            {statusLabel}
                                         </div>
-                                    );
-                                }}
-                            />
-                        </div>
-
-                        <div className="status-display-area">
-                            {bookingProgress === 100 ? (
-                                <div className="payment-success-msg fade-in">
-                                    <div className="success-icon-bg">
-                                        <CreditCardOutlined style={{ color: '#52c41a' }} />
                                     </div>
-                                    <Text strong style={{ fontSize: 16 }}>Оплачено успішно</Text>
-                                </div>
-                            ) : (
-                                <div className="total-price-block">
-                                    <Text className="total-label">До сплати:</Text>
-                                    <Title level={2} className="total-value">{potentialTicketCartState.totalSum} ₴</Title>
-                                </div>
-                            )}
-                        </div>
+                                );
+                            }}
+                        />
+                    </div>
 
-                        {bookingProgress === 100 ? (
+                    <ol className="tbr-stages">
+                        {stageItems.map(stage => (
+                            <li key={stage.percent} className={`tbr-stage tbr-stage-${stage.state}`}>
+                                <span className="tbr-stage-dot">{stage.icon}</span>
+                                <span className="tbr-stage-label">{stage.label}</span>
+                            </li>
+                        ))}
+                    </ol>
+
+                    <div className="tbr-summary-bottom">
+                        {isDone ? (
+                            <div className="tbr-paid fade-in">
+                                <span className="tbr-paid-icon"><CheckOutlined /></span>
+                                <div>
+                                    <div className="tbr-paid-title">Оплачено успішно</div>
+                                    <div className="tbr-paid-sum">{steps.length} {steps.length === 1 ? "квиток" : "квитки"} оформлено</div>
+                                </div>
+                            </div>
+                        ) : (
+                            <div className="tbr-total">
+                                <span className="tbr-total-label">До сплати</span>
+                                <span className="tbr-total-value">{potentialTicketCartState.totalSum} <small>₴</small></span>
+                            </div>
+                        )}
+
+                        {isDone ? (
                             <Button
                                 type="primary"
                                 size="large"
                                 onClick={() => navigate('/user-ticket-bookings/active')}
-                                className="pay-button success-btn fade-in"
+                                className="tbr-pay-btn tbr-success-btn fade-in"
                                 icon={<RightOutlined />}
                             >
                                 До моїх квитків
@@ -228,46 +264,36 @@ function TicketBookingCompletionResultPage() {
                                 size="large"
                                 onClick={startBooking}
                                 disabled={running || steps.length === 0}
-                                className="pay-button"
+                                className="tbr-pay-btn"
                                 icon={running ? <Spin size="small" /> : <CreditCardOutlined />}
                             >
                                 {running ? "Обробка..." : "Оплатити замовлення"}
                             </Button>
                         )}
+                        {!isDone && (
+                            <div className="tbr-secure"><LockOutlined /> Захищена оплата · квитки надійдуть на пошту</div>
+                        )}
                     </div>
-                </div>
+                </aside>
 
-                <div className="booking-tickets-list">
-                    <div style={{
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        alignItems: 'center',
-                        marginBottom: 20,
-                        paddingLeft: 10,
-                        paddingRight: 10
-                    }}>
-                        <Title level={4} style={{ margin: 0 }}>
-                            Ваші квитки ({steps.length})
-                        </Title>
+                <section className="tbr-list">
+                    <div className="tbr-list-head">
+                        <h2 className="tbr-list-title">
+                            Ваші квитки <span className="tbr-list-count">{steps.length}</span>
+                        </h2>
 
                         {bookingProgress < 100 && (
                             <Button
+                                className="tbr-edit-btn"
                                 icon={<LeftOutlined />}
                                 onClick={() => navigate("/ticket-booking")}
                                 disabled={running}
-                                style={{
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    color: '#0052cc',
-                                    fontWeight: 600,
-                                    fontSize: '14px'
-                                }}
                             >
                                 Редагувати дані квитків
                             </Button>
                         )}
                     </div>
-                    <div className="tickets-scroll-area">
+                    <div className="tbr-scroll">
                         {steps.length > 0 ? (
                         steps.map((ticket, idx) => {
                             const status = bookingStatus[idx];
@@ -280,207 +306,164 @@ function TicketBookingCompletionResultPage() {
                             const isFailed = status === "error" && !isExpired;
 
                             let badgeConfig = {
-                                color: 'grey',
-                                bg: '#fafafa',
-                                border: '#d9d9d9',
+                                tone: 'pending',
                                 text: 'Очікування підтвердження:',
-                                icon: <ClockCircleFilled style={{ color: '#d9d9d9', fontSize: 18 }} />
+                                icon: <ClockCircleFilled />
                             };
 
                             if (isFinish) {
                                 badgeConfig = {
-                                    color: '#52c41a',
-                                    bg: '#f6ffed',
-                                    border: '#b7eb8f',
+                                    tone: 'finish',
                                     text: 'Покупка успішна',
-                                    icon: <CheckCircleFilled style={{ color: '#52c41a', fontSize: 18 }} />
+                                    icon: <CheckCircleFilled />
                                 };
                             } else if (isExpired) {
                                 badgeConfig = {
-                                    color: '#faad14',
-                                    bg: '#fffbe6',
-                                    border: '#ffe58f',
+                                    tone: 'expired',
                                     text: 'Резервація прострочена',
-                                    icon: <ClockCircleFilled style={{ color: '#faad14', fontSize: 18 }} />
+                                    icon: <ClockCircleFilled />
                                 };
                             } else if (isFailed) {
                                 badgeConfig = {
-                                    color: '#ff4d4f',
-                                    bg: '#fff1f0',
-                                    border: '#ffa39e',
+                                    tone: 'failed',
                                     text: 'Резервація не вдалась',
-                                    icon: <CloseCircleFilled style={{ color: '#ff4d4f', fontSize: 18 }} />
+                                    icon: <CloseCircleFilled />
                                 };
                             }
-
-                            const stripeColor = isFinish ? '#52c41a' : isExpired ? '#faad14' : isFailed ? '#ff4d4f' : '#d9d9d9';
+                            const cardTone = isProcessing ? 'processing' : badgeConfig.tone;
+                            const passengerName = ticket.passenger_trip_info?.passenger_name;
+                            const passengerSurname = ticket.passenger_trip_info?.passenger_surname;
+                            const initials = `${passengerName?.[0] ?? ""}${passengerSurname?.[0] ?? ""}`.toUpperCase();
 
                             return (
-                                <div key={ticket.id} className={`ticket-card-item ${status || 'pending'}`}>
-                                    <div
-                                        className="status-stripe"
-                                        style={{
-                                            backgroundColor: stripeColor,
-                                            transition: 'background-color 0.3s ease'
-                                        }}
-                                    ></div>
-                                    <div className="ticket-card-content">
-                                        <div className="ticket-row header-row">
-                                            <div className="passenger-info">
-                                                <UserOutlined className="icon" />
-                                                <Text strong className="passenger-name">
-                                                    {ticket.passenger_trip_info?.passenger_name} {ticket.passenger_trip_info?.passenger_surname}
-                                                </Text>
-                                            </div>
-
-                                            <div className="status-badge" style={{
-                                                display: 'flex',
-                                                alignItems: 'center',
-                                                gap: '10px',
-                                                backgroundColor: badgeConfig.bg,
-                                                padding: '4px 12px',
-                                                borderRadius: '20px',
-                                                border: `1px solid ${badgeConfig.border}`,
-                                                transition: 'all 0.3s ease'
-                                            }}>
-                                                {badgeConfig.text && (
-                                                    <Text strong style={{ color: badgeConfig.color, fontSize: '12px', whiteSpace: 'nowrap' }}>
-                                                        {badgeConfig.text}
-                                                    </Text>
-                                                )}
-                                                {bookingProgress < 100 && status !== "error" && (
-                                                    <div style={{
-                                                        fontVariantNumeric: 'tabular-nums',
-                                                        fontSize: '13px',
-                                                        letterSpacing: '-0.2px'
-                                                    }}>
-                                                        <TicketTimer
-                                                            expirationTime={ticket.booking_expiration_time}
-                                                            onExpire={() => {
-                                                                potentialTicketCartDispatch({
-                                                                    type: "CHANGE_TICKET_STATUS_FOR_CART",
-                                                                    ticket: { ...ticket, ticket_status: "EXPIRED" }
-                                                                });
-                                                                setSteps(prevSteps => prevSteps.map(s =>
-                                                                    (s.full_ticket_id === ticket.full_ticket_id)
-                                                                        ? { ...s, ticket_status: "EXPIRED" } : s
-                                                                ));
-                                                                setBookingStatus(prev => {
-                                                                    const next = [...prev];
-                                                                    next[idx] = "error";
-                                                                    return next;
-                                                                });
-                                                                messageApi.warning(`Час резервації місця ${ticket.place_in_carriage} вичерпано`);
-                                                            }}
-                                                        />
-                                                    </div>
-                                                )}
-
-                                                {bookingProgress < 100 && status !== "error" && (
-                                                    <div style={{ width: '1px', height: '14px', backgroundColor: '#d9f7be' }}></div>
-                                                )}
-
-                                                <div className="status-icon" style={{ display: 'flex', alignItems: 'center' }}>
-                                                    {isProcessing ? <Spin size="small" /> : badgeConfig.icon}
-                                                </div>
-                                            </div>
+                                <div
+                                    key={ticket.id}
+                                    className={`tbr-ticket tbr-ticket-${cardTone}`}
+                                    style={{ animationDelay: `${idx * 70}ms` }}
+                                >
+                                    <div className="tbr-ticket-head">
+                                        <div className="tbr-passenger">
+                                            <span className="tbr-avatar">{initials || <UserOutlined />}</span>
+                                            <span className="tbr-passenger-name">
+                                                {passengerName} {passengerSurname}
+                                            </span>
                                         </div>
 
-                                        <div className="ticket-row route-row">
-                                            <div className="station-block from">
-                                                <Text className="time">
-                                                    {dayjs(ticket.trip_starting_station_departure_time).format('HH:mm')}
-                                                </Text>
+                                        <div className={`tbr-badge tbr-badge-${badgeConfig.tone}`}>
+                                            {badgeConfig.text && (
+                                                <span className="tbr-badge-text">{badgeConfig.text}</span>
+                                            )}
+                                            {bookingProgress < 100 && status !== "error" && (
+                                                <span className="tbr-badge-timer">
+                                                    <TicketTimer
+                                                        expirationTime={ticket.booking_expiration_time}
+                                                        onExpire={() => {
+                                                            potentialTicketCartDispatch({
+                                                                type: "CHANGE_TICKET_STATUS_FOR_CART",
+                                                                ticket: { ...ticket, ticket_status: "EXPIRED" }
+                                                            });
+                                                            setSteps(prevSteps => prevSteps.map(s =>
+                                                                (s.full_ticket_id === ticket.full_ticket_id)
+                                                                    ? { ...s, ticket_status: "EXPIRED" } : s
+                                                            ));
+                                                            setBookingStatus(prev => {
+                                                                const next = [...prev];
+                                                                next[idx] = "error";
+                                                                return next;
+                                                            });
+                                                            messageApi.warning(`Час резервації місця ${ticket.place_in_carriage} вичерпано`);
+                                                        }}
+                                                    />
+                                                </span>
+                                            )}
 
-                                                <Text className="city">
-                                                    {stationTitleIntoUkrainian(ticket.trip_starting_station)}
-                                                </Text>
+                                            {bookingProgress < 100 && status !== "error" && (
+                                                <span className="tbr-badge-divider" />
+                                            )}
 
-                                                <Text type="secondary" className="date-small">
-                                                    {dayjs(ticket.trip_starting_station_departure_time).format('D MMMM')}
-                                                </Text>
-                                            </div>
-
-                                            <div className="route-visual">
-                                                <Text type="secondary" style={{fontSize: 13, fontWeight: '500'}}>
-                                                    {changeTrainRouteIdIntoUkrainian(getTrainRouteIdFromTrainRaceId(ticket.train_race_id))} {stationTitleIntoUkrainian(ticket.full_route_starting_station)} - {stationTitleIntoUkrainian(ticket.full_route_ending_station)}
-                                                </Text>
-                                                <div className="line-with-arrow"></div>
-                                            </div>
-
-                                            <div className="station-block to">
-                                                <Text className="time">
-                                                    {dayjs(ticket.trip_ending_station_arrival_time).format('HH:mm')}
-                                                </Text>
-
-                                                <Text className="city">
-                                                    {stationTitleIntoUkrainian(ticket.trip_ending_station)}
-                                                </Text>
-
-                                                <Text type="secondary" className="date-small">
-                                                    {dayjs(ticket.trip_ending_station_arrival_time).format('D MMMM')}
-                                                </Text>
-                                            </div>
-                                        </div>
-
-                                        <div className="ticket-details-footer">
-                                            <div className="detail-tag">
-                                                Вагон <span className="value">{ticket.carriage_position_in_squad}</span>
-                                            </div>
-                                            <div className="detail-tag">
-                                                Місце <span className="value">{ticket.place_in_carriage}</span>
-                                            </div>
-                                            <div className="detail-tag">
-                                                {changeCarriageTypeIntoUkrainian(ticket.carriage_type)}
-                                            </div>
-                                            <div className="detail-tag class-tag" style={getClassTagStyle(ticket.carriage_quality_class)}>
-                                                Клас {ticket.carriage_quality_class}
-                                            </div>
-                                            <div className="ticket-price">
-                                                {ticket.price} ₴
-                                            </div>
+                                            <span className="tbr-badge-icon">
+                                                {isProcessing ? <Spin size="small" /> : badgeConfig.icon}
+                                            </span>
                                         </div>
                                     </div>
+
+                                    <div className="tbr-route">
+                                        <div className="tbr-stop">
+                                            <span className="tbr-time">
+                                                {dayjs(ticket.trip_starting_station_departure_time).format('HH:mm')}
+                                            </span>
+                                            <span className="tbr-city">
+                                                {stationTitleIntoUkrainian(ticket.trip_starting_station)}
+                                            </span>
+                                            <span className="tbr-date">
+                                                {dayjs(ticket.trip_starting_station_departure_time).format('D MMMM')}
+                                            </span>
+                                        </div>
+
+                                        <div className="tbr-route-visual">
+                                            <span className="tbr-train-name">
+                                                <span className="tbr-train-number">{changeTrainRouteIdIntoUkrainian(getTrainRouteIdFromTrainRaceId(ticket.train_race_id))}</span>
+                                                {stationTitleIntoUkrainian(ticket.full_route_starting_station)} – {stationTitleIntoUkrainian(ticket.full_route_ending_station)}
+                                            </span>
+                                            <span className="tbr-route-line">
+                                                <span className="tbr-route-train"><TrainGlyph /></span>
+                                            </span>
+                                        </div>
+
+                                        <div className="tbr-stop tbr-stop-end">
+                                            <span className="tbr-time">
+                                                {dayjs(ticket.trip_ending_station_arrival_time).format('HH:mm')}
+                                            </span>
+                                            <span className="tbr-city">
+                                                {stationTitleIntoUkrainian(ticket.trip_ending_station)}
+                                            </span>
+                                            <span className="tbr-date">
+                                                {dayjs(ticket.trip_ending_station_arrival_time).format('D MMMM')}
+                                            </span>
+                                        </div>
+                                    </div>
+
+                                    <div className="tbr-ticket-foot">
+                                        <span className="tbr-chip">
+                                            Вагон <b>{ticket.carriage_position_in_squad}</b>
+                                        </span>
+                                        <span className="tbr-chip">
+                                            Місце <b>{ticket.place_in_carriage}</b>
+                                        </span>
+                                        <span className="tbr-chip">
+                                            {changeCarriageTypeIntoUkrainian(ticket.carriage_type)}
+                                        </span>
+                                        <span className="tbr-chip tbr-chip-class" style={getClassTagStyle(ticket.carriage_quality_class)}>
+                                            Клас {ticket.carriage_quality_class}
+                                        </span>
+                                        <span className="tbr-price">
+                                            {ticket.price} <small>₴</small>
+                                        </span>
+                                    </div>
+                                    {isError && <span className="tbr-ticket-veil" />}
                                 </div>
                             );
                         })): (
-                            <div style={{
-                                height: '100%',
-                                display: 'flex',
-                                flexDirection: 'column',
-                                justifyContent: 'center',
-                                alignItems: 'center',
-                                padding: '20px',
-                                textAlign: 'center'
-                            }}>
-                                <Empty
-                                    image={<ShoppingOutlined style={{ fontSize: 64, color: '#d9d9d9' }} />}
-                                    imageStyle={{ height: 70 }}
-                                    description={
-                                        <div style={{ marginTop: 16 }}>
-                                            <Text strong style={{ fontSize: '18px', display: 'block', color: '#595959' }}>
-                                                Ваш кошик квитків порожній
-                                            </Text>
-                                            <Text type="secondary" style = {{fontWeight: '500'}}>
-                                                Ймовірно, час тимчасової резервації квитків минув <br />
-                                                або ви ще не додали квитки.
-                                            </Text>
-                                        </div>
-                                    }
+                            <div className="tbr-empty">
+                                <span className="tbr-empty-icon"><ShoppingOutlined /></span>
+                                <div className="tbr-empty-title">Ваш кошик квитків порожній</div>
+                                <div className="tbr-empty-text">
+                                    Ймовірно, час тимчасової резервації квитків минув <br />
+                                    або ви ще не додали квитки.
+                                </div>
+                                <Button
+                                    type="primary"
+                                    size="large"
+                                    className="tbr-empty-btn"
+                                    icon={<SearchOutlined />}
+                                    onClick={() => navigate('/')}
                                 >
-                                    <Button
-                                        type="default"
-                                        shape="round"
-                                        icon={<SearchOutlined />}
-                                        onClick={() => navigate('/')}
-                                    >
-                                        <Text strong>Повернутися до пошуку</Text>
-                                    </Button>
-                                </Empty>
+                                    Повернутися до пошуку
+                                </Button>
                             </div>
                             )}
                     </div>
-                </div>
+                </section>
             </div>
         </div>
     );
