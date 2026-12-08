@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Carousel, Card, Space, Typography, Form, Button, message, Steps, Empty, Spin } from "antd";
+import { Carousel, Form, Button, Steps, Spin } from "antd";
 import SingleTicketBookingConfirmationInfoComponent
     from "../SingleTicketBookingArrangementInfo/SingleTicketBookingConfirmationInfoComponent.jsx";
 import {useNavigate} from "react-router-dom";
@@ -8,15 +8,18 @@ import {
     ClockCircleFilled,
     CheckCircleFilled,
     SearchOutlined,
-    ShoppingCartOutlined
+    ShoppingCartOutlined,
+    LeftOutlined,
+    RightOutlined,
+    CheckOutlined
 } from '@ant-design/icons';
 import {TicketTimer} from "../../../../../SystemUtils/UserTicketCart/TicketTimer/TicketTimer.jsx";
 import {
     ticketBookingProcessingService
 } from "../../../../../SystemUtils/UserTicketCart/TicketManagementService/TicketBookingProcessingService.js";
+import "./TicketBookingsCarousel.css";
 
 
-const { Title, Text, Paragraph } = Typography;
 function TicketBookingsCarousel({tickets, loading, onSubmit, potentialTicketCartState, potentialTicketCartDispatch})
 {
     const [form] = Form.useForm();
@@ -30,38 +33,33 @@ function TicketBookingsCarousel({tickets, loading, onSubmit, potentialTicketCart
 
         if (t.ticket_status === "EXPIRED") {
             return {
-                title: <span style={{fontWeight: 500, color: '#faad14' }}>Квиток {idx + 1}</span>,
+                className: 'tbc-step tbc-step-expired',
+                title: <span className="tbc-step-title">Квиток {idx + 1}</span>,
                 status: 'error',
-                icon: <ClockCircleFilled style={{ color: '#faad14' }} />,
-                description: <span style={{ color: '#faad14', fontSize: '12px', fontWeight: 'bold', marginLeft: '-60px' }}>Резервація прострочена</span>
+                icon: <ClockCircleFilled className="tbc-step-icon" />,
+                description: <span className="tbc-step-status">Резервація прострочена</span>
             };
         }
 
         if (t.ticket_status !== "RESERVED") {
             return {
-                title: <span style={{fontWeight: 500, color: '#ff4d4f' }}>Квиток {idx + 1}</span>,
+                className: 'tbc-step tbc-step-failed',
+                title: <span className="tbc-step-title">Квиток {idx + 1}</span>,
                 status: 'error',
-                icon: <CloseCircleFilled style={{ color: '#ff4d4f' }} />,
-                description: <span style={{ color: '#ff4d4f', fontSize: '12px', fontWeight: 'bold', marginLeft: '-30px' }}>Місце зайняте</span>
+                icon: <CloseCircleFilled className="tbc-step-icon" />,
+                description: <span className="tbc-step-status">Місце зайняте</span>
             };
         }
 
         return {
-            title: <span style={{fontWeight: 500, color: isCurrent ? '#1890ff' : '#52c41a' }}>Квиток {idx + 1}</span>,
+            className: `tbc-step ${isCurrent ? 'tbc-step-current' : 'tbc-step-reserved'}`,
+            title: <span className="tbc-step-title">Квиток {idx + 1}</span>,
             status: 'finish',
-            icon: <CheckCircleFilled style={{ color: isCurrent ? '#1890ff' : '#52c41a' }} />,
+            icon: <CheckCircleFilled className="tbc-step-icon" />,
             description: (
-                <div style={{
-                    display: 'flex',
-                    flexDirection: 'column',
-                    alignItems: 'center',
-                    lineHeight: '1.2',
-                    marginTop: '4px'
-                }}>
-                    <Text style={{ fontSize: '12px',fontWeight: 'bold', color: isCurrent ? '#1890ff' : '#52c41a', marginLeft: '-50px' }}>
-                        {'Успішно зарезервовано'}
-                    </Text>
-                    <div style = {{marginLeft: '-40px'}}>
+                <span className="tbc-step-desc">
+                    <span className="tbc-step-status">{'Успішно зарезервовано'}</span>
+                    <span className="tbc-step-timer">
                         <TicketTimer
                             expirationTime={t.booking_expiration_time}
                             onExpire={() => {
@@ -71,8 +69,8 @@ function TicketBookingsCarousel({tickets, loading, onSubmit, potentialTicketCart
                                 });
                             }}
                         />
-                    </div>
-                </div>
+                    </span>
+                </span>
             )
         };
     });
@@ -102,28 +100,36 @@ function TicketBookingsCarousel({tickets, loading, onSubmit, potentialTicketCart
         setCurrent(target);
     };
     return (
-        <Card style={{ maxWidth: 1000, margin: "0 auto" }} bodyStyle={{ padding: 16 }}>
-            <Space direction="vertical" size={30} style={{ width: "100%" }}>
-                <Title level={4} style={{ margin: 0 }}>
-                    Оформлення квитків
-                </Title>
+        <div className="tbc-page">
+            <section className="tbc-hero">
+                <div className="tbc-hero-inner">
+                    <span className="tbc-hero-eyebrow">Крок 2 з 3 · Дані пасажирів</span>
+                    <h1 className="tbc-hero-title">Оформлення квитків</h1>
+                    <p className="tbc-hero-subtitle">
+                        Перевірте деталі поїздки та вкажіть ім'я і прізвище пасажира для кожного квитка
+                    </p>
+                </div>
+            </section>
+
+            <div className="tbc-content">
+                <div className="tbc-panel">
                 {loading ? (
-                        <div style={{ padding: '80px 0', textAlign: 'center' }}>
-                            <Spin size="large" tip="Завантаження квитків..." />
+                        <div className="tbc-loading">
+                            <Spin size="large" />
+                            <span>Завантаження квитків...</span>
                         </div>
                 ) : total > 0 ? (
                     <>
-                <div style={{ marginBottom: 20 }}>
+                <div className="tbc-steps">
                     <Steps
                         size="small"
                         current={current}
                         onChange={handleStepChange}
                         items={renderStepItems}
                         type="navigation"
-                        style={{ padding: '0px 0' }}
                     />
                 </div>
-                <Form form={form} layout="vertical">
+                <Form form={form} layout="vertical" className="tbc-form">
                     <Carousel
                         ref={carouselRef}
                         dots
@@ -146,50 +152,42 @@ function TicketBookingsCarousel({tickets, loading, onSubmit, potentialTicketCart
                         ))}
                     </Carousel>
 
-                    <Space
-                        style={{ marginTop: 16, width: "100%", justifyContent: "space-between" }}
-                    >
-                        <Button onClick={() => {go(-1)}} disabled={current === 0}>
+                    <div className="tbc-nav">
+                        <Button className="tbc-nav-btn" icon={<LeftOutlined />} onClick={() => {go(-1)}} disabled={current === 0}>
                             Назад
                         </Button>
 
-                        <Text type="secondary">
+                        <span className="tbc-counter">
                             {current + 1}/{total}
-                        </Text>
+                        </span>
 
-                        <Space>
+                        <div className="tbc-nav-right">
                             <Button
-                                type="primary"
+                                className="tbc-nav-btn tbc-next-btn"
                                 onClick={() => {go(+1)}}
                                 disabled={current === total - 1}
                             >
-                                Далі
+                                Далі <RightOutlined />
                             </Button>
-                            <Button type="primary" onClick={() => handleConfirm()}>
+                            <Button type="primary" className="tbc-confirm-btn" icon={<CheckOutlined />} onClick={() => handleConfirm()}>
                                 Підтвердити
                             </Button>
-                        </Space>
-                    </Space>
+                        </div>
+                    </div>
                 </Form>
                     </>) :(
-                    <div style={{ padding: '40px 0' }}>
-                        <Empty
-                            image={<ShoppingCartOutlined style={{ fontSize: 64, color: '#d9d9d9' }} />}
-                            description={
-                                <span>
-                                    <Text strong style={{ fontSize: '16px', display: 'block', fontWeight: "bold" }}>Ваш кошик квитків порожній</Text>
-                                    <Text type="secondary" style = {{fontWeight: 500}}>Поверніться до пошуку доступних поїздів і оберіть квитки для подорожі</Text>
-                                </span>
-                            }
-                        >
-                            <Button type="primary" shape="round" icon={<SearchOutlined />} onClick={() => navigate('/')}>
-                                До пошуку
-                            </Button>
-                        </Empty>
+                    <div className="tbc-empty">
+                        <span className="tbc-empty-icon"><ShoppingCartOutlined /></span>
+                        <div className="tbc-empty-title">Ваш кошик квитків порожній</div>
+                        <div className="tbc-empty-text">Поверніться до пошуку доступних поїздів і оберіть квитки для подорожі</div>
+                        <Button type="primary" size="large" className="tbc-empty-btn" icon={<SearchOutlined />} onClick={() => navigate('/')}>
+                            До пошуку
+                        </Button>
                     </div>
                 )}
-            </Space>
-        </Card>
+                </div>
+            </div>
+        </div>
     );
 }
 export default TicketBookingsCarousel;
