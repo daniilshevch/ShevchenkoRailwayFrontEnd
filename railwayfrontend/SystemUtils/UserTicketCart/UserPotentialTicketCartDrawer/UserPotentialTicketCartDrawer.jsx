@@ -127,9 +127,17 @@ function UserPotentialTicketCartDrawer({cartState, removePotentialTicketFromCart
                                         onClick = {() => goToTrainTripBooking(potential_ticket.train_race_id, potential_ticket.trip_starting_station, potential_ticket.trip_ending_station)}
                                     >
                                         <div className="ucd-ticket-top">
-                                            <span className="ucd-train">{changeTrainRouteIdIntoUkrainian(getTrainRouteIdFromTrainRaceId(potential_ticket.train_race_id))}</span>
+                                            <span className="ucd-train">
+                                                <span className="ucd-train-number">{changeTrainRouteIdIntoUkrainian(getTrainRouteIdFromTrainRaceId(potential_ticket.train_race_id))}</span>
+                                                {potential_ticket.train_route_quality_class && (
+                                                    <span className={`ucd-train-class ucd-train-class-${String(potential_ticket.train_route_quality_class).toLowerCase()}`}>
+                                                        {potential_ticket.train_route_quality_class}
+                                                    </span>
+                                                )}
+                                            </span>
                                             <span className="ucd-chip">
                                                 Вагон <b>{potential_ticket.carriage_position_in_squad}</b>
+                                                <span className="ucd-chip-sep" aria-hidden="true" />
                                                 <span className="ucd-chip-muted">{changeCarriageTypeIntoUkrainian(potential_ticket.carriage_type)}</span>
                                                 <span className={`ucd-class ucd-class-${String(potential_ticket.carriage_quality_class).toLowerCase()}`}>{potential_ticket.carriage_quality_class}</span>
                                             </span>

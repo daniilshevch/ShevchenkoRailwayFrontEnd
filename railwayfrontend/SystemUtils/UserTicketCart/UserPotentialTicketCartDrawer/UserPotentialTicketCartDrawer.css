@@ -185,25 +185,53 @@
     gap: 5px;
 }
 
+/* Стрічка поїзда: номер + клас поїзда, як у шапці над вагонами */
 .ucd-train {
-    padding: 2px 7px;
+    display: inline-flex;
+    overflow: hidden;
     border-radius: 6px;
-    background: #2f54eb;
     color: #fff;
     font-size: 12px;
     font-weight: 800;
+    line-height: 1;
 }
+
+.ucd-train > span {
+    height: 22px;
+    padding: 0 7px;
+    line-height: 22px;
+}
+
+.ucd-train-number { background: #2f54eb; }
+.ucd-train-class { background: #8c8c8c; }
+.ucd-train-class-s { background: #722ed1; }
+.ucd-train-class-a { background: #f5222d; }
+.ucd-train-class-b { background: #52c41a; }
+.ucd-train-class-c { background: #1677ff; }
 
 .ucd-chip {
     display: inline-flex;
     align-items: baseline; /* мітка класу стоїть на одній лінії з текстом «Купе» */
     gap: 4px;
-    padding: 2px 8px;
+    box-sizing: border-box;
+    height: 22px; /* усі плашки в рядку однакової висоти; текст центрується через line-height */
+    padding: 0 8px;
+    line-height: 22px;
     border-radius: 7px;
     background: #f2f5fa;
     font-size: 12px;
+    font-weight: 600;
     color: #5b6b86;
     white-space: nowrap;
+}
+
+/* Тонкий роздільник між «Вагон 5» і «Купе С» */
+.ucd-chip-sep {
+    align-self: center;
+    width: 1px;
+    height: 12px;
+    margin: 0 2px;
+    background: #c9d3e3;
 }
 
 .ucd-chip b {
@@ -235,9 +263,12 @@
 
 .ucd-status {
     display: inline-flex;
-    align-items: center;
-    gap: 2px;
-    padding: 2px 8px;
+    align-items: baseline; /* таймер більший за текст статусу — ставимо їх на одну базову лінію */
+    gap: 3px;
+    box-sizing: border-box;
+    height: 22px;
+    padding: 0 9px;
+    line-height: 22px;
     border-radius: 999px;
     background: color-mix(in srgb, var(--ucd-tone) 11%, #fff);
     color: var(--ucd-tone-text);
@@ -247,8 +278,11 @@
     white-space: nowrap;
 }
 
-.ucd-status .ant-typography {
-    font-size: 11px;
+/* Таймер: задає собі вагу inline-стилем, а всередині ще й <strong> від antd — перебиваємо обидва */
+.ucd-status .ant-typography,
+.ucd-status .ant-typography strong {
+    font-size: 11.5px;
+    font-weight: 800 !important;
     font-variant-numeric: tabular-nums;
 }
 
