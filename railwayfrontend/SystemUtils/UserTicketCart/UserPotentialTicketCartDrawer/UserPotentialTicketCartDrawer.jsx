@@ -1,6 +1,6 @@
 ﻿import {Button, Drawer, Typography, Tooltip, Badge} from "antd";
-import {ShoppingCartOutlined, InfoCircleOutlined, ArrowRightOutlined, CloseOutlined} from "@ant-design/icons";
-import React, {useState} from "react";
+import {ShoppingCartOutlined, InfoCircleOutlined, ArrowRightOutlined, CloseOutlined, DownOutlined, UpOutlined} from "@ant-design/icons";
+import React, {useEffect, useRef, useState} from "react";
 import {stationTitleIntoUkrainian} from "../../InterpreterMethodsAndDictionaries/StationsDictionary.js";
 import changeTrainRouteIdIntoUkrainian, {getTrainRouteIdFromTrainRaceId} from "../../InterpreterMethodsAndDictionaries/TrainRoutesDictionary.js";
 import {changeCarriageTypeIntoUkrainian} from "../../InterpreterMethodsAndDictionaries/CarriagesDictionaries.js";
@@ -54,15 +54,33 @@ function UserPotentialTicketCartDrawer({cartState, removePotentialTicketFromCart
         navigate(targetPath);
     }
     const tickets = cartState.potentialTicketsList;
+
+    // Згортання шторки в компактну плашку внизу (лише стан інтерфейсу).
+    // Коли в кошик додають новий квиток — шторка розгортається сама.
+    const [isCollapsed, setIsCollapsed] = useState(false);
+    const previousTicketsCount = useRef(tickets.length);
+    useEffect(() => {
+        if (tickets.length > previousTicketsCount.current) {
+            setIsCollapsed(false);
+        }
+        previousTicketsCount.current = tickets.length;
+    }, [tickets.length]);
+
     return (
         <>
             <Drawer
-                open={cartState.potentialTicketsList.length > 0}
+                open={cartState.potentialTicketsList.length > 0 && !isCollapsed}
+                onClose={() => setIsCollapsed(true)}
                 placement="bottom"
                 mask={false}
                 height="218px"
                 maskClosable={false}
                 closable={true}
+                closeIcon={
+                    <Tooltip title="Згорнути кошик" placement="topLeft">
+                        <DownOutlined />
+                    </Tooltip>
+                }
                 rootClassName="ucd-drawer"
                 title={
                     <div className="ucd-title">
@@ -170,6 +188,26 @@ function UserPotentialTicketCartDrawer({cartState, removePotentialTicketFromCart
                     </div>
                 )}
             </Drawer>
+            {tickets.length > 0 && isCollapsed && (
+                <button
+                    type="button"
+                    className="ucd-collapsed"
+                    onClick={() => setIsCollapsed(false)}
+                    aria-label="Розгорнути кошик квитків"
+                >
+                    <span className="ucd-collapsed-icon">
+                        <Badge count={tickets.length} size="small" color="#1677ff">
+                            <ShoppingCartOutlined />
+                        </Badge>
+                    </span>
+                    <span className="ucd-collapsed-text">Кошик квитків</span>
+                    <span className="ucd-collapsed-count">{tickets.length}/{maxTicketsInCart}</span>
+                    <span className="ucd-collapsed-sum">{cartState.totalSum} <small>₴</small></span>
+                    <span className="ucd-collapsed-open">
+                        Розгорнути <UpOutlined />
+                    </span>
+                </button>
+            )}
             <LoginRequiredModal
                 open={isLoginModalOpen}
                 onCancel={() => setIsLoginModalOpen(false)}
