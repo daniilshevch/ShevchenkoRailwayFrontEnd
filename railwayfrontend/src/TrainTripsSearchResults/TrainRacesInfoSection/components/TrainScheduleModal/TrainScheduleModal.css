@@ -1,109 +1,366 @@
-﻿.class-S.trip-segment .ant-timeline-item-tail,
-.class-S.starting-trip-stop .ant-timeline-item-tail {
-    border-left: 3px solid purple;
-}
-.class-A.trip-segment .ant-timeline-item-tail,
-.class-A.starting-trip-stop .ant-timeline-item-tail {
-    border-left: 3px solid red;
-}
-.class-B.trip-segment .ant-timeline-item-tail,
-.class-B.starting-trip-stop .ant-timeline-item-tail {
-    border-left: 3px solid #389e0d;
-}
-.class-C.trip-segment .ant-timeline-item-tail,
-.class-C.starting-trip-stop .ant-timeline-item-tail {
-    border-left: 3px solid blue;
+﻿/* ===== Модалка розкладу руху поїзда (tsm-*) ===== */
+
+/* Кольори класів — ті самі, що на мітках класів поїздів і вагонів */
+.tsm-class-s { --tsm-c: #ba55d3; }
+.tsm-class-a { --tsm-c: #ff4d4f; }
+.tsm-class-b { --tsm-c: #52c41a; }
+.tsm-class-c { --tsm-c: #1890ff; }
+.tsm-class-none { --tsm-c: #0052cc; }
+
+
+.tsm-list {
+    --tsm-line-width: 2px;          /* товщина суцільної лінії поїздки */
+    --tsm-dashed-width: 2px;        /* товщина сірого пунктиру поза поїздкою */
+    --tsm-dash: 5px;                /* довжина штриха пунктиру */
+    --tsm-dash-gap: 4px;            /* проміжок між штрихами */
+    --tsm-dot-size: 12px;           /* діаметр звичайного кільця */
+    --tsm-dot-border: 3px;          /* товщина контуру кільця */
+    --tsm-main-dot-size: 14px;      /* діаметр кружка посадки / висадки */
+    --tsm-main-dot-glow: 3px;       /* ширина ореолу навколо кружка посадки / висадки */
+    --tsm-dashed-color: #b8c2d3;    /* колір пунктиру й сірих кілець */
 }
 
-.non-trip-segment .ant-timeline-item-tail {
-    border-left: 3px dashed grey;
-}
-.final-trip-stop .ant-timeline-item-tail {
-    border-left: 3px dashed grey;
-}
-
-.ant-timeline-item:first-child {
-    padding-top: 7px;
+.tsm-modal .ant-modal-content {
+    padding: 0;
+    overflow: hidden;
+    border-radius: 18px;
+    font-family: 'Inter', system-ui, sans-serif;
 }
 
-.class-S.final-trip-stop .ant-timeline-item-head { background-color: purple; border: purple; border-radius: 50%; }
-.class-A.final-trip-stop .ant-timeline-item-head { background-color: red; border: red; border-radius: 50%; }
-.class-B.final-trip-stop .ant-timeline-item-head { background-color: #389e0d; border: #389e0d; border-radius: 50%; }
-.class-C.final-trip-stop .ant-timeline-item-head { background-color: blue; border: blue; border-radius: 50%; }
-
-.class-S.starting-trip-stop .ant-timeline-item-head { background-color: purple; border: 2px solid purple; border-radius: 50%; }
-.class-A.starting-trip-stop .ant-timeline-item-head { background-color: red; border: 2px solid red; border-radius: 50%; }
-.class-B.starting-trip-stop .ant-timeline-item-head { background-color: #389e0d; border: 2px solid #389e0d; border-radius: 50%; }
-.class-C.starting-trip-stop .ant-timeline-item-head { background-color: blue; border: 2px solid blue; border-radius: 50%; }
-
-.train-schedule-modal .ant-modal-content {
-    max-height: 90vh;
-    overflow-y: auto;
-    overflow-x: hidden;
+.tsm-modal .ant-modal-body {
+    padding: 0;
 }
 
-.train-schedule-modal .ant-modal-body {
-    max-height: 70vh;
-    overflow-y: auto;
-    overflow-x: hidden;
+.tsm-modal .ant-modal-close {
+    top: 16px;
+    inset-inline-end: 16px;
+    color: rgba(255, 255, 255, 0.75);
+    border-radius: 10px;
 }
 
-.timeline-label {
+.tsm-modal .ant-modal-close:hover {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.14);
+}
+
+/* --- Верхня стрічка --- */
+.tsm-head {
+    padding: 20px 24px 18px;
+    background:
+        radial-gradient(circle at 90% -20%, rgba(31, 94, 255, 0.45), transparent 55%),
+        linear-gradient(135deg, #0b1f44 0%, #10306a 100%);
+    color: #fff;
+}
+
+.tsm-head-top {
     display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    line-height: 16px;
-    min-height: 36px;
-    justify-content: center;
-    position: relative;
+    align-items: center;
+    gap: 10px;
+    padding-right: 36px;
+}
+
+.tsm-train {
+    display: inline-flex;
+    overflow: hidden;
+    border-radius: 7px;
     font-size: 13px;
-    color: #555;
-    font-weight: 500;
+    font-weight: 800;
+    line-height: 1;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
 }
 
-.arrival-time {
-    margin-bottom: -10px;
-    position: relative;
-    top: -12px;
+.tsm-train > span {
+    padding: 6px 9px;
 }
 
-.timeline-header-container {
+.tsm-train-number { background: #2f54eb; }
+.tsm-train-class { background: var(--tsm-c); }
+
+.tsm-head-caption {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    color: #aab8d6;
+}
+
+.tsm-route {
     display: flex;
-    width: 100%;
-    margin-bottom: 16px;
-    box-sizing: border-box;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 10px;
+    margin-top: 12px;
+    font-size: 20px;
+    font-weight: 800;
+    line-height: 1.25;
 }
 
-.timeline-header-label {
-    width: 100px;
-    flex-shrink: 0;
-    text-align: right;
-    padding-right: 10px;
-    box-sizing: border-box;
+.tsm-route-arrow {
+    font-size: 15px;
+    color: #d4e157;
 }
 
-.timeline-header-content-wrapper {
-    flex-grow: 1;
-    padding-left: 30px;
-    box-sizing: border-box;
-}
-
-.timeline-stop-content {
-    width: 100%;
-    min-height: 18px;
+.tsm-meta {
     display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 12px;
+}
+
+.tsm-meta-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 24px;
+    padding: 0 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.1);
+    font-size: 12px;
+    font-weight: 600;
+    color: #dfe7f5;
+}
+
+.tsm-meta-chip .anticon {
+    color: #d4e157;
+}
+
+/* --- Шапка колонок (не прокручується) --- */
+.tsm-columns,
+.tsm-stop {
+    display: grid;
+    grid-template-columns: 56px 30px minmax(0, 1fr) 96px 80px;
+    column-gap: 10px;
     align-items: center;
 }
 
-.train-schedule-modal .ant-timeline-item-content {
-    margin-left: 30px !important;
+.tsm-columns {
+    padding: 10px 20px;
+    border-bottom: 1px solid #e3e9f3;
+    background: #f7f9fc;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: #7a879c;
+    /* Резервуємо справа таке саме місце, як смуга прокрутки списку,
+       щоб заголовки стояли точно над своїми колонками */
+    overflow: hidden;
+    scrollbar-gutter: stable;
+    scrollbar-width: thin;
 }
 
-.train-schedule-modal .ant-timeline {
-    padding-left: 0 !important;
-    margin-left: -287px !important;
+.tsm-col-time { text-align: right; }
+
+/* --- Список станцій (прокручується) --- */
+.tsm-list {
+    max-height: min(56vh, 520px);
+    margin: 0;
+    padding: 6px 20px 14px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-gutter: stable;
+    list-style: none;
+    scrollbar-width: thin;
+    scrollbar-color: #c9d3e3 transparent;
 }
 
-.train-schedule-modal .ant-timeline.ant-timeline-label {
-    margin-left: -20px;
+.tsm-stop {
+    position: relative;
+    min-height: 52px;
+}
+
+/* Посадка й висадка пасажира підсвічуються */
+.tsm-starting-trip-stop::before,
+.tsm-final-trip-stop::before {
+    content: "";
+    position: absolute;
+    inset: 3px -10px;
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--tsm-c) 8%, #fff);
+    z-index: 0;
+}
+
+.tsm-stop > * {
+    position: relative;
+    z-index: 1;
+}
+
+.tsm-time {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 1px;
+    font-size: 12.5px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: #8a97ad;
+}
+
+/* Прибуття й відправлення в одному стилі; на ділянці поїздки трохи темніші */
+.tsm-in-trip .tsm-time {
+    color: #5b6b86;
+}
+
+/* --- Лінія маршруту (розміри — у змінних на початку файлу) --- */
+.tsm-rail {
+    position: relative;
+    align-self: stretch;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.tsm-tail {
+    position: absolute;
+    top: 50%;
+    left: calc(50% - var(--tsm-dashed-width) / 2);
+    width: var(--tsm-dashed-width);
+    height: 100%;
+    background: repeating-linear-gradient(
+        to bottom,
+        var(--tsm-dashed-color) 0 var(--tsm-dash),
+        transparent var(--tsm-dash) calc(var(--tsm-dash) + var(--tsm-dash-gap))
+    );
+}
+
+.tsm-trip-segment .tsm-tail,
+.tsm-starting-trip-stop .tsm-tail {
+    left: calc(50% - var(--tsm-line-width) / 2);
+    width: var(--tsm-line-width);
+    background: var(--tsm-c);
+}
+
+.tsm-last .tsm-tail {
+    display: none;
+}
+
+.tsm-dot {
+    position: relative;
+    box-sizing: border-box;
+    width: var(--tsm-dot-size);
+    height: var(--tsm-dot-size);
+    border: var(--tsm-dot-border) solid var(--tsm-dashed-color);
+    border-radius: 50%;
+    background: #fff;
+}
+
+.tsm-trip-segment .tsm-dot {
+    border-color: var(--tsm-c);
+}
+
+.tsm-starting-trip-stop .tsm-dot,
+.tsm-final-trip-stop .tsm-dot {
+    width: var(--tsm-main-dot-size);
+    height: var(--tsm-main-dot-size);
+    border-color: var(--tsm-c);
+    background: var(--tsm-c);
+    box-shadow: 0 0 0 var(--tsm-main-dot-glow) color-mix(in srgb, var(--tsm-c) 22%, transparent);
+}
+
+/* --- Станція, зупинка, відстань --- */
+.tsm-station {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 8px;
+    min-width: 0;
+}
+
+.tsm-station-title {
+    max-width: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-size: 14px;
+    font-weight: 600;
+    color: #7a879c;
+}
+
+.tsm-in-trip .tsm-station-title {
+    font-weight: 700;
+    color: #0b1f44;
+}
+
+.tsm-badge {
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--tsm-c) 16%, #fff);
+    color: color-mix(in srgb, var(--tsm-c) 75%, #0b1f44);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+}
+
+.tsm-station-sub {
+    display: none;
+    flex-basis: 100%;
+    font-size: 12px;
+    font-weight: 600;
+    color: #8a97ad;
+}
+
+.tsm-stop-duration,
+.tsm-distance {
+    font-size: 13px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: #7a879c;
+}
+
+.tsm-in-trip .tsm-stop-duration,
+.tsm-in-trip .tsm-distance {
+    color: #3a4a66;
+}
+
+.tsm-empty {
+    padding: 28px 24px 32px;
+    text-align: center;
+    font-size: 14px;
+    color: #7a879c;
+}
+
+/* --- Телефон: зупинка й відстань переїжджають під назву станції --- */
+@media (max-width: 576px) {
+    .tsm-modal {
+        max-width: calc(100vw - 16px);
+    }
+
+    .tsm-head {
+        padding: 16px 16px 14px;
+    }
+
+    .tsm-route {
+        font-size: 17px;
+    }
+
+    .tsm-columns,
+    .tsm-stop {
+        grid-template-columns: 46px 24px minmax(0, 1fr);
+        column-gap: 8px;
+    }
+
+    .tsm-columns {
+        padding: 8px 12px;
+    }
+
+    .tsm-col-stop,
+    .tsm-col-distance,
+    .tsm-stop-duration,
+    .tsm-distance {
+        display: none;
+    }
+
+    .tsm-list {
+        max-height: calc(100dvh - 280px);
+        padding: 4px 12px 12px;
+    }
+
+    .tsm-stop {
+        min-height: 56px;
+    }
+
+    .tsm-station-sub {
+        display: block;
+    }
 }
