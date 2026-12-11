@@ -49,13 +49,14 @@ const formatDuration = (from, to) => {
     return hours > 0 ? `${hours} год ${String(rest).padStart(2, '0')} хв` : `${rest} хв`;
 };
 
+// «1 проміжна зупинка», «3 проміжні зупинки», «8 проміжних зупинок»
 const pluralizeStops = (count) => {
     const lastTwo = count % 100;
     const last = count % 10;
-    if (lastTwo >= 11 && lastTwo <= 14) return `${count} зупинок`;
-    if (last === 1) return `${count} зупинка`;
-    if (last >= 2 && last <= 4) return `${count} зупинки`;
-    return `${count} зупинок`;
+    if (lastTwo >= 11 && lastTwo <= 14) return `${count} проміжних зупинок`;
+    if (last === 1) return `${count} проміжна зупинка`;
+    if (last >= 2 && last <= 4) return `${count} проміжні зупинки`;
+    return `${count} проміжних зупинок`;
 };
 
 const TrainScheduleHeader = ({ trainRouteId, trainQualityClass, startingTitle, endingTitle, trainStops }) => {
@@ -64,7 +65,17 @@ const TrainScheduleHeader = ({ trainRouteId, trainQualityClass, startingTitle, e
     const departureDate = firstStop?.departure_time
         ? new Date(firstStop.departure_time).toLocaleDateString('uk-UA', {weekday: 'long', day: 'numeric', month: 'long'})
         : null;
-    const fullRouteDuration = formatDuration(firstStop?.departure_time, lastStop?.arrival_time);
+    // Час і зупинки саме для поїздки пасажира (від посадки до висадки);
+    // якщо поїздку не позначено — для всього маршруту
+    const startTripIndex = trainStops?.findIndex(stop => stop.is_start_trip_stop) ?? -1;
+    const finalTripIndex = trainStops?.findIndex(stop => stop.is_final_trip_stop) ?? -1;
+    const hasTrip = startTripIndex !== -1 && finalTripIndex > startTripIndex;
+    const tripStart = hasTrip ? trainStops[startTripIndex] : firstStop;
+    const tripEnd = hasTrip ? trainStops[finalTripIndex] : lastStop;
+    const tripDuration = formatDuration(tripStart?.departure_time, tripEnd?.arrival_time);
+    const intermediateStopsCount = hasTrip
+        ? finalTripIndex - startTripIndex - 1
+        : Math.max((trainStops?.length ?? 0) - 2, 0);
 
     return (
         <div className="tsm-head">
@@ -85,8 +96,10 @@ const TrainScheduleHeader = ({ trainRouteId, trainQualityClass, startingTitle, e
             {trainStops && trainStops.length > 0 && (
                 <div className="tsm-meta">
                     {departureDate && <span className="tsm-meta-chip"><CalendarOutlined /> {departureDate}</span>}
-                    <span className="tsm-meta-chip"><EnvironmentOutlined /> {pluralizeStops(trainStops.length)}</span>
-                    {fullRouteDuration && <span className="tsm-meta-chip"><ClockCircleOutlined /> у дорозі {fullRouteDuration}</span>}
+                    <span className="tsm-meta-chip">
+                        <EnvironmentOutlined /> {intermediateStopsCount > 0 ? pluralizeStops(intermediateStopsCount) : 'без зупинок'}
+                    </span>
+                    {tripDuration && <span className="tsm-meta-chip"><ClockCircleOutlined /> у дорозі {tripDuration}</span>}
                 </div>
             )}
         </div>

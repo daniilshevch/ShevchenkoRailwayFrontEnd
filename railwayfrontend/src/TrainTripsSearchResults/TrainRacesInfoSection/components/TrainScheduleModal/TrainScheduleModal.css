@@ -7,6 +7,19 @@
 .tsm-class-c { --tsm-c: #1890ff; }
 .tsm-class-none { --tsm-c: #0052cc; }
 
+
+.tsm-list {
+    --tsm-line-width: 2px;          /* товщина суцільної лінії поїздки */
+    --tsm-dashed-width: 2px;        /* товщина сірого пунктиру поза поїздкою */
+    --tsm-dash: 5px;                /* довжина штриха пунктиру */
+    --tsm-dash-gap: 4px;            /* проміжок між штрихами */
+    --tsm-dot-size: 12px;           /* діаметр звичайного кільця */
+    --tsm-dot-border: 3px;          /* товщина контуру кільця */
+    --tsm-main-dot-size: 14px;      /* діаметр кружка посадки / висадки */
+    --tsm-main-dot-glow: 3px;       /* ширина ореолу навколо кружка посадки / висадки */
+    --tsm-dashed-color: #b8c2d3;    /* колір пунктиру й сірих кілець */
+}
+
 .tsm-modal .ant-modal-content {
     padding: 0;
     overflow: hidden;
@@ -129,6 +142,11 @@
     letter-spacing: 0.5px;
     text-transform: uppercase;
     color: #7a879c;
+    /* Резервуємо справа таке саме місце, як смуга прокрутки списку,
+       щоб заголовки стояли точно над своїми колонками */
+    overflow: hidden;
+    scrollbar-gutter: stable;
+    scrollbar-width: thin;
 }
 
 .tsm-col-time { text-align: right; }
@@ -140,6 +158,7 @@
     padding: 6px 20px 14px;
     overflow-y: auto;
     overflow-x: hidden;
+    scrollbar-gutter: stable;
     list-style: none;
     scrollbar-width: thin;
     scrollbar-color: #c9d3e3 transparent;
@@ -177,17 +196,12 @@
     color: #8a97ad;
 }
 
+/* Прибуття й відправлення в одному стилі; на ділянці поїздки трохи темніші */
 .tsm-in-trip .tsm-time {
     color: #5b6b86;
 }
 
-.tsm-in-trip .tsm-departure,
-.tsm-final-trip-stop .tsm-arrival {
-    color: #0b1f44;
-    font-weight: 700;
-}
-
-/* --- Лінія маршруту --- */
+/* --- Лінія маршруту (розміри — у змінних на початку файлу) --- */
 .tsm-rail {
     position: relative;
     align-self: stretch;
@@ -199,15 +213,21 @@
 .tsm-tail {
     position: absolute;
     top: 50%;
-    left: 50%;
+    left: calc(50% - var(--tsm-dashed-width) / 2);
+    width: var(--tsm-dashed-width);
     height: 100%;
-    transform: translateX(-50%);
-    border-left: 2px dashed #b8c2d3;
+    background: repeating-linear-gradient(
+        to bottom,
+        var(--tsm-dashed-color) 0 var(--tsm-dash),
+        transparent var(--tsm-dash) calc(var(--tsm-dash) + var(--tsm-dash-gap))
+    );
 }
 
 .tsm-trip-segment .tsm-tail,
 .tsm-starting-trip-stop .tsm-tail {
-    border-left: 3px solid var(--tsm-c);
+    left: calc(50% - var(--tsm-line-width) / 2);
+    width: var(--tsm-line-width);
+    background: var(--tsm-c);
 }
 
 .tsm-last .tsm-tail {
@@ -216,9 +236,10 @@
 
 .tsm-dot {
     position: relative;
-    width: 12px;
-    height: 12px;
-    border: 2px solid #b8c2d3;
+    box-sizing: border-box;
+    width: var(--tsm-dot-size);
+    height: var(--tsm-dot-size);
+    border: var(--tsm-dot-border) solid var(--tsm-dashed-color);
     border-radius: 50%;
     background: #fff;
 }
@@ -229,11 +250,11 @@
 
 .tsm-starting-trip-stop .tsm-dot,
 .tsm-final-trip-stop .tsm-dot {
-    width: 14px;
-    height: 14px;
+    width: var(--tsm-main-dot-size);
+    height: var(--tsm-main-dot-size);
     border-color: var(--tsm-c);
     background: var(--tsm-c);
-    box-shadow: 0 0 0 4px color-mix(in srgb, var(--tsm-c) 22%, transparent);
+    box-shadow: 0 0 0 var(--tsm-main-dot-glow) color-mix(in srgb, var(--tsm-c) 22%, transparent);
 }
 
 /* --- Станція, зупинка, відстань --- */
