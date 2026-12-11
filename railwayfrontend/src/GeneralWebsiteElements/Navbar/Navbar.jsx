@@ -26,6 +26,9 @@ const navigationLinks = [
     { label: "Сервіси", to: "/#services", sectionId: "services" },
 ];
 
+// Для залогіненого користувача замість «Сервіси» показуємо «Мої квитки»
+const myTicketsLink = { label: "Мої квитки", to: "/user-ticket-bookings/active", isPage: true };
+
 const CART_PAGE = "/user-ticket-bookings/in-progress";
 
 const readCartCount = () => {
@@ -107,7 +110,14 @@ function Navbar() {
         setIsMenuOpen(false);
     }, [location.pathname, location.hash]);
 
+    const visibleNavigationLinks = user
+        ? navigationLinks.map((link) => (link.sectionId === "services" ? myTicketsLink : link))
+        : navigationLinks;
+
     const isLinkActive = (link) => {
+        if (link.isPage) {
+            return location.pathname.startsWith("/user-ticket-bookings") && location.pathname !== CART_PAGE;
+        }
         if (location.pathname !== "/") return false;
         if (link.sectionId === null) return location.hash === "";
         return location.hash === `#${link.sectionId}`;
@@ -116,7 +126,7 @@ function Navbar() {
     // Повторний клік на ту саму секцію не змінює hash, тому прокручуємо вручну
     const handleSectionLinkClick = (event, link) => {
         setIsMenuOpen(false);
-        if (location.pathname !== "/") return;
+        if (link.isPage || location.pathname !== "/") return;
         const isSameTarget = link.sectionId === null ? location.hash === "" : location.hash === `#${link.sectionId}`;
         if (!isSameTarget) return;
         event.preventDefault();
@@ -131,14 +141,44 @@ function Navbar() {
         userAuthenticationService.logout();
     };
 
+    // Пункт меню з підписом під назвою (лише оформлення)
+    const renderUserMenuLabel = (title, subtitle) => (
+        <span className="nud-item-text">
+            <span className="nud-item-title">{title}</span>
+            <span className="nud-item-subtitle">{subtitle}</span>
+        </span>
+    );
+
     const userMenuItems = [
-        { key: "profile", icon: <UserOutlined />, label: <Link to="/profile">Профіль</Link> },
-        { key: "tickets", icon: <IdcardOutlined />, label: <Link to="/user-ticket-bookings/active">Мої квитки</Link> },
+        { key: "profile", icon: <UserOutlined />, label: <Link to="/profile">{renderUserMenuLabel("Профіль", "Особисті дані та налаштування")}</Link> },
+        { key: "tickets", icon: <IdcardOutlined />, label: <Link to="/user-ticket-bookings/active">{renderUserMenuLabel("Мої квитки", "Активні та минулі поїздки")}</Link> },
         { type: 'divider' },
         { key: "logout", icon: <LogoutOutlined />, label: "Вийти", onClick: handleLogout, danger: true },
     ];
 
-    const renderNavigationLinks = (className) => navigationLinks.map((link) => (
+    // Ім'я (часто це пошта) показуємо повністю: якщо не влазить, переноситься перед «@»
+    const renderWrappableUserName = (name) => {
+        if (!name) return name;
+        const at_index = name.indexOf("@");
+        if (at_index <= 0) return name;
+        return <>{name.slice(0, at_index)}<wbr />{name.slice(at_index)}</>;
+    };
+
+    // Випадне меню користувача: шапка з аватаром і саме меню
+    const renderUserMenuPopup = (menu) => (
+        <div className="nud-panel">
+            <div className="nud-head">
+                <Avatar src={profileImageUrl} icon={<UserOutlined />} size={42} className="nud-head-avatar" />
+                <div className="nud-head-text">
+                    <span className="nud-head-name">{renderWrappableUserName(user?.name)}</span>
+                    <span className="nud-head-caption">Особистий кабінет</span>
+                </div>
+            </div>
+            {menu}
+        </div>
+    );
+
+    const renderNavigationLinks = (className) => visibleNavigationLinks.map((link) => (
         <li key={link.to}>
             <Link
                 to={link.to}
@@ -190,7 +230,13 @@ function Navbar() {
                     )}
 
                     {user ? (
-                        <Dropdown menu={{ items: userMenuItems }} placement="bottomRight" trigger={['click']} arrow>
+                        <Dropdown
+                            menu={{ items: userMenuItems }}
+                            popupRender={renderUserMenuPopup}
+                            rootClassName="nud-dropdown"
+                            placement="bottomRight"
+                            trigger={['click']}
+                        >
                             <button type="button" className="navbar-user" aria-label={`Меню користувача ${user.name}`}>
                                 <Avatar src={profileImageUrl} icon={<UserOutlined />} size={34} className="navbar-user-avatar" />
                                 <span className="navbar-user-name">{user.name}</span>

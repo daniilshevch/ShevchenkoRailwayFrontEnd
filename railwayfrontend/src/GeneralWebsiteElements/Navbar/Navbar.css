@@ -276,10 +276,155 @@
     outline-offset: 2px;
 }
 
-/* Випадне меню користувача */
+/* Загальне правило для інших випадних меню сайту (адмінка, сторінка квитка) — лишається як було */
 .ant-dropdown-menu {
     min-width: 200px;
     font-weight: 600;
+}
+
+/* Випадне меню користувача (nud-*) */
+.nud-dropdown {
+    padding-top: 6px;
+}
+
+.nud-panel {
+    width: 296px;
+    overflow: hidden;
+    border: 1px solid #e3e9f3;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 18px 40px rgba(11, 31, 68, 0.16), 0 2px 6px rgba(11, 31, 68, 0.06);
+    font-family: 'Inter', system-ui, sans-serif;
+    animation: nud-in 0.16s ease-out;
+}
+
+@keyframes nud-in {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.nud-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px;
+    background:
+        radial-gradient(circle at 100% 0%, rgba(31, 94, 255, 0.35), transparent 60%),
+        linear-gradient(135deg, #0b1f44 0%, #10306a 100%);
+}
+
+.nud-head-avatar {
+    flex-shrink: 0;
+    border: 2px solid rgba(255, 255, 255, 0.85);
+}
+
+.nud-head-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.nud-head-name {
+    /* Повне ім'я без обрізання: перенос перед «@», а дуже довгі частини — де завгодно */
+    overflow-wrap: anywhere;
+    line-height: 1.3;
+    font-size: 14px;
+    font-weight: 700;
+    color: #fff;
+}
+
+.nud-head-caption {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: #d4e157;
+}
+
+.nud-panel .ant-dropdown-menu {
+    padding: 8px;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+.nud-panel .ant-dropdown-menu-item {
+    gap: 12px;
+    padding: 8px 10px !important;
+    border-radius: 12px !important;
+    transition: background 0.15s;
+}
+
+.nud-panel .ant-dropdown-menu-item:hover {
+    background: #f3f6fb !important;
+}
+
+/* Іконки пунктів — у м'яких квадратиках */
+.nud-panel .ant-dropdown-menu-item .ant-dropdown-menu-item-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 34px;
+    height: 34px;
+    margin-inline-end: 0 !important;
+    border-radius: 10px;
+    background: #eaf1ff;
+    color: #0052cc;
+    font-size: 16px;
+    transition: background 0.15s, color 0.15s;
+}
+
+.nud-panel .ant-dropdown-menu-item:hover .ant-dropdown-menu-item-icon {
+    background: #0052cc;
+    color: #fff;
+}
+
+.nud-item-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.25;
+}
+
+.nud-item-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: #0b1f44;
+}
+
+.nud-item-subtitle {
+    margin-top: 2px;
+    font-size: 12px;
+    font-weight: 500;
+    color: #7a879c;
+}
+
+.nud-panel .ant-dropdown-menu-item-divider {
+    margin: 6px 4px !important;
+    background: #eef2f8 !important;
+}
+
+/* «Вийти» — червоний, але стриманий */
+.nud-panel .ant-dropdown-menu-item-danger {
+    color: #cf1322 !important;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.nud-panel .ant-dropdown-menu-item-danger .ant-dropdown-menu-item-icon {
+    background: #fff1f0;
+    color: #cf1322;
+}
+
+.nud-panel .ant-dropdown-menu-item-danger:hover {
+    background: #fff1f0 !important;
+    color: #cf1322 !important;
+}
+
+.nud-panel .ant-dropdown-menu-item-danger:hover .ant-dropdown-menu-item-icon {
+    background: #cf1322;
+    color: #fff;
 }
 
 /* --- Мобільне меню --- */
