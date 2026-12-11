@@ -1,7 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { AiChatContext } from './AiChatContext.js';
-import { streamAgentReply } from '../services/mockAgentService.js';
+import { AI_AGENT_MOCK } from '../aiAssistantConfig.js';
+import { streamAgentReply as streamRealAgentReply } from '../services/agentService.js';
+import { streamAgentReply as streamMockAgentReply } from '../services/mockAgentService.js';
+
+const streamAgentReply = AI_AGENT_MOCK ? streamMockAgentReply : streamRealAgentReply;
 
 const HISTORY_STORAGE_KEY = "aiChatHistory";
 
@@ -61,7 +65,10 @@ export function AiChatProvider({ children }) {
 
         try {
             await streamAgentReply({
-                messages: history.map(({ role, content: messageContent }) => ({ role, content: messageContent })),
+                // Повідомлення-помилки ("Не вдалося отримати відповідь") агенту не надсилаємо
+                messages: history
+                    .filter((message) => !message.error)
+                    .map(({ role, content: messageContent }) => ({ role, content: messageContent })),
                 pageContext: getPageContext(pathname),
                 signal: abortController.signal,
                 onEvent: (event) => {
