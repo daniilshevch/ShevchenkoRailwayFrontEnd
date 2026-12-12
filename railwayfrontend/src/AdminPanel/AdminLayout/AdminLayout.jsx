@@ -1,5 +1,5 @@
 ﻿import React, { useState, useEffect } from 'react';
-import { Layout, Menu, Typography, Avatar, Space, Badge, Dropdown } from 'antd';
+import { Layout, Menu, Avatar, Dropdown } from 'antd';
 import {
     DashboardOutlined,
     GlobalOutlined,
@@ -9,16 +9,19 @@ import {
     ContainerOutlined,
     DownOutlined,
     IdcardOutlined,
-    LoginOutlined
+    LoginOutlined,
+    EnvironmentOutlined,
+    NodeIndexOutlined,
+    LogoutOutlined
 } from '@ant-design/icons';
 import { Outlet, useNavigate, useLocation, Link } from 'react-router-dom';
 import {
     userAuthenticationService
 } from "../../../SystemUtils/UserAuthenticationService/UserAuthenticationService.js";
 import { SERVER_URL } from "../../../SystemUtils/ServerConnectionConfiguration/ConnectionConfiguration.js";
+import './AdminLayout.css';
 
 const { Header, Content, Sider } = Layout;
-const { Title, Text } = Typography;
 
 const MainAdminLayout = () => {
     const [collapsed, setCollapsed] = useState(false);
@@ -70,76 +73,113 @@ const MainAdminLayout = () => {
         { key: "profile", icon: <UserOutlined />, label: <Link to="/profile">Мій профіль</Link> },
         { key: "tickets", icon: <IdcardOutlined />, label: <Link to="/">Основний сайт</Link> },
         { type: 'divider' },
-        { key: "logout", icon: <LoginOutlined />, label: "Вийти", onClick: handleLogout, danger: true },
+        { key: "logout", icon: <LogoutOutlined />, label: "Вийти", onClick: handleLogout, danger: true },
     ];
 
     const sidebarItems = [
         { key: '/admin/dashboard', icon: <DashboardOutlined />, label: 'Головна' },
-        { key: '/admin/train-routes-list', icon: <GlobalOutlined />, label: 'Маршрути' },
-        { key: '/admin/stations-list', icon: <SettingOutlined />, label: 'Станції' },
+        { key: '/admin/train-routes-list', icon: <NodeIndexOutlined />, label: 'Маршрути' },
+        { key: '/admin/stations-list', icon: <EnvironmentOutlined />, label: 'Станції' },
         { key: '/admin/carriages-list', icon: <ContainerOutlined />, label: 'Вагони' },
     ];
 
+    // Назва поточного розділу для шапки (лише відображення)
+    const sectionTitles = {
+        '/admin/dashboard': 'Головна',
+        '/admin/train-routes-list': 'Маршрути',
+        '/admin/stations-list': 'Станції',
+        '/admin/carriages-list': 'Вагони',
+    };
+    const getSectionTitle = (pathname) => {
+        if (sectionTitles[pathname]) return sectionTitles[pathname];
+        if (pathname.endsWith('/train-races-list')) return 'Рейси маршруту';
+        if (pathname.endsWith('/info')) return 'Інформація про рейс';
+        if (pathname.includes('/carriage-assistant/')) return 'Помічник провідника';
+        return 'Панель керування';
+    };
+
+    // Ім'я (часто це пошта) показуємо повністю: якщо не влазить, переноситься перед «@»
+    const renderWrappableName = (name) => {
+        const at_index = name.indexOf("@");
+        if (at_index <= 0) return name;
+        return <>{name.slice(0, at_index)}<wbr />{name.slice(at_index)}</>;
+    };
+
+    // Шапка випадного меню профілю — у стилі меню користувача на сайті
+    const renderProfileMenuPopup = (menu) => (
+        <div className="adm-dropdown-panel">
+            <div className="adm-dropdown-head">
+                <Avatar src={profileImageUrl} icon={<UserOutlined />} size={42} />
+                <div className="adm-dropdown-head-text">
+                    <span className="adm-dropdown-name">{renderWrappableName(user?.name || "Адміністратор")}</span>
+                    <span className="adm-dropdown-caption">Адміністратор</span>
+                </div>
+            </div>
+            {menu}
+        </div>
+    );
+
     return (
-        <Layout style={{ minHeight: '100vh' }}>
+        <Layout className="adm-root">
             <Sider
                 collapsible
                 collapsed={collapsed}
                 onCollapse={(value) => setCollapsed(value)}
-                theme="light"
-                style={{ boxShadow: '2px 0 8px 0 rgba(29,35,41,.05)' }}
+                width={236}
+                className="adm-sider"
             >
-                <div style={{ height: 64, margin: 16, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                    {/* Логотип залізниці в сайдбарі */}
-                    <img
-                        src="/background_images/44.png"
-                        alt="logo"
-                        style={{ height: collapsed ? '32px' : '40px', transition: 'all 0.2s' }}
-                    />
-                </div>
+                <Link to="/admin/dashboard" className="adm-brand" aria-label="Shevchenko Railway — панель керування">
+                    <img src="/background_images/44.png" alt="" className="adm-brand-logo" />
+                    {!collapsed && (
+                        <span className="adm-brand-text">
+                            <span className="adm-brand-name">Shevchenko <span>Railway</span></span>
+                            <span className="adm-brand-caption">Панель керування</span>
+                        </span>
+                    )}
+                </Link>
+                {!collapsed && <div className="adm-menu-label">Розділи</div>}
                 <Menu
-                    theme="light"
+                    theme="dark"
                     selectedKeys={[location.pathname]}
                     mode="inline"
                     items={sidebarItems}
                     onClick={({ key }) => navigate(key)}
                 />
             </Sider>
-
-            <Layout>
-                <Header style={{
-                    padding: '0 24px',
-                    background: '#fff',
-                    display: 'flex',
-                    justifyContent: 'space-between', // Змінено для розміщення назви та профілю
-                    alignItems: 'center',
-                    boxShadow: '0 1px 4px rgba(0,21,41,.08)',
-                    zIndex: 1
-                }}>
-                    <Title level={4} style={{ margin: 0, color: '#1890ff' }}>
-                        {collapsed ? 'ПКЗ' : 'Панель керування залізницею'}
-                    </Title>
-
-                    <Space size="large">
+            <Layout style={{ background: 'transparent' }}>
+                <Header className="adm-header">
+                    <div className="adm-header-title">
+                        <span className="adm-header-crumb">Панель керування залізницею</span>
+                        <span className="adm-header-section">{getSectionTitle(location.pathname)}</span>
+                    </div>
+                    <div className="adm-header-actions">
+                        <Link to="/" className="adm-site-link" title="Основний сайт">
+                            <GlobalOutlined /> <span>Основний сайт</span>
+                        </Link>
                         {user ? (
-                            <Dropdown menu={{ items: profileMenuItems }} placement="bottomRight" arrow>
-                                <Space style={{ cursor: 'pointer', padding: '0 8px' }}>
-                                    <Avatar src={profileImageUrl} icon={<UserOutlined />} />
-                                    <div style={{ display: 'flex', flexDirection: 'column', lineHeight: '1.2' }}>
-                                        <Text strong>{user.name || "Адміністратор"}</Text>
-                                        <Text type="secondary" style={{ fontSize: '12px' }}>Admin Role</Text>
-                                    </div>
-                                    <DownOutlined style={{ fontSize: '12px', color: '#8c8c8c' }} />
-                                </Space>
+                            <Dropdown
+                                menu={{ items: profileMenuItems }}
+                                popupRender={renderProfileMenuPopup}
+                                rootClassName="adm-dropdown"
+                                placement="bottomRight"
+                                trigger={['click']}
+                            >
+                                <button type="button" className="adm-user" aria-label="Меню профілю адміністратора">
+                                    <Avatar src={profileImageUrl} icon={<UserOutlined />} size={34} />
+                                    <span className="adm-user-text">
+                                        <span className="adm-user-name">{user.name || "Адміністратор"}</span>
+                                        <span className="adm-user-role">Адміністратор</span>
+                                    </span>
+                                    <DownOutlined className="adm-user-caret" />
+                                </button>
                             </Dropdown>
                         ) : (
                             <Avatar icon={<UserOutlined />} />
                         )}
-                    </Space>
+                    </div>
                 </Header>
-
-                <Content style={{ margin: '16px' }}>
-                    <div style={{ padding: 24, minHeight: 360, background: '#fff', borderRadius: '8px' }}>
+                <Content className="adm-content">
+                    <div className="adm-content-inner">
                         <Outlet />
                     </div>
                 </Content>

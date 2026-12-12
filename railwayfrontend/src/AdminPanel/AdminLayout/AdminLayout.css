@@ -1,0 +1,469 @@
+/* =========================================================
+   Адмінка Shevchenko Railway (adm-*)
+   Кольори — ті самі, що й на основному сайті
+   ========================================================= */
+.adm-root {
+    --adm-navy: #0b1f44;
+    --adm-navy-2: #10306a;
+    --adm-blue: #0052cc;
+    --adm-blue-bright: #1f5eff;
+    --adm-lime: #d4e157;
+    --adm-bg: #f3f6fb;
+    --adm-border: #e3e9f3;
+    --adm-text: #0b1f44;
+    --adm-muted: #7a879c;
+
+    min-height: 100vh;
+    background: var(--adm-bg) !important;
+    font-family: 'Inter', system-ui, sans-serif;
+}
+
+/* ---------- Сайдбар ---------- */
+.adm-sider.ant-layout-sider {
+    position: sticky !important;
+    top: 0;
+    height: 100vh;
+    overflow: auto;
+    background:
+        radial-gradient(circle at 0% 0%, rgba(31, 94, 255, 0.28), transparent 55%),
+        linear-gradient(180deg, var(--adm-navy) 0%, var(--adm-navy-2) 100%) !important;
+    box-shadow: 4px 0 24px rgba(11, 31, 68, 0.12);
+}
+
+.adm-sider .ant-layout-sider-trigger {
+    background: rgba(255, 255, 255, 0.06) !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    color: rgba(255, 255, 255, 0.75);
+}
+
+.adm-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 72px;
+    padding: 0 18px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    text-decoration: none;
+}
+
+.adm-sider.ant-layout-sider-collapsed .adm-brand {
+    justify-content: center;
+    padding: 0;
+}
+
+.adm-brand-logo {
+    flex-shrink: 0;
+    width: 38px;
+    height: 38px;
+    padding: 3px;
+    border-radius: 10px;
+    background: #fff;
+    object-fit: contain;
+}
+
+.adm-brand-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    line-height: 1.15;
+}
+
+.adm-brand-name {
+    font-size: 15px;
+    font-weight: 800;
+    color: #fff;
+    white-space: nowrap;
+}
+
+.adm-brand-name span {
+    color: #8fb0ff;
+}
+
+.adm-brand-caption {
+    margin-top: 3px;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: var(--adm-lime);
+}
+
+.adm-menu-label {
+    padding: 18px 22px 6px;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.9px;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.45);
+}
+
+.adm-sider .ant-menu {
+    padding: 0 10px;
+    border-inline-end: 0 !important;
+    background: transparent !important;
+}
+
+.adm-sider .ant-menu-item {
+    height: 42px !important;
+    margin: 3px 0 !important;
+    width: 100% !important;
+    border-radius: 10px !important;
+    color: rgba(255, 255, 255, 0.78) !important;
+    font-weight: 600;
+}
+
+.adm-sider .ant-menu-item:hover {
+    background: rgba(255, 255, 255, 0.08) !important;
+    color: #fff !important;
+}
+
+.adm-sider .ant-menu-item-selected {
+    background: var(--adm-blue-bright) !important;
+    color: #fff !important;
+    box-shadow: 0 6px 16px rgba(31, 94, 255, 0.35);
+}
+
+.adm-sider .ant-menu-item .anticon {
+    font-size: 16px;
+}
+
+/* ---------- Шапка ---------- */
+.adm-header.ant-layout-header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+    padding: 0 28px;
+    background: rgba(255, 255, 255, 0.92) !important;
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--adm-border);
+    line-height: normal;
+}
+
+.adm-header-title {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+}
+
+.adm-header-crumb {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    color: var(--adm-muted);
+}
+
+.adm-header-section {
+    margin-top: 2px;
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--adm-text);
+}
+
+.adm-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.adm-site-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 36px;
+    padding: 0 14px;
+    border: 1px solid var(--adm-border);
+    border-radius: 999px;
+    color: var(--adm-blue);
+    font-size: 13px;
+    font-weight: 700;
+    transition: background 0.2s, border-color 0.2s;
+}
+
+.adm-site-link:hover {
+    border-color: #b9cdf0;
+    background: #f5f8ff;
+    color: var(--adm-blue);
+}
+
+/* Кнопка профілю */
+.adm-user {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 3px 12px 3px 3px;
+    border: 1px solid var(--adm-border);
+    border-radius: 999px;
+    background: #fff;
+    font: inherit;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+}
+
+.adm-user:hover,
+.adm-user.ant-dropdown-open {
+    border-color: #b9cdf0;
+    background: #f5f8ff;
+}
+
+.adm-user-text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    max-width: 200px;
+    line-height: 1.2;
+}
+
+.adm-user-name {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--adm-text);
+}
+
+.adm-user-role {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--adm-blue);
+}
+
+.adm-user-caret {
+    font-size: 10px;
+    color: #8492a6;
+}
+
+/* ---------- Контент ---------- */
+.adm-content.ant-layout-content {
+    padding: 24px 28px 40px;
+}
+
+.adm-content-inner {
+    max-width: 1440px;
+    margin: 0 auto;
+}
+
+/* =========================================================
+   Спільні стилі для сторінок адмінки (діють лише всередині .adm-content)
+   ========================================================= */
+
+/* Картки сторінок */
+.adm-content .ant-card {
+    border: 1px solid var(--adm-border);
+    border-radius: 16px !important;
+    box-shadow: 0 6px 20px rgba(11, 31, 68, 0.05) !important;
+}
+
+/* Сторінки списків мають власний margin: 20px — у новому каркасі він зайвий */
+.adm-content-inner > .ant-card,
+.adm-content-inner > div > .ant-card:first-child {
+    margin: 0 !important;
+}
+
+.adm-content .ant-card-head {
+    border-bottom-color: #eef2f8;
+}
+
+.adm-content .ant-card-head-title,
+.adm-content h1.ant-typography,
+.adm-content h2.ant-typography,
+.adm-content h3.ant-typography,
+.adm-content h4.ant-typography {
+    color: var(--adm-text);
+    font-weight: 800;
+}
+
+/* Таблиці */
+.adm-content .ant-table-wrapper .ant-table {
+    border-radius: 12px;
+}
+
+.adm-content .ant-table-wrapper .ant-table-container {
+    border: 1px solid var(--adm-border);
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.adm-content .ant-table-wrapper .ant-table-thead > tr > th {
+    background: #f7f9fc;
+    color: #5b6b86;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.3px;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--adm-border);
+}
+
+.adm-content .ant-table-wrapper .ant-table-thead > tr > th::before {
+    display: none;
+}
+
+.adm-content .ant-table-wrapper .ant-table-tbody > tr > td {
+    border-bottom-color: #eef2f8;
+}
+
+.adm-content .ant-table-wrapper .ant-table-tbody > tr.ant-table-row:hover > td {
+    background: #f5f8ff;
+}
+
+.adm-content .ant-pagination .ant-pagination-item-active {
+    border-color: var(--adm-blue);
+}
+
+.adm-content .ant-pagination .ant-pagination-item-active a {
+    color: var(--adm-blue);
+}
+
+/* Основні кнопки */
+.adm-content .ant-btn-primary:not(.ant-btn-dangerous) {
+    background: var(--adm-blue);
+    box-shadow: 0 4px 12px rgba(0, 82, 204, 0.22);
+    font-weight: 700;
+}
+
+.adm-content .ant-btn-primary:not(.ant-btn-dangerous):not(:disabled):hover {
+    background: #0b63e5;
+}
+
+/* ---------- Меню профілю адміна (у стилі меню користувача сайту) ---------- */
+.adm-dropdown {
+    padding-top: 6px;
+}
+
+.adm-dropdown-panel {
+    width: 280px;
+    overflow: hidden;
+    border: 1px solid #e3e9f3;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 18px 40px rgba(11, 31, 68, 0.16), 0 2px 6px rgba(11, 31, 68, 0.06);
+    animation: adm-dropdown-in 0.16s ease-out;
+}
+
+@keyframes adm-dropdown-in {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.adm-dropdown-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px;
+    background:
+        radial-gradient(circle at 100% 0%, rgba(31, 94, 255, 0.35), transparent 60%),
+        linear-gradient(135deg, #0b1f44 0%, #10306a 100%);
+}
+
+.adm-dropdown-head .ant-avatar {
+    flex-shrink: 0;
+    border: 2px solid rgba(255, 255, 255, 0.85);
+}
+
+.adm-dropdown-head-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.adm-dropdown-name {
+    overflow-wrap: anywhere;
+    line-height: 1.3;
+    font-size: 14px;
+    font-weight: 700;
+    color: #fff;
+}
+
+.adm-dropdown-caption {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: #d4e157;
+}
+
+.adm-dropdown-panel .ant-dropdown-menu {
+    padding: 8px;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+.adm-dropdown-panel .ant-dropdown-menu-item {
+    gap: 12px;
+    padding: 8px 10px !important;
+    border-radius: 12px !important;
+    font-size: 14px;
+    font-weight: 700;
+    color: #0b1f44;
+}
+
+.adm-dropdown-panel .ant-dropdown-menu-item:hover {
+    background: #f3f6fb !important;
+}
+
+.adm-dropdown-panel .ant-dropdown-menu-item .ant-dropdown-menu-item-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    margin-inline-end: 0 !important;
+    border-radius: 10px;
+    background: #eaf1ff;
+    color: #0052cc;
+    font-size: 15px;
+    transition: background 0.15s, color 0.15s;
+}
+
+.adm-dropdown-panel .ant-dropdown-menu-item:hover .ant-dropdown-menu-item-icon {
+    background: #0052cc;
+    color: #fff;
+}
+
+.adm-dropdown-panel .ant-dropdown-menu-item-divider {
+    margin: 6px 4px !important;
+    background: #eef2f8 !important;
+}
+
+.adm-dropdown-panel .ant-dropdown-menu-item-danger {
+    color: #cf1322 !important;
+}
+
+.adm-dropdown-panel .ant-dropdown-menu-item-danger .ant-dropdown-menu-item-icon {
+    background: #fff1f0;
+    color: #cf1322;
+}
+
+.adm-dropdown-panel .ant-dropdown-menu-item-danger:hover {
+    background: #fff1f0 !important;
+    color: #cf1322 !important;
+}
+
+.adm-dropdown-panel .ant-dropdown-menu-item-danger:hover .ant-dropdown-menu-item-icon {
+    background: #cf1322;
+    color: #fff;
+}
+
+@media (max-width: 768px) {
+    .adm-header.ant-layout-header {
+        padding: 0 16px;
+    }
+
+    .adm-site-link span,
+    .adm-user-text {
+        display: none;
+    }
+
+    .adm-content.ant-layout-content {
+        padding: 16px 12px 32px;
+    }
+}
