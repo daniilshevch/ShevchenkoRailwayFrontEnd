@@ -84,13 +84,31 @@ export function AiChatProvider({ children }) {
                 onEvent: (event) => {
                     if (event.type === "thread") {
                         setThreadId(event.threadId);
+                    } else if (event.type === "tool_start") {
+                        // Крок агента лишається в повідомленні: під відповіддю видно, що він робив
+                        setStatus(null);
+                        updateMessage(assistantId, (message) => ({
+                            ...message,
+                            steps: [...(message.steps ?? []), { ...event.step, status: "running" }],
+                        }));
+                    } else if (event.type === "tool_end") {
+                        updateMessage(assistantId, (message) => ({
+                            ...message,
+                            steps: (message.steps ?? []).map((step) =>
+                                step.id === event.id ? { ...step, status: event.status } : step),
+                        }));
                     } else if (event.type === "status") {
                         setStatus(event.text);
                     } else if (event.type === "text") {
                         setStatus(null);
                         updateMessage(assistantId, (message) => ({ ...message, content: message.content + event.delta }));
                     } else if (event.type === "trains") {
-                        updateMessage(assistantId, (message) => ({ ...message, trains: event.trains }));
+                        // кілька пошуків за одну відповідь (напр. дві дати) — картки додаються, а не замінюються
+                        updateMessage(assistantId, (message) => {
+                            const shown = new Set((message.trains ?? []).map((train) => train.id));
+                            const added = event.trains.filter((train) => !shown.has(train.id));
+                            return { ...message, trains: [...(message.trains ?? []), ...added] };
+                        });
                     }
                 },
             });
@@ -99,6 +117,9 @@ export function AiChatProvider({ children }) {
             const wasStopped = error?.name === "AbortError";
             updateMessage(assistantId, (message) => ({
                 ...message,
+                // крок, що не встиг завершитись, не має крутитися вічно
+                steps: message.steps?.map((step) =>
+                    step.status === "running" ? { ...step, status: wasStopped ? "stopped" : "error" } : step),
                 pending: false,
                 error: !wasStopped,
                 stopped: wasStopped,

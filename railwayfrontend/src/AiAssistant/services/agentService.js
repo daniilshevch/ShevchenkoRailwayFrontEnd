@@ -2,8 +2,10 @@
 //
 // Контракт той самий, що й у mockAgentService.js (заглушка threadId просто ігнорує):
 //   streamAgentReply({ messages, threadId, signal, onEvent }) -> Promise<void>
-//   onEvent: { type: "thread", threadId } | { type: "status", text } | { type: "text", delta }
-//          | { type: "trains", trains }
+//   onEvent: { type: "thread", threadId } | { type: "text", delta } | { type: "trains", trains }
+//          | { type: "tool_start", step: { id, tool, group, args } }
+//          | { type: "tool_end", id, status: "done" | "error" }
+//   (заглушка замість tool_start/tool_end надсилає { type: "status", text })
 //
 // EventSource тут не підходить: він уміє лише GET, а нам треба надіслати повідомлення в тілі.
 // Тому потік читається вручну через fetch + ReadableStream.
@@ -12,14 +14,6 @@ import { AGENT_URL } from "../aiAssistantConfig.js";
 import { userAuthenticationService } from "../../../SystemUtils/UserAuthenticationService/UserAuthenticationService.js";
 import changeTrainRouteIdIntoUkrainian from "../../../SystemUtils/InterpreterMethodsAndDictionaries/TrainRoutesDictionary.js";
 import changeTrainRouteBrandedNameIntoUkrainian from "../../../SystemUtils/InterpreterMethodsAndDictionaries/TrainBrandedNamesDictionary.js";
-
-// Що показати користувачу, поки агент виконує інструмент
-const describeToolCall = ({ tool, args }) => {
-    if (tool === "search_trains") {
-        return `Шукаю поїзди ${args.from_station} → ${args.to_station}…`;
-    }
-    return "Шукаю інформацію…";
-};
 
 // Картка поїзда з агента (snake_case, див. TrainCard в adapters/search.py) -> формат віджета
 const toWidgetTrain = (card) => ({
@@ -112,7 +106,9 @@ export async function streamAgentReply({ messages, threadId, signal, onEvent }) 
             if (event === "thread") {
                 onEvent({ type: "thread", threadId: data.thread_id });
             } else if (event === "tool_call") {
-                onEvent({ type: "status", text: describeToolCall(data) });
+                onEvent({ type: "tool_start", step: { id: data.id, tool: data.tool, group: data.group, args: data.args } });
+            } else if (event === "tool_result") {
+                onEvent({ type: "tool_end", id: data.id, status: data.status === "error" ? "error" : "done" });
             } else if (event === "train_cards") {
                 onEvent({ type: "trains", trains: data.trains.map(toWidgetTrain) });
             } else if (event === "text") {
@@ -122,7 +118,6 @@ export async function streamAgentReply({ messages, threadId, signal, onEvent }) 
             } else if (event === "done") {
                 return;
             }
-            // tool_result (технічний результат для моделі) в інтерфейсі не показуємо
         }
     }
 }

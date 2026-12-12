@@ -15,6 +15,7 @@ import {
 } from '@ant-design/icons';
 import { useAiChat } from '../context/AiChatContext.js';
 import { AI_CHAT_SUGGESTIONS } from '../aiChatSuggestions.js';
+import AgentStepChips from './AgentStepChips.jsx';
 import './AiChatWidget.css';
 
 
@@ -237,6 +238,9 @@ function AiChatWidget() {
         }
     };
 
+    const lastMessage = messages[messages.length - 1];
+    const isStepRunning = lastMessage?.steps?.some((step) => step.status === "running") ?? false;
+
     // На схемі вагонів знизу відкрита панель кошика — піднімаємо кнопку над нею
     const isAboveCart = pathname.endsWith("/carriages") && cartCount > 0;
 
@@ -299,6 +303,7 @@ function AiChatWidget() {
 
                     {messages.map((message) => (
                         <div key={message.id} className={`ai-chat-message is-${message.role}${message.error ? " is-error" : ""}`}>
+                            {message.steps?.length > 0 && <AgentStepChips steps={message.steps} />}
                             {(message.content || !message.pending) && (
                                 <div className="ai-chat-bubble">
                                     {message.content ? <FormattedText text={message.content} /> : <p className="ai-chat-paragraph">…</p>}
@@ -315,7 +320,8 @@ function AiChatWidget() {
                         </div>
                     ))}
 
-                    {isResponding && (status || !messages[messages.length - 1]?.content) && (
+                    {/* поки виконується інструмент, «друкує» не показуємо: спінер уже є на чипі кроку */}
+                    {isResponding && !isStepRunning && (status || !lastMessage?.content) && (
                         <div className="ai-chat-status">
                             <LoadingOutlined /> {status ?? "Помічник друкує…"}
                         </div>
