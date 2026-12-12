@@ -1,17 +1,17 @@
 // Клієнт справжнього AI-агента (FastAPI + LangGraph): POST {AGENT_URL}/chat/stream, відповідь — SSE.
 //
-// Контракт той самий, що й у mockAgentService.js:
-//   streamAgentReply({ messages, signal, onEvent }) -> Promise<void>
-//   onEvent: { type: "status", text } | { type: "text", delta }
+// Контракт той самий, що й у mockAgentService.js (заглушка threadId просто ігнорує):
+//   streamAgentReply({ messages, threadId, signal, onEvent }) -> Promise<void>
+//   onEvent: { type: "thread", threadId } | { type: "status", text } | { type: "text", delta }
+//          | { type: "trains", trains }
 //
-// EventSource тут не підходить: він уміє лише GET, а нам треба надіслати історію в тілі.
+// EventSource тут не підходить: він уміє лише GET, а нам треба надіслати повідомлення в тілі.
 // Тому потік читається вручну через fetch + ReadableStream.
 
 import { AGENT_URL } from "../aiAssistantConfig.js";
 import { userAuthenticationService } from "../../../SystemUtils/UserAuthenticationService/UserAuthenticationService.js";
-
-// Обмеження агента (див. api/chat.py): не більше 40 повідомлень, кожне непорожнє
-const MAX_HISTORY_MESSAGES = 40;
+import changeTrainRouteIdIntoUkrainian from "../../../SystemUtils/InterpreterMethodsAndDictionaries/TrainRoutesDictionary.js";
+import changeTrainRouteBrandedNameIntoUkrainian from "../../../SystemUtils/InterpreterMethodsAndDictionaries/TrainBrandedNamesDictionary.js";
 
 // Що показати користувачу, поки агент виконує інструмент
 const describeToolCall = ({ tool, args }) => {
@@ -20,6 +20,37 @@ const describeToolCall = ({ tool, args }) => {
     }
     return "Шукаю інформацію…";
 };
+
+// Картка поїзда з агента (snake_case, див. TrainCard в adapters/search.py) -> формат віджета
+const toWidgetTrain = (card) => ({
+    id: card.train_race_id,
+    // ті самі словники, що й на сторінці пошуку: "8SH" -> "8Ш", "Molfar" -> "Мольфар"
+    trainNumber: changeTrainRouteIdIntoUkrainian(card.train_number),
+    trainName: changeTrainRouteBrandedNameIntoUkrainian(card.name) ?? card.name ?? "",
+    trainClass: card.train_class,
+    route: card.route,
+    from: card.from_station,
+    to: card.to_station,
+    date: card.search_date,
+    departure: card.departure_time,
+    arrival: card.arrival_time,
+    arrivalNextDay: card.arrival_next_day,
+    duration: card.duration,
+    onSale: card.on_sale,
+    freePlaces: card.free_places,
+    priceFrom: card.price_from,
+    seatTypes: card.seat_types.map((seat) => ({
+        type: seat.carriage_type,
+        free: seat.free,
+        total: seat.total,
+        priceFrom: seat.price_from,
+        classes: seat.classes.map((seatClass) => ({
+            name: seatClass.carriage_class,
+            free: seatClass.free,
+            priceFrom: seatClass.price_from,
+        })),
+    })),
+});
 
 // Розбирає один SSE-блок ("event: text\ndata: {...}") у { event, data }
 const parseSseBlock = (block) => {
@@ -43,10 +74,10 @@ const readErrorMessage = async (response) => {
     }
 };
 
-export async function streamAgentReply({ messages, signal, onEvent }) {
-    const history = messages
-        .filter((message) => message.content?.trim())
-        .slice(-MAX_HISTORY_MESSAGES);
+// Історію розмови агент зберігає сам (за thread_id), тож надсилаємо лише нове повідомлення.
+// threadId === null — перше повідомлення: агент створить розмову й поверне її id подією `thread`.
+export async function streamAgentReply({ messages, threadId, signal, onEvent }) {
+    const message = messages[messages.length - 1].content;
 
     const headers = { "Content-Type": "application/json" };
     // JWT користувача, якщо він увійшов: агент перешле його в .NET API як є
@@ -56,7 +87,7 @@ export async function streamAgentReply({ messages, signal, onEvent }) {
     const response = await fetch(`${AGENT_URL}/chat/stream`, {
         method: "POST",
         headers,
-        body: JSON.stringify({ messages: history }),
+        body: JSON.stringify({ message, thread_id: threadId ?? null }),
         signal,
     });
     if (!response.ok) {
@@ -78,8 +109,12 @@ export async function streamAgentReply({ messages, signal, onEvent }) {
             if (!parsed) continue;
             const { event, data } = parsed;
 
-            if (event === "tool_call") {
+            if (event === "thread") {
+                onEvent({ type: "thread", threadId: data.thread_id });
+            } else if (event === "tool_call") {
                 onEvent({ type: "status", text: describeToolCall(data) });
+            } else if (event === "train_cards") {
+                onEvent({ type: "trains", trains: data.trains.map(toWidgetTrain) });
             } else if (event === "text") {
                 onEvent({ type: "text", delta: data.delta });
             } else if (event === "error") {
@@ -87,7 +122,7 @@ export async function streamAgentReply({ messages, signal, onEvent }) {
             } else if (event === "done") {
                 return;
             }
-            // tool_result поки не показуємо: далі тут з'являться картки поїздів
+            // tool_result (технічний результат для моделі) в інтерфейсі не показуємо
         }
     }
 }

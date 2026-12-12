@@ -8,6 +8,9 @@ import { streamAgentReply as streamMockAgentReply } from '../services/mockAgentS
 const streamAgentReply = AI_AGENT_MOCK ? streamMockAgentReply : streamRealAgentReply;
 
 const HISTORY_STORAGE_KEY = "aiChatHistory";
+// id розмови на сервері агента: з ним агент пам'ятає попередні репліки й результати пошуку.
+// Історія вище — лише для відображення (картки, тексти), агенту вона не надсилається.
+const THREAD_STORAGE_KEY = "aiChatThreadId";
 
 const loadHistory = () => {
     try {
@@ -33,6 +36,7 @@ export function AiChatProvider({ children }) {
     const [messages, setMessages] = useState(loadHistory);
     const [isResponding, setIsResponding] = useState(false);
     const [status, setStatus] = useState(null);
+    const [threadId, setThreadId] = useState(() => sessionStorage.getItem(THREAD_STORAGE_KEY));
     const abortControllerRef = useRef(null);
     const { pathname } = useLocation();
 
@@ -41,6 +45,11 @@ export function AiChatProvider({ children }) {
         const completedMessages = messages.filter((message) => !message.pending);
         sessionStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(completedMessages));
     }, [messages]);
+
+    useEffect(() => {
+        if (threadId) sessionStorage.setItem(THREAD_STORAGE_KEY, threadId);
+        else sessionStorage.removeItem(THREAD_STORAGE_KEY);
+    }, [threadId]);
 
     useEffect(() => () => abortControllerRef.current?.abort(), []);
 
@@ -69,10 +78,13 @@ export function AiChatProvider({ children }) {
                 messages: history
                     .filter((message) => !message.error)
                     .map(({ role, content: messageContent }) => ({ role, content: messageContent })),
+                threadId,
                 pageContext: getPageContext(pathname),
                 signal: abortController.signal,
                 onEvent: (event) => {
-                    if (event.type === "status") {
+                    if (event.type === "thread") {
+                        setThreadId(event.threadId);
+                    } else if (event.type === "status") {
                         setStatus(event.text);
                     } else if (event.type === "text") {
                         setStatus(null);
@@ -99,13 +111,15 @@ export function AiChatProvider({ children }) {
             setIsResponding(false);
             abortControllerRef.current = null;
         }
-    }, [isResponding, messages, pathname]);
+    }, [isResponding, messages, pathname, threadId]);
 
     const stopResponding = useCallback(() => abortControllerRef.current?.abort(), []);
 
+    // «Очистити розмову» = почати нову: наступне повідомлення піде без thread_id
     const clearHistory = useCallback(() => {
         abortControllerRef.current?.abort();
         setMessages([]);
+        setThreadId(null);
     }, []);
 
     // Відкрити чат і (за потреби) одразу надіслати запитання — для кнопок-підказок
