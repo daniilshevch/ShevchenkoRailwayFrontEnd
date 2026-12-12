@@ -3,6 +3,7 @@
 // Контракт той самий, що й у mockAgentService.js (заглушка threadId просто ігнорує):
 //   streamAgentReply({ messages, threadId, signal, onEvent }) -> Promise<void>
 //   onEvent: { type: "thread", threadId } | { type: "text", delta } | { type: "trains", trains }
+//          | { type: "schedule", schedule }
 //          | { type: "tool_start", step: { id, tool, group, args } }
 //          | { type: "tool_end", id, status: "done" | "error" }
 //   (заглушка замість tool_start/tool_end надсилає { type: "status", text })
@@ -14,6 +15,29 @@ import { AGENT_URL } from "../aiAssistantConfig.js";
 import { userAuthenticationService } from "../../../SystemUtils/UserAuthenticationService/UserAuthenticationService.js";
 import changeTrainRouteIdIntoUkrainian from "../../../SystemUtils/InterpreterMethodsAndDictionaries/TrainRoutesDictionary.js";
 import changeTrainRouteBrandedNameIntoUkrainian from "../../../SystemUtils/InterpreterMethodsAndDictionaries/TrainBrandedNamesDictionary.js";
+
+// Розклад рейсу з агента (snake_case, див. ScheduleCard в adapters/schedule.py) -> формат віджета
+const toWidgetSchedule = (card) => ({
+    id: card.train_race_id,
+    trainNumber: changeTrainRouteIdIntoUkrainian(card.train_number),
+    trainClass: card.train_class,
+    route: card.route,
+    tripFrom: card.trip_from,
+    tripTo: card.trip_to,
+    tripDate: card.trip_date,
+    tripDuration: card.trip_duration,
+    intermediateStops: card.intermediate_stops,
+    stops: card.stops.map((stop) => ({
+        station: stop.station,
+        arrivalTime: stop.arrival_time,
+        departureTime: stop.departure_time,
+        dayOffset: stop.day_offset,
+        stopMinutes: stop.stop_minutes,
+        km: stop.km,
+        inTrip: stop.in_trip,
+        tripRole: stop.trip_role,
+    })),
+});
 
 // Картка поїзда з агента (snake_case, див. TrainCard в adapters/search.py) -> формат віджета
 const toWidgetTrain = (card) => ({
@@ -111,6 +135,8 @@ export async function streamAgentReply({ messages, threadId, signal, onEvent }) 
                 onEvent({ type: "tool_end", id: data.id, status: data.status === "error" ? "error" : "done" });
             } else if (event === "train_cards") {
                 onEvent({ type: "trains", trains: data.trains.map(toWidgetTrain) });
+            } else if (event === "train_schedule") {
+                onEvent({ type: "schedule", schedule: toWidgetSchedule(data) });
             } else if (event === "text") {
                 onEvent({ type: "text", delta: data.delta });
             } else if (event === "error") {

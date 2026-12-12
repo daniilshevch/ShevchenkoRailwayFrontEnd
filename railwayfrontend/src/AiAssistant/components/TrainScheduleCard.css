@@ -1,0 +1,239 @@
+/* Картка розкладу рейсу. Стрічка в шапці (.ai-train-ribbon / .ai-train-number / .ai-train-class)
+   спільна з картками поїздів — див. AiChatWidget.css */
+.ai-schedule-card {
+    --schedule-trip: #52c41a;
+    --schedule-outside: #c9d1dc;
+    display: flex;
+    flex-direction: column;
+    padding: 0 10px 8px;
+    border-radius: 12px;
+    background: #fff;
+    border: 1px solid #e3e8f0;
+    overflow: hidden;
+}
+
+/* Колір лінії маршруту — колір класу поїзда (ті самі, що й у стрічці .ai-train-class) */
+.ai-schedule-card.is-class-s { --schedule-trip: #722ed1; }
+.ai-schedule-card.is-class-a { --schedule-trip: #f5222d; }
+.ai-schedule-card.is-class-b { --schedule-trip: #52c41a; }
+.ai-schedule-card.is-class-c { --schedule-trip: #1677ff; }
+
+.ai-train-ribbon .ai-schedule-label {
+    background: #eef2f8;
+    color: #5b6b82;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    font-size: 10px;
+}
+
+.ai-schedule-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: #1f2a3d;
+}
+
+.ai-schedule-title span {
+    color: var(--schedule-trip);
+}
+
+.ai-schedule-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 10px;
+    margin: 2px 0 6px;
+    font-size: 11px;
+    font-weight: 600;
+    color: #8492a6;
+}
+
+.ai-schedule-meta span:first-child::first-letter {
+    text-transform: uppercase;
+}
+
+/* Рядок: час | точка на лінії | станція | стоянка | км */
+.ai-schedule-stops {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.ai-schedule-stop {
+    display: grid;
+    grid-template-columns: 40px 16px minmax(0, 1fr) 38px 50px;
+    align-items: center;
+    min-height: 30px;
+    font-size: 12px;
+    color: #1f2a3d;
+}
+
+.ai-schedule-stop.is-start,
+.ai-schedule-stop.is-end {
+    margin: 0 -6px;
+    padding: 0 6px;
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--schedule-trip) 8%, #fff);
+}
+
+/* Час: прибуття зверху, відправлення під ним — дрібно, щоб два часи вміщались у рядок */
+.ai-schedule-time {
+    display: flex;
+    flex-direction: column;
+    font-size: 11px;
+    line-height: 1.25;
+    font-weight: 700;
+    color: #5b6b82;  /* прибуття й відправлення — однаково сірі */
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+
+/* Зміна доби: пунктир по межі між рядками + дрібна дата на ньому.
+   Намальовано псевдоелементами рядка, тож відстань між станціями не змінюється */
+.ai-schedule-stop.is-new-day {
+    position: relative;
+}
+
+.ai-schedule-stop.is-new-day::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    border-top: 1px dashed #c9d1dc;
+}
+
+.ai-schedule-stop.is-new-day::after {
+    content: attr(data-day);
+    position: absolute;
+    top: -6px;
+    right: 0;
+    padding-left: 4px;
+    background: #fff;
+    font-size: 8.5px;
+    font-weight: 700;
+    line-height: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    color: #a3afbf;
+}
+
+/* Лінія маршруту: відрізок через усю висоту рядка + кружечок по центру */
+.ai-schedule-dot {
+    position: relative;
+    align-self: stretch;
+}
+
+.ai-schedule-dot::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 7px;
+    width: 2px;
+    background: var(--schedule-trip);
+}
+
+.ai-schedule-dot::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 3px;
+    width: 10px;
+    height: 10px;
+    margin-top: -5px;
+    border-radius: 50%;
+    background: #fff;
+    border: 2px solid var(--schedule-trip);
+    box-sizing: border-box;
+}
+
+.ai-schedule-stop.is-start .ai-schedule-dot::after,
+.ai-schedule-stop.is-end .ai-schedule-dot::after {
+    background: var(--schedule-trip);
+}
+
+.ai-schedule-stop:first-child .ai-schedule-dot::before { top: 50%; }
+.ai-schedule-stop:last-child .ai-schedule-dot::before { bottom: 50%; }
+
+/* Зупинки поза поїздкою пасажира — сірі */
+.ai-schedule-stop.is-outside {
+    color: #8492a6;
+}
+
+.ai-schedule-stop.is-outside .ai-schedule-dot::before {
+    background: var(--schedule-outside);
+}
+
+.ai-schedule-stop.is-outside .ai-schedule-dot::after {
+    border-color: var(--schedule-outside);
+}
+
+/* Між посадкою і висадкою лінія зелена; від/до сірих сусідів — сіра половинка */
+.ai-schedule-stop.is-start:not(:first-child) .ai-schedule-dot::before { background: linear-gradient(var(--schedule-outside) 50%, var(--schedule-trip) 50%); }
+.ai-schedule-stop.is-end:not(:last-child) .ai-schedule-dot::before { background: linear-gradient(var(--schedule-trip) 50%, var(--schedule-outside) 50%); }
+
+.ai-schedule-station {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    padding-left: 4px;
+}
+
+.ai-schedule-station-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 700;
+}
+
+.ai-schedule-stop.is-outside .ai-schedule-station-name {
+    font-weight: 600;
+}
+
+.ai-schedule-badge {
+    flex-shrink: 0;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--schedule-trip) 16%, #fff);
+    color: color-mix(in srgb, var(--schedule-trip) 85%, #000);
+    font-size: 9.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    line-height: 1.6;
+}
+
+.ai-schedule-stay,
+.ai-schedule-km {
+    font-size: 11px;
+    font-weight: 600;
+    text-align: right;
+    white-space: nowrap;
+    color: #5b6b82;
+}
+
+.ai-schedule-stop.is-outside .ai-schedule-stay,
+.ai-schedule-stop.is-outside .ai-schedule-km {
+    color: #a3afbf;
+}
+
+.ai-schedule-toggle {
+    align-self: flex-start;
+    margin-top: 6px;
+    padding: 0;
+    border: none;
+    background: none;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #0052cc;
+    cursor: pointer;
+}
+
+.ai-schedule-toggle:hover {
+    text-decoration: underline;
+}
+
+.ai-schedule-stop.is-outside .ai-schedule-time {
+    color: #a3afbf;
+}

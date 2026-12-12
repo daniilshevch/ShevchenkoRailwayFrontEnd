@@ -109,6 +109,15 @@ export function AiChatProvider({ children }) {
                             const added = event.trains.filter((train) => !shown.has(train.id));
                             return { ...message, trains: [...(message.trains ?? []), ...added] };
                         });
+                    } else if (event.type === "schedule") {
+                        // розклад того самого рейсу вдруге — замінюємо, інші рейси додаються
+                        updateMessage(assistantId, (message) => ({
+                            ...message,
+                            schedules: [
+                                ...(message.schedules ?? []).filter((schedule) => schedule.id !== event.schedule.id),
+                                event.schedule,
+                            ],
+                        }));
                     }
                 },
             });

@@ -5,6 +5,7 @@
 // розкладу — «зблизька» (іконка й підпис).
 import {
     SearchOutlined,
+    ClockCircleOutlined,
     CompassOutlined,
     IdcardOutlined,
     BookOutlined,
@@ -49,6 +50,11 @@ const TOOLS = {
         icon: TrainIcon,
         label: "Поїзди",
         detail: (args) => `${args.from_station} → ${args.to_station} · ${formatDate(args.departure_date)}`,
+    },
+    get_train_schedule: {
+        icon: ClockCircleOutlined,
+        label: "Розклад",
+        detail: (args) => `${args.train_number} · ${args.from_station} → ${args.to_station}`,
     },
 };
 

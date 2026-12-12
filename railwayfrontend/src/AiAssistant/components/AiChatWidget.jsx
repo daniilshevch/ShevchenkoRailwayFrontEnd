@@ -16,6 +16,7 @@ import {
 import { useAiChat } from '../context/AiChatContext.js';
 import { AI_CHAT_SUGGESTIONS } from '../aiChatSuggestions.js';
 import AgentStepChips from './AgentStepChips.jsx';
+import TrainScheduleCard from './TrainScheduleCard.jsx';
 import './AiChatWidget.css';
 
 
@@ -310,6 +311,9 @@ function AiChatWidget() {
                                     {message.stopped && <span className="ai-chat-stopped">Відповідь зупинено</span>}
                                 </div>
                             )}
+                            {message.schedules?.map((schedule) => (
+                                <TrainScheduleCard key={schedule.id} schedule={schedule} />
+                            ))}
                             {message.trains && (
                                 <div className="ai-train-list">
                                     {message.trains.map((train) => (
