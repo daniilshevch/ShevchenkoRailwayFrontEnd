@@ -3,7 +3,7 @@
 // Контракт той самий, що й у mockAgentService.js (заглушка threadId просто ігнорує):
 //   streamAgentReply({ messages, threadId, signal, onEvent }) -> Promise<void>
 //   onEvent: { type: "thread", threadId } | { type: "text", delta } | { type: "trains", trains }
-//          | { type: "schedule", schedule }
+//          | { type: "schedule", schedule } | { type: "carriages", composition }
 //          | { type: "tool_start", step: { id, tool, group, args } }
 //          | { type: "tool_end", id, status: "done" | "error" }
 //   (заглушка замість tool_start/tool_end надсилає { type: "status", text })
@@ -36,6 +36,32 @@ const toWidgetSchedule = (card) => ({
         km: stop.km,
         inTrip: stop.in_trip,
         tripRole: stop.trip_role,
+    })),
+});
+
+// Склад поїзда з агента (snake_case, див. CarriagesCard в adapters/carriages.py) -> формат віджета
+const toWidgetComposition = (card) => ({
+    id: card.train_race_id,
+    trainRaceId: card.train_race_id,
+    trainNumber: changeTrainRouteIdIntoUkrainian(card.train_number),
+    trainClass: card.train_class,
+    tripFrom: card.trip_from,
+    tripTo: card.trip_to,
+    // англійські назви станцій — для посилання на сторінку вагонів сайту
+    tripFromId: card.trip_from_id,
+    tripToId: card.trip_to_id,
+    departure: card.departure,
+    arrival: card.arrival,
+    duration: card.duration,
+    carriages: card.carriages.map((carriage) => ({
+        number: carriage.number,
+        carriageType: carriage.carriage_type,
+        carriageClass: carriage.carriage_class,
+        price: carriage.price,
+        free: carriage.free,
+        total: carriage.total,
+        amenities: carriage.amenities,
+        occupied: carriage.occupied,
     })),
 });
 
@@ -137,6 +163,8 @@ export async function streamAgentReply({ messages, threadId, signal, onEvent }) 
                 onEvent({ type: "trains", trains: data.trains.map(toWidgetTrain) });
             } else if (event === "train_schedule") {
                 onEvent({ type: "schedule", schedule: toWidgetSchedule(data) });
+            } else if (event === "train_carriages") {
+                onEvent({ type: "carriages", composition: toWidgetComposition(data) });
             } else if (event === "text") {
                 onEvent({ type: "text", delta: data.delta });
             } else if (event === "error") {

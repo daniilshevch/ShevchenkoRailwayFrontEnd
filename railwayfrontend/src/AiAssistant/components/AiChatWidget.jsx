@@ -17,6 +17,7 @@ import { useAiChat } from '../context/AiChatContext.js';
 import { AI_CHAT_SUGGESTIONS } from '../aiChatSuggestions.js';
 import AgentStepChips from './AgentStepChips.jsx';
 import TrainScheduleCard from './TrainScheduleCard.jsx';
+import TrainCarriagesCard from './TrainCarriagesCard.jsx';
 import './AiChatWidget.css';
 
 
@@ -239,6 +240,15 @@ function AiChatWidget() {
         }
     };
 
+    // Сторінка вагонів сайту (там місце обирають і кладуть у кошик); фільтр типу — як у пошуку
+    const handleOpenCarriages = (composition, carriageType) => {
+        const query = carriageType ? `?type=${carriageType}` : "";
+        navigate(`/${composition.trainRaceId}/${composition.tripFromId}/${composition.tripToId}/carriages${query}`);
+        if (window.matchMedia("(max-width: 600px)").matches) {
+            closeChat();
+        }
+    };
+
     const lastMessage = messages[messages.length - 1];
     const isStepRunning = lastMessage?.steps?.some((step) => step.status === "running") ?? false;
 
@@ -313,6 +323,9 @@ function AiChatWidget() {
                             )}
                             {message.schedules?.map((schedule) => (
                                 <TrainScheduleCard key={schedule.id} schedule={schedule} />
+                            ))}
+                            {message.compositions?.map((composition) => (
+                                <TrainCarriagesCard key={composition.id} composition={composition} onOpenCarriages={handleOpenCarriages} />
                             ))}
                             {message.trains && (
                                 <div className="ai-train-list">

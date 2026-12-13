@@ -118,6 +118,15 @@ export function AiChatProvider({ children }) {
                                 event.schedule,
                             ],
                         }));
+                    } else if (event.type === "carriages") {
+                        // склад того самого рейсу вдруге — замінюємо, інші рейси додаються
+                        updateMessage(assistantId, (message) => ({
+                            ...message,
+                            compositions: [
+                                ...(message.compositions ?? []).filter((item) => item.id !== event.composition.id),
+                                event.composition,
+                            ],
+                        }));
                     }
                 },
             });

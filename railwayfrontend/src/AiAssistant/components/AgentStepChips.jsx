@@ -6,6 +6,7 @@
 import {
     SearchOutlined,
     ClockCircleOutlined,
+    AppstoreOutlined,
     CompassOutlined,
     IdcardOutlined,
     BookOutlined,
@@ -54,6 +55,11 @@ const TOOLS = {
     get_train_schedule: {
         icon: ClockCircleOutlined,
         label: "Розклад",
+        detail: (args) => `${args.train_number} · ${args.from_station} → ${args.to_station}`,
+    },
+    get_train_carriages: {
+        icon: AppstoreOutlined,
+        label: "Склад",
         detail: (args) => `${args.train_number} · ${args.from_station} → ${args.to_station}`,
     },
 };

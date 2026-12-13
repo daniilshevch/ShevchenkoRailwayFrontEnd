@@ -1,0 +1,273 @@
+/* Картка складу поїзда. Стрічка в шапці (.ai-train-ribbon / .ai-train-number / .ai-train-class)
+   спільна з картками поїздів — див. AiChatWidget.css */
+.ai-carriages-card {
+    --train-accent: #8c8c8c;
+    display: flex;
+    flex-direction: column;
+    padding: 0 10px 8px;
+    border-radius: 12px;
+    background: #fff;
+    border: 1px solid #e3e8f0;
+    overflow: hidden;
+}
+
+.ai-carriages-card.is-class-s { --train-accent: #722ed1; }
+.ai-carriages-card.is-class-a { --train-accent: #f5222d; }
+.ai-carriages-card.is-class-b { --train-accent: #52c41a; }
+.ai-carriages-card.is-class-c { --train-accent: #1677ff; }
+
+.ai-train-ribbon .ai-carriages-label {
+    background: #eef2f8;
+    color: #5b6b82;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    font-size: 10px;
+}
+
+.ai-carriages-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: #1f2a3d;
+}
+
+.ai-carriages-title span {
+    color: var(--train-accent);
+}
+
+.ai-carriages-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 10px;
+    margin: 2px 0 6px;
+    font-size: 11px;
+    font-weight: 600;
+    color: #8492a6;
+}
+
+.ai-carriages-meta span:first-child::first-letter {
+    text-transform: uppercase;
+}
+
+/* Фільтр за типом вагона */
+.ai-carriages-filter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-bottom: 6px;
+}
+
+.ai-carriages-chip {
+    padding: 2px 8px;
+    border: 1px solid #dbe2ec;
+    border-radius: 999px;
+    background: #f6f8fb;
+    color: #44526a;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.ai-carriages-chip:hover {
+    border-color: var(--train-accent);
+}
+
+.ai-carriages-chip.is-active {
+    border-color: var(--train-accent);
+    background: color-mix(in srgb, var(--train-accent) 12%, #fff);
+    color: #1f2a3d;
+}
+
+/* Рядок вагона: клас | №, тип | зручності | вільні | ціна | стрілка */
+.ai-carriages-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.ai-wagon {
+    --carriage-class: #8c8c8c;
+    border: 1px solid #edf1f6;
+    border-radius: 8px;
+    background: #fbfcfe;
+}
+
+.ai-wagon.is-class-s { --carriage-class: #722ed1; }
+.ai-wagon.is-class-a { --carriage-class: #f5222d; }
+.ai-wagon.is-class-b { --carriage-class: #52c41a; }
+.ai-wagon.is-class-c { --carriage-class: #1677ff; }
+
+.ai-wagon.is-open {
+    border-color: color-mix(in srgb, var(--carriage-class) 35%, #edf1f6);
+    background: #fff;
+}
+
+.ai-wagon.is-full {
+    opacity: 0.6;
+}
+
+.ai-wagon-row {
+    display: grid;
+    grid-template-columns: 20px minmax(0, 1fr) auto 44px 52px 12px;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    padding: 4px 6px;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.ai-wagon-class {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 5px;
+    background: var(--carriage-class);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.ai-wagon-name {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-size: 12px;
+    color: #44526a;
+}
+
+.ai-wagon-name b {
+    color: #1f2a3d;
+}
+
+.ai-wagon-amenities {
+    display: inline-flex;
+    gap: 4px;
+    font-size: 11px;
+}
+
+.ai-wagon-free {
+    font-size: 11px;
+    font-weight: 600;
+    color: #389e0d;
+    text-align: right;
+}
+
+.ai-wagon-free.is-full {
+    color: #cf1322;
+}
+
+.ai-wagon-price {
+    font-size: 12px;
+    font-weight: 700;
+    color: #1f2a3d;
+    text-align: right;
+    white-space: nowrap;
+}
+
+.ai-wagon-chevron {
+    font-size: 9px;
+    color: #a3afbf;
+}
+
+/* Мініатюрна схема місць: купе рівною сіткою по 5 в ряд,
+   у кожному купе зверху верхні полиці, знизу нижні */
+.ai-seat-map {
+    display: grid;
+    grid-template-columns: repeat(5, max-content);
+    gap: 4px;
+    padding: 2px 6px 6px;
+}
+
+.ai-seat-compartment {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 2px;
+    border-radius: 4px;
+    background: #f3f5f9;
+}
+
+.ai-seat-row {
+    display: flex;
+    gap: 2px;
+}
+
+/* бокові місця плацкарту — трохи відокремлені від купе */
+.ai-seat-row.is-side {
+    margin-top: 2px;
+    padding-top: 2px;
+    border-top: 1px dashed #d5dce6;
+}
+
+.ai-seat {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 17px;
+    height: 15px;
+    border: 1px solid color-mix(in srgb, var(--carriage-class, #52c41a) 45%, #fff);
+    border-radius: 3px;
+    background: color-mix(in srgb, var(--carriage-class, #52c41a) 12%, #fff);
+    color: #1f2a3d;
+    font-size: 8.5px;
+    font-weight: 600;
+    line-height: 1;
+}
+
+.ai-seat.is-taken {
+    border-color: #dde2ea;
+    background: #e6e9ee;
+    color: #b3bccb;
+    text-decoration: line-through;
+}
+
+/* Легенда й кнопка переходу на сторінку вагонів */
+.ai-carriages-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px 8px;
+    margin-top: 6px;
+}
+
+.ai-carriages-legend {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 10px;
+    color: #8492a6;
+}
+
+.ai-seat.is-legend {
+    width: 10px;
+    height: 10px;
+    --carriage-class: var(--train-accent);
+}
+
+.ai-carriages-hint {
+    margin-left: 4px;
+}
+
+.ai-carriages-open {
+    padding: 3px 10px;
+    border: 0;
+    border-radius: 6px;
+    background: #2f54eb;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.ai-carriages-open:hover {
+    background: #1d39c4;
+}

@@ -215,12 +215,12 @@
 }
 
 /* Повідомлення з картками займає всю ширину: карткам потрібне місце під класи вагонів */
-.ai-chat-message.is-assistant:has(.ai-train-list, .ai-schedule-card) {
+.ai-chat-message.is-assistant:has(.ai-train-list, .ai-schedule-card, .ai-carriages-card) {
     align-self: stretch;
     max-width: 100%;
 }
 
-.ai-chat-message.is-assistant:has(.ai-train-list, .ai-schedule-card) .ai-chat-bubble {
+.ai-chat-message.is-assistant:has(.ai-train-list, .ai-schedule-card, .ai-carriages-card) .ai-chat-bubble {
     max-width: 88%;
     align-self: flex-start;
 }
