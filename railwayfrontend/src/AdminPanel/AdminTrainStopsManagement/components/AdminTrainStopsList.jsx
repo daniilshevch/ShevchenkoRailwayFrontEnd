@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Button, message, Card, Typography, Space, Tooltip } from 'antd';
+import { Button, message, Space } from 'antd';
 import {
     PlusOutlined,
     CopyOutlined,
@@ -12,8 +12,6 @@ import AdminTrainStopsCreateForm from "./AdminTrainStopsCreateForm.jsx";
 import AdminTrainStopsCopyForm from "./AdminTrainStopsCopyForm.jsx";
 import './AdminTrainStopsList.css';
 import { SERVER_URL } from "../../../../SystemUtils/ServerConnectionConfiguration/ConnectionConfiguration.js";
-
-const { Title } = Typography;
 
 function AdminTrainStopsList({ train_race_id }) {
     const [messageApi, contextHolder] = message.useMessage();
@@ -41,20 +39,20 @@ function AdminTrainStopsList({ train_race_id }) {
     }, [train_race_id]);
 
     return (
-        <Card style={{ margin: '20px', borderRadius: '12px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }}>
+        <div className="adm-section">
             {contextHolder}
-            <Space style={{ marginBottom: 20, justifyContent: 'space-between', width: '100%' }}>
-                <Space size="middle">
-                    <Title level={3} style={{ margin: 0 }}>
-                        <EnvironmentOutlined /> Розклад зупинок рейсу: <span style={{ color: '#1890ff' }}>{train_race_id}</span>
-                    </Title>
-                </Space>
+            <div className="adm-section-head">
+                <div>
+                    <h2 className="adm-section-title"><EnvironmentOutlined /> Розклад зупинок</h2>
+                    <p className="adm-section-subtitle">
+                        Станції рейсу <span className="adm-code">{train_race_id}</span>
+                        <span className="adm-count">{trainStops.length}</span>
+                    </p>
+                </div>
 
-                <Space>
+                <Space wrap>
                     <Button
-                        className="copy-schedule-button"
-                        type="primary"
-                        style={{ backgroundColor: '#722ed1' }} // Пурпуровий колір
+                        className="adm-secondary-btn"
                         icon={<CopyOutlined />}
                         onClick={() => setIsCopyScheduleModalVisible(true)}
                     >
@@ -68,7 +66,7 @@ function AdminTrainStopsList({ train_race_id }) {
                         Додати зупинку
                     </Button>
                 </Space>
-            </Space>
+            </div>
 
             <AdminTrainStopsTable trainStops={trainStops} fetchTrainStops={fetchTrainStops} />
 
@@ -85,7 +83,7 @@ function AdminTrainStopsList({ train_race_id }) {
                 isCopyScheduleModalVisible={isCopyScheduleModalVisible}
                 setIsCopyScheduleModalVisible={setIsCopyScheduleModalVisible}
             />
-        </Card>
+        </div>
     );
 }
 

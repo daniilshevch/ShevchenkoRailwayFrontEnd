@@ -76,11 +76,15 @@ function AdminTrainStopsCopyForm({ train_race_id, fetchTrainStops, isCopySchedul
             {contextHolder}
             <Modal
                 title={
-                    <span>
-                        {copyType === 'normal' ? <CopyOutlined /> : <RetweetOutlined />}
-                        {copyType === 'normal' ? " Скопіювати розклад з прототипу" : " Створити зворотний рейс (Інверсія)"}
-                    </span>
+                    <div className="adm-modal-title">
+                        <span className="adm-modal-icon">{copyType === 'normal' ? <CopyOutlined /> : <RetweetOutlined />}</span>
+                        <span>
+                            <span className="adm-modal-heading">{copyType === 'normal' ? "Скопіювати розклад з прототипу" : "Створити зворотний рейс (Інверсія)"}</span>
+                            <span className="adm-modal-subheading">Розклад буде скопійовано з іншого рейсу</span>
+                        </span>
+                    </div>
                 }
+                rootClassName="adm-modal"
                 open={isCopyScheduleModalVisible}
                 onCancel={() => setIsCopyScheduleModalVisible(false)}
                 onOk={handleScheduleCopy}

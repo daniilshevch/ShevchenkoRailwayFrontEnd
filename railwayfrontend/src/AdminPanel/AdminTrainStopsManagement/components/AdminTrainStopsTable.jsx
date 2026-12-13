@@ -1,13 +1,19 @@
-﻿import { Button, DatePicker, Form, Input, message, Popconfirm, Select, Table, Tag, Typography, Space } from "antd";
+﻿import { Button, DatePicker, Form, Input, message, Popconfirm, Select, Table, Space, Tooltip } from "antd";
 import React, { useState } from "react";
-import { SearchOutlined, EditOutlined, DeleteOutlined } from "@ant-design/icons";
+import { SearchOutlined, EditOutlined, DeleteOutlined, CheckOutlined, CloseOutlined } from "@ant-design/icons";
 import { stationTitleIntoUkrainian } from "../../../../SystemUtils/InterpreterMethodsAndDictionaries/StationsDictionary.js";
 import { enumOptions } from "../../GeneralComponents/EnumOptionConvertion.jsx";
 import { TRAIN_STOP_TYPE_OPTIONS } from "./AdminTrainStopsEnums.js";
 import dayjs from 'dayjs';
 import { SERVER_URL } from "../../../../SystemUtils/ServerConnectionConfiguration/ConnectionConfiguration.js";
 
-const { Text } = Typography;
+// Час зупинки: великий час і дрібна дата під ним (лише відображення)
+const renderStopTime = (time) => time ? (
+    <span className="adm-time">
+        <span className="adm-time-clock">{dayjs(time).format("HH:mm")}</span>
+        <span className="adm-time-date">{dayjs(time).format("DD.MM.YYYY")}</span>
+    </span>
+) : <span className="adm-muted">—</span>;
 
 function AdminTrainStopsTable({ trainStops, fetchTrainStops }) {
     const [messageApi, contextHolder] = message.useMessage();
@@ -88,7 +94,7 @@ function AdminTrainStopsTable({ trainStops, fetchTrainStops }) {
             filterIcon: (filtered) => <SearchOutlined style={{ color: filtered ? '#1890ff' : undefined }} />,
             onFilter: (value, record) =>
                 stationTitleIntoUkrainian(record.station_title).toLowerCase().includes(value.toLowerCase()),
-            render: (text) => <Text strong>{stationTitleIntoUkrainian(text)}</Text>
+            render: (text) => <span className="adm-station"><span className="adm-station-dot" />{stationTitleIntoUkrainian(text)}</span>
         },
         {
             title: 'Прибуття',
@@ -99,7 +105,7 @@ function AdminTrainStopsTable({ trainStops, fetchTrainStops }) {
                     <DatePicker showTime={{ format: 'HH:mm' }} format="DD.MM.YYYY HH:mm" style={{ width: '100%' }} />
                 </Form.Item>
             ) : (
-                record.arrival_time ? dayjs(record.arrival_time).format("DD.MM.YYYY HH:mm") : "✖️"
+                renderStopTime(record.arrival_time)
             )
         },
         {
@@ -111,7 +117,7 @@ function AdminTrainStopsTable({ trainStops, fetchTrainStops }) {
                     <DatePicker showTime={{ format: 'HH:mm' }} format="DD.MM.YYYY HH:mm" style={{ width: '100%' }} />
                 </Form.Item>
             ) : (
-                record.departure_time ? dayjs(record.departure_time).format("DD.MM.YYYY HH:mm") : "✖️"
+                renderStopTime(record.departure_time)
             )
         },
         {
@@ -119,9 +125,9 @@ function AdminTrainStopsTable({ trainStops, fetchTrainStops }) {
             width: 90,
             align: 'center',
             render: (_, record) => {
-                if (!record.arrival_time || !record.departure_time) return "✖️";
+                if (!record.arrival_time || !record.departure_time) return <span className="adm-muted">—</span>;
                 const diff = dayjs(record.departure_time).diff(dayjs(record.arrival_time), 'minute');
-                return `${diff} хв`;
+                return <span className="adm-chip">{diff} хв</span>;
             }
         },
         {
@@ -133,7 +139,7 @@ function AdminTrainStopsTable({ trainStops, fetchTrainStops }) {
                     <Select>{enumOptions(TRAIN_STOP_TYPE_OPTIONS)}</Select>
                 </Form.Item>
             ) : (
-                <Tag color={record.stop_type === 0 ? "gold" : "blue"}>{TRAIN_STOP_TYPE_OPTIONS[record.stop_type]}</Tag>
+                <span className={`adm-chip ${record.stop_type === 0 ? "adm-chip--green" : ""}`}>{TRAIN_STOP_TYPE_OPTIONS[record.stop_type]}</span>
             )
         },
         {
@@ -142,42 +148,30 @@ function AdminTrainStopsTable({ trainStops, fetchTrainStops }) {
             width: 90,
             render: (_, record) => isEdited(record) ? (
                 <Form.Item name="distance_from_starting_station" style={{ margin: 0 }}><Input /></Form.Item>
-            ) : <Text italic>{record.distance_from_starting_station} км</Text>
+            ) : <span className="adm-number">{record.distance_from_starting_station} км</span>
         },
         {
             title: "Швидкість (км/год)",
             dataIndex: "speed_on_section",
             width: 140,
-            render: (value) => value != null ? `${value.toFixed(2)} км/год` : "✖️"
+            render: (value) => value != null ? <span className="adm-cell-text">{value.toFixed(2)} км/год</span> : <span className="adm-muted">—</span>
         },
         {
             title: 'Дії',
             fixed: 'right',
-            width: 200, // Збільшили ширину для комфортного розміщення
+            width: 100,
             align: 'center',
             render: (_, record) => isEdited(record) ? (
-                <Space size="middle">
-                    <Button
-                        type="primary"
-                        size="small"
-                        onClick={() => saveUpdate(record.station_title, record.train_route_on_date_id)}
-                    >
-                        Зберегти
-                    </Button>
-                    <Button
-                        size="small"
-                        onClick={() => setEditingKey('')}
-                    >
-                        Відміна
-                    </Button>
+                <Space size={6}>
+                    <Tooltip title="Зберегти"><Button type="primary" size="small" className="adm-icon-btn" icon={<CheckOutlined />} onClick={() => saveUpdate(record.station_title, record.train_route_on_date_id)} /></Tooltip>
+                    <Tooltip title="Скасувати"><Button size="small" className="adm-icon-btn" icon={<CloseOutlined />} onClick={() => setEditingKey('')} /></Tooltip>
                 </Space>
             ) : (
-                /* Використовуємо Space з розділювачем */
-                <Space split={<span style={{ color: '#ccc' }}>|</span>}>
-                    <Button
-                        type="link"
+                <Space size={6}>
+                    <Tooltip title="Змінити"><Button
+                        size="small"
+                        className="adm-icon-btn"
                         icon={<EditOutlined />}
-                        style={{ padding: 0 }}
                         onClick={() => {
                             updateForm.setFieldsValue({
                                 ...record,
@@ -186,23 +180,15 @@ function AdminTrainStopsTable({ trainStops, fetchTrainStops }) {
                             });
                             setEditingKey(record.station_title);
                         }}
-                    >
-                        Змінити
-                    </Button>
+                    /></Tooltip>
                     <Popconfirm
                         title="Видалити зупинку?"
                         onConfirm={() => handleDelete(record.train_route_on_date_id, record.station_title)}
-                        okText="Так"
+                        okText="Видалити"
                         cancelText="Ні"
+                        okButtonProps={{ danger: true }}
                     >
-                        <Button
-                            type="link"
-                            danger
-                            icon={<DeleteOutlined />}
-                            style={{ padding: 0 }}
-                        >
-                            Видалити
-                        </Button>
+                        <Tooltip title="Видалити"><Button size="small" danger className="adm-icon-btn" icon={<DeleteOutlined />} /></Tooltip>
                     </Popconfirm>
                 </Space>
             )
@@ -217,7 +203,7 @@ function AdminTrainStopsTable({ trainStops, fetchTrainStops }) {
                     dataSource={trainStops}
                     columns={columns}
                     rowKey="station_title"
-                    bordered
+                    size="middle"
                     scroll={{ x: 1100 }}
                     pagination={false}
                     rowClassName={(_, index) => index % 2 === 0 ? 'table-row-light' : 'table-row-dark'}

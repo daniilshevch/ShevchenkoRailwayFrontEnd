@@ -48,7 +48,16 @@ function AdminTrainRacesCreateForm({ train_route_id, fetchRaces, isCreateModalVi
         <>
             {contextHolder}
             <Modal
-                title={<span><RocketOutlined /> Новий рейс для маршруту {train_route_id}</span>}
+                title={
+                    <div className="adm-modal-title">
+                        <span className="adm-modal-icon"><RocketOutlined /></span>
+                        <span>
+                            <span className="adm-modal-heading">Новий рейс для маршруту {train_route_id}</span>
+                            <span className="adm-modal-subheading">Дата відправлення та коефіцієнт рейсу</span>
+                        </span>
+                    </div>
+                }
+                rootClassName="adm-modal"
                 open={isCreateModalVisible}
                 onCancel={() => {
                     setIsCreateModalVisible(false);
