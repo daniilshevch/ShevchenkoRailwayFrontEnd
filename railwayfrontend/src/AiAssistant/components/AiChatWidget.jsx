@@ -9,9 +9,15 @@ import {
     LoadingOutlined,
     ArrowRightOutlined,
     PauseOutlined,
+    ExpandAltOutlined,
+    ShrinkOutlined,
+    UserOutlined,
 } from '@ant-design/icons';
 import { useAiChat } from '../context/AiChatContext.js';
 import { AI_CHAT_SUGGESTIONS } from '../aiChatSuggestions.js';
+import AgentStepChips from './AgentStepChips.jsx';
+import TrainScheduleCard from './TrainScheduleCard.jsx';
+import TrainCarriagesCard from './TrainCarriagesCard.jsx';
 import './AiChatWidget.css';
 
 
@@ -21,6 +27,21 @@ const readCartCount = () => {
     } catch {
         return 0;
     }
+};
+
+// Ширина панелі: тягнеться за лівий край або перемикається кнопкою; зберігається між візитами
+const PANEL_WIDTH_KEY = "aiChatPanelWidth";
+const PANEL_WIDTH_COMPACT = 440;
+const PANEL_WIDTH_WIDE = 720;
+const PANEL_WIDTH_MIN = 360;
+const PANEL_SIDE_GAP = 48; // відступ від лівого краю вікна, щоб панель не займала весь екран
+
+const clampPanelWidth = (width) =>
+    Math.round(Math.max(PANEL_WIDTH_MIN, Math.min(width, window.innerWidth - PANEL_SIDE_GAP)));
+
+const readPanelWidth = () => {
+    const saved = Number(localStorage.getItem(PANEL_WIDTH_KEY));
+    return saved > 0 ? saved : PANEL_WIDTH_COMPACT;
 };
 
 // Мінімальний markdown: **жирний** і переноси рядків
@@ -34,34 +55,95 @@ const FormattedText = ({ text }) => text.split("\n").map((line, lineIndex) => (
     </p>
 ));
 
-const TrainSuggestionCard = ({ train, onSelect }) => (
-    <div className="ai-train-card">
-        <div className="ai-train-card-header">
-            <span className="ai-train-number">{train.trainNumber}</span>
-            <span className="ai-train-name">{train.trainName}</span>
-            <span className={`ai-train-places${train.freePlaces <= 5 ? " is-low" : ""}`}>
-                {train.freePlaces} місць
+// Кольори класів — як на сторінці пошуку (S фіолетовий, A червоний, B зелений, C синій)
+const classModifier = (qualityClass) =>
+    ["S", "A", "B", "C"].includes(qualityClass) ? qualityClass.toLowerCase() : "default";
+
+// Тип вагона одним рядком: назва + пігулки класів «C 311 ₴» (місця — у підказці при наведенні).
+// Два елементи-сусіди, бо стоять у спільній сітці картки: назви типів вирівнюються в колонку.
+const CarriageTypeRow = ({ seat }) => {
+    // у заглушки класів немає — тоді одна пігулка з мінімальною ціною типу
+    const classes = seat.classes?.length > 0
+        ? seat.classes
+        : [{ name: "", free: seat.free, priceFrom: seat.priceFrom }];
+    return (
+        <>
+            <span className="ai-carriage-type-name" title={`${seat.type}: вільно ${seat.free} з ${seat.total ?? "?"}`}>
+                {seat.type}
             </span>
-        </div>
-        <div className="ai-train-route">
-            <div>
-                <strong>{train.departure}</strong>
-                <span>{train.from.ukrainian}</span>
+            <span className="ai-carriage-classes">
+                {classes.map((seatClass) => (
+                    <span
+                        key={seatClass.name || "all"}
+                        className={`ai-carriage-class is-${seatClass.free === 0 ? "sold-out" : classModifier(seatClass.name)}`}
+                        title={`${seatClass.name ? `Клас ${seatClass.name}: ` : ""}${seatClass.free} місць · від ${seatClass.priceFrom} грн`}
+                    >
+                        {seatClass.name && <b>{seatClass.name}</b>}
+                        {seatClass.priceFrom} ₴
+                        <span className="ai-carriage-class-free">
+                            <UserOutlined aria-hidden="true" />{seatClass.free}
+                        </span>
+                    </span>
+                ))}
+            </span>
+        </>
+    );
+};
+
+// onSale === false — у рейсу немає вагонів (у заглушки поля немає, тож undefined = продається)
+const TrainSuggestionCard = ({ train, onSelect }) => {
+    const notOnSale = train.onSale === false;
+    return (
+        <div className={`ai-train-card${notOnSale ? " is-not-on-sale" : ""}`}>
+            <div className="ai-train-card-header">
+                <div className="ai-train-ribbon">
+                    <span className="ai-train-number">{train.trainNumber}</span>
+                    {train.trainClass && (
+                        <span className={`ai-train-class is-${classModifier(train.trainClass)}`} title={`Клас поїзда ${train.trainClass}`}>
+                            {train.trainClass}
+                        </span>
+                    )}
+                    {train.trainName && <span className="ai-train-name">{train.trainName}</span>}
+                </div>
+                {notOnSale ? (
+                    <span className="ai-train-places is-none">Не продається</span>
+                ) : (
+                    <span className={`ai-train-places${train.freePlaces <= 5 ? " is-low" : ""}`}>
+                        {train.freePlaces} місць
+                    </span>
+                )}
             </div>
-            <span className="ai-train-duration">{train.duration}</span>
-            <div className="ai-train-route-end">
-                <strong>{train.arrival}</strong>
-                <span>{train.to.ukrainian}</span>
+            <div className="ai-train-route">
+                <div>
+                    <strong>{train.departure}</strong>
+                    <span>{train.from.ukrainian}</span>
+                </div>
+                <span className="ai-train-duration" title={train.route ? `Маршрут поїзда: ${train.route}` : undefined}>
+                    {train.duration}
+                </span>
+                <div className="ai-train-route-end">
+                    <strong>
+                        {train.arrival}
+                        {train.arrivalNextDay && <sup className="ai-train-next-day">+1</sup>}
+                    </strong>
+                    <span>{train.to.ukrainian}</span>
+                </div>
+            </div>
+            {train.seatTypes?.length > 0 && (
+                <div className="ai-carriage-types">
+                    {train.seatTypes.map((seat) => <CarriageTypeRow key={seat.type} seat={seat} />)}
+                </div>
+            )}
+            <div className="ai-train-card-footer">
+                {notOnSale
+                    ? <span>Квитки на цей рейс не продаються</span>
+                    : <span>від <strong>{train.priceFrom} ₴</strong></span>}                <button type="button" className="ai-train-select" onClick={() => onSelect(train)}>
+                    Переглянути <ArrowRightOutlined />
+                </button>
             </div>
         </div>
-        <div className="ai-train-card-footer">
-            <span>від <strong>{train.priceFrom} ₴</strong></span>
-            <button type="button" className="ai-train-select" onClick={() => onSelect(train)}>
-                Переглянути <ArrowRightOutlined />
-            </button>
-        </div>
-    </div>
-);
+    );
+};
 
 function AiChatWidget() {
     const {
@@ -70,6 +152,8 @@ function AiChatWidget() {
     } = useAiChat();
     const [draft, setDraft] = useState("");
     const [cartCount, setCartCount] = useState(readCartCount);
+    const [panelWidth, setPanelWidth] = useState(readPanelWidth);
+    const [isResizing, setIsResizing] = useState(false);
     const inputRef = useRef(null);
     const messagesEndRef = useRef(null);
     const navigate = useNavigate();
@@ -104,6 +188,38 @@ function AiChatWidget() {
         return () => window.removeEventListener('keydown', handleKeyDown);
     }, [isOpen, closeChat]);
 
+    useEffect(() => {
+        localStorage.setItem(PANEL_WIDTH_KEY, String(panelWidth));
+    }, [panelWidth]);
+
+    // Панель прив'язана до правого краю: тягнемо лівий край вліво — ширшає
+    const handleResizeStart = (event) => {
+        event.preventDefault();
+        const startX = event.clientX;
+        const startWidth = panelWidth;
+        setIsResizing(true);
+        const handleMove = (moveEvent) => {
+            setPanelWidth(clampPanelWidth(startWidth + startX - moveEvent.clientX));
+        };
+        const handleUp = () => {
+            setIsResizing(false);
+            window.removeEventListener('pointermove', handleMove);
+            window.removeEventListener('pointerup', handleUp);
+        };
+        window.addEventListener('pointermove', handleMove);
+        window.addEventListener('pointerup', handleUp);
+    };
+
+    // Клавіатура: стрілки змінюють ширину на 40px
+    const handleResizeKeyDown = (event) => {
+        if (event.key === "ArrowLeft") setPanelWidth((width) => clampPanelWidth(width + 40));
+        if (event.key === "ArrowRight") setPanelWidth((width) => clampPanelWidth(width - 40));
+    };
+
+    const isWide = panelWidth >= (PANEL_WIDTH_COMPACT + PANEL_WIDTH_WIDE) / 2;
+    const togglePanelWidth = () =>
+        setPanelWidth(clampPanelWidth(isWide ? PANEL_WIDTH_COMPACT : PANEL_WIDTH_WIDE));
+
     const handleSubmit = (event) => {
         event.preventDefault();
         if (!draft.trim() || isResponding) return;
@@ -124,23 +240,52 @@ function AiChatWidget() {
         }
     };
 
+    // Сторінка вагонів сайту (там місце обирають і кладуть у кошик); фільтр типу — як у пошуку
+    const handleOpenCarriages = (composition, carriageType) => {
+        const query = carriageType ? `?type=${carriageType}` : "";
+        navigate(`/${composition.trainRaceId}/${composition.tripFromId}/${composition.tripToId}/carriages${query}`);
+        if (window.matchMedia("(max-width: 600px)").matches) {
+            closeChat();
+        }
+    };
+
+    const lastMessage = messages[messages.length - 1];
+    const isStepRunning = lastMessage?.steps?.some((step) => step.status === "running") ?? false;
+
     // На схемі вагонів знизу відкрита панель кошика — піднімаємо кнопку над нею
     const isAboveCart = pathname.endsWith("/carriages") && cartCount > 0;
 
     return (
         <>
             <section
-                className={`ai-chat-panel${isOpen ? " is-open" : ""}${isAboveCart ? " is-above-cart" : ""}`}
+                className={`ai-chat-panel${isOpen ? " is-open" : ""}${isAboveCart ? " is-above-cart" : ""}${isResizing ? " is-resizing" : ""}`}
+                style={{ "--ai-chat-width": `${panelWidth}px` }}
                 role="dialog"
                 aria-label="Чат з AI-помічником"
                 inert={!isOpen}
             >
+                <div
+                    className="ai-chat-resize-handle"
+                    role="separator"
+                    aria-orientation="vertical"
+                    aria-label="Змінити ширину чату"
+                    aria-valuenow={panelWidth}
+                    tabIndex={0}
+                    onPointerDown={handleResizeStart}
+                    onKeyDown={handleResizeKeyDown}
+                    onDoubleClick={togglePanelWidth}
+                />
                 <header className="ai-chat-header">
                     <div className="ai-chat-avatar" aria-hidden="true"><RobotOutlined /></div>
                     <div className="ai-chat-title">
                         <strong>AI-помічник</strong>
                         <span>Shevchenko Railway · прототип</span>
                     </div>
+                    <Tooltip title={isWide ? "Звузити чат" : "Розширити чат"}>
+                        <button type="button" className="ai-chat-header-button ai-chat-width-toggle" onClick={togglePanelWidth} aria-label={isWide ? "Звузити чат" : "Розширити чат"}>
+                            {isWide ? <ShrinkOutlined /> : <ExpandAltOutlined />}
+                        </button>
+                    </Tooltip>
                     <Tooltip title="Очистити розмову">
                         <button type="button" className="ai-chat-header-button" onClick={clearHistory} aria-label="Очистити розмову" disabled={messages.length === 0}>
                             <DeleteOutlined />
@@ -169,12 +314,19 @@ function AiChatWidget() {
 
                     {messages.map((message) => (
                         <div key={message.id} className={`ai-chat-message is-${message.role}${message.error ? " is-error" : ""}`}>
+                            {message.steps?.length > 0 && <AgentStepChips steps={message.steps} />}
                             {(message.content || !message.pending) && (
                                 <div className="ai-chat-bubble">
                                     {message.content ? <FormattedText text={message.content} /> : <p className="ai-chat-paragraph">…</p>}
                                     {message.stopped && <span className="ai-chat-stopped">Відповідь зупинено</span>}
                                 </div>
                             )}
+                            {message.schedules?.map((schedule) => (
+                                <TrainScheduleCard key={schedule.id} schedule={schedule} />
+                            ))}
+                            {message.compositions?.map((composition) => (
+                                <TrainCarriagesCard key={composition.id} composition={composition} onOpenCarriages={handleOpenCarriages} />
+                            ))}
                             {message.trains && (
                                 <div className="ai-train-list">
                                     {message.trains.map((train) => (
@@ -185,7 +337,8 @@ function AiChatWidget() {
                         </div>
                     ))}
 
-                    {isResponding && (status || !messages[messages.length - 1]?.content) && (
+                    {/* поки виконується інструмент, «друкує» не показуємо: спінер уже є на чипі кроку */}
+                    {isResponding && !isStepRunning && (status || !lastMessage?.content) && (
                         <div className="ai-chat-status">
                             <LoadingOutlined /> {status ?? "Помічник друкує…"}
                         </div>
