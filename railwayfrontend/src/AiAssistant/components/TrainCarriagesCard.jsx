@@ -79,9 +79,15 @@ const Seat = ({ number, occupied }) => (
 
 const SeatMap = ({ carriage }) => {
     const occupied = new Set(carriage.occupied);
+    const compartments = compartmentsOf(carriage);
     return (
-        <div className="ai-seat-map" aria-label={`Схема місць вагона ${carriage.number}`}>
-            {compartmentsOf(carriage).map((compartment, index) => (
+        <div
+            className="ai-seat-map"
+            aria-label={`Схема місць вагона ${carriage.number}`}
+            // скільки купе в ряд: усі (широкий чат) або половина (вузький) — див. CSS
+            style={{ "--compartments": compartments.length, "--half": Math.ceil(compartments.length / 2) }}
+        >
+            {compartments.map((compartment, index) => (
                 <div key={index} className="ai-seat-compartment">
                     {compartment.upper.length > 0 && (
                         <div className="ai-seat-row">

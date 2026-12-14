@@ -177,13 +177,29 @@
     color: #a3afbf;
 }
 
-/* Мініатюрна схема місць: купе рівною сіткою по 5 в ряд,
-   у кожному купе зверху верхні полиці, знизу нижні */
+/* Мініатюрна схема місць на всю ширину вагона: у кожному купе зверху верхні полиці,
+   знизу нижні. Вузький чат — купе у два рівні ряди (--half), широкий — усі в один ряд,
+   як у справжньому вагоні (--compartments). Ширину міряємо container query по рядку вагона. */
+.ai-wagon {
+    container-type: inline-size;
+}
+
 .ai-seat-map {
     display: grid;
-    grid-template-columns: repeat(5, max-content);
+    grid-template-columns: repeat(var(--half, 5), minmax(0, 1fr));
     gap: 4px;
     padding: 2px 6px 6px;
+}
+
+@container (min-width: 460px) {
+    .ai-seat-map {
+        grid-template-columns: repeat(var(--compartments, 10), minmax(0, 1fr));
+    }
+
+    .ai-seat {
+        height: 18px;
+        font-size: 9.5px;
+    }
 }
 
 .ai-seat-compartment {
@@ -209,9 +225,10 @@
 
 .ai-seat {
     display: inline-flex;
+    flex: 1 1 0;
     align-items: center;
     justify-content: center;
-    width: 17px;
+    min-width: 15px;
     height: 15px;
     border: 1px solid color-mix(in srgb, var(--carriage-class, #52c41a) 45%, #fff);
     border-radius: 3px;
@@ -248,6 +265,8 @@
 }
 
 .ai-seat.is-legend {
+    flex: none;
+    min-width: 0;
     width: 10px;
     height: 10px;
     --carriage-class: var(--train-accent);
