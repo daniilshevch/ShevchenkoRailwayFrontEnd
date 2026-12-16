@@ -3,6 +3,7 @@ import { useLocation } from 'react-router-dom';
 import { AiChatContext } from './AiChatContext.js';
 import { AI_AGENT_MOCK } from '../aiAssistantConfig.js';
 import { streamAgentReply as streamRealAgentReply } from '../services/agentService.js';
+import { addReservedTicket } from '../services/cartBridge.js';
 import { streamAgentReply as streamMockAgentReply } from '../services/mockAgentService.js';
 
 const streamAgentReply = AI_AGENT_MOCK ? streamMockAgentReply : streamRealAgentReply;
@@ -126,6 +127,12 @@ export function AiChatProvider({ children }) {
                                 ...(message.compositions ?? []).filter((item) => item.id !== event.composition.id),
                                 event.composition,
                             ],
+                        }));
+                    } else if (event.type === "reservation") {
+                        addReservedTicket(event.reservation.ticket);
+                        updateMessage(assistantId, (message) => ({
+                            ...message,
+                            reservations: [...(message.reservations ?? []), event.reservation],
                         }));
                     }
                 },

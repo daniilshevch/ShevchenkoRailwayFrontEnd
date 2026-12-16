@@ -6,6 +6,10 @@ import {SERVER_URL} from "../../ServerConnectionConfiguration/ConnectionConfigur
 
 // Максимальна кількість квитків у кошику (одному замовленні); тексти кошика беруть число звідси
 export const maxTicketsInCart = 4;
+// Кошик у localStorage змінив хтось поза сторінкою (AI-помічник): сторінка має його перечитати.
+// Окремо від 'cartUpdated', бо ту подію сторінка надсилає сама після кожного збереження,
+// і перечитування по ній зациклилось би.
+export const CART_CHANGED_EXTERNALLY_EVENT = 'cartChangedExternally';
 class TicketBookingProcessingService {
     GET_POTENTIAL_TICKET_CART_FROM_STORAGE(potentialTicketCartDispatch) {
         try {
@@ -19,6 +23,13 @@ class TicketBookingProcessingService {
         } catch (error) {
             console.error(error);
         }
+    }
+
+    // Перечитувати кошик, коли його змінено ззовні. Повертає функцію відписки (для useEffect)
+    SUBSCRIBE_TO_EXTERNAL_CART_CHANGES(potentialTicketCartDispatch) {
+        const reloadCart = () => this.GET_POTENTIAL_TICKET_CART_FROM_STORAGE(potentialTicketCartDispatch);
+        window.addEventListener(CART_CHANGED_EXTERNALLY_EVENT, reloadCart);
+        return () => window.removeEventListener(CART_CHANGED_EXTERNALLY_EVENT, reloadCart);
     }
 
     SAVE_POTENTIAL_TICKET_CART_TO_STORAGE(potentialTicketCartState) {

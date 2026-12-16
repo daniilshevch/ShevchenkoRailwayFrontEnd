@@ -110,6 +110,7 @@ export default function UserTicketsListPage() {
 
     useEffect(() => {
         ticketBookingProcessingService.GET_POTENTIAL_TICKET_CART_FROM_STORAGE(potentialTicketCartDispatch);
+        return ticketBookingProcessingService.SUBSCRIBE_TO_EXTERNAL_CART_CHANGES(potentialTicketCartDispatch);
     }, []);
     useEffect(() => {
         ticketBookingProcessingService.SAVE_POTENTIAL_TICKET_CART_TO_STORAGE(potentialTicketCartState);

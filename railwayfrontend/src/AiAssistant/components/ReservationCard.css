@@ -1,0 +1,53 @@
+/* Картка тимчасової броні. Кнопка (.ai-train-select) спільна з картками поїздів */
+.ai-reservation-card {
+    padding: 10px 12px;
+    border: 1px solid #b7eb8f;
+    border-left: 4px solid #52c41a;
+    border-radius: 12px;
+    background: #fff;
+}
+
+.ai-reservation-card.is-inactive {
+    border-color: #e3e8f0;
+    background: #f7f9fc;
+}
+
+.ai-reservation-status {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #389e0d;
+}
+
+.ai-reservation-card.is-inactive .ai-reservation-status {
+    color: #6b7a90;
+}
+
+.ai-reservation-seat {
+    margin-top: 6px;
+    font-size: 15px;
+    color: #1f2a3d;
+}
+
+.ai-reservation-meta {
+    margin-top: 2px;
+    font-size: 12px;
+    color: #5b6b82;
+}
+
+.ai-reservation-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 28px;
+    margin-top: 6px;
+    font-size: 15px;
+    color: #1f2a3d;
+}
+
+.ai-reservation-footer .ai-train-select:disabled {
+    opacity: 0.6;
+    cursor: default;
+}

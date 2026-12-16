@@ -18,6 +18,9 @@ import { AI_CHAT_SUGGESTIONS } from '../aiChatSuggestions.js';
 import AgentStepChips from './AgentStepChips.jsx';
 import TrainScheduleCard from './TrainScheduleCard.jsx';
 import TrainCarriagesCard from './TrainCarriagesCard.jsx';
+import ReservationCard from './ReservationCard.jsx';
+import { reserveRemainingTickets } from '../services/cartBridge.js';
+import { userAuthenticationService } from '../../../SystemUtils/UserAuthenticationService/UserAuthenticationService.js';
 import './AiChatWidget.css';
 
 
@@ -157,7 +160,8 @@ function AiChatWidget() {
     const inputRef = useRef(null);
     const messagesEndRef = useRef(null);
     const navigate = useNavigate();
-    const { pathname } = useLocation();
+    const location = useLocation();
+    const { pathname } = location;
 
     useEffect(() => {
         const updateCartCount = () => setCartCount(readCartCount());
@@ -249,6 +253,23 @@ function AiChatWidget() {
         }
     };
 
+    const handleCheckout = async () => {
+        if (!userAuthenticationService.getCurrentUser()) {
+            navigate('/login', { state: { from: location } });
+        } else {
+            try {
+                await reserveRemainingTickets();
+                navigate("/ticket-booking");
+            } catch (error) {
+                console.error("Не вдалося почати оформлення:", error);
+                navigate("/user-ticket-bookings/in-progress");
+            }
+        }
+        if (window.matchMedia("(max-width: 600px)").matches) {
+            closeChat();
+        }
+    };
+
     const lastMessage = messages[messages.length - 1];
     const isStepRunning = lastMessage?.steps?.some((step) => step.status === "running") ?? false;
 
@@ -326,6 +347,9 @@ function AiChatWidget() {
                             ))}
                             {message.compositions?.map((composition) => (
                                 <TrainCarriagesCard key={composition.id} composition={composition} onOpenCarriages={handleOpenCarriages} />
+                            ))}
+                            {message.reservations?.map((reservation) => (
+                                <ReservationCard key={reservation.id} reservation={reservation} onCheckout={handleCheckout} />
                             ))}
                             {message.trains && (
                                 <div className="ai-train-list">

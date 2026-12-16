@@ -17,6 +17,7 @@ import {
 import {trainSearchService} from "../../../TrainRacesInfoSection/services/TrainTripsSearchService.js";
 import CarriageListLegend from "../../components/CarriageListLegend/CarriageListLegend.jsx";
 import {
+    CART_CHANGED_EXTERNALLY_EVENT,
     ticketBookingProcessingService
 } from "../../../../../SystemUtils/UserTicketCart/TicketManagementService/TicketBookingProcessingService.js";
 import {carriageDisplayService} from "../../services/CarriageDisplayService.js";
@@ -100,6 +101,27 @@ function CarriageListPage() //January
         }
     }, [train_race_id, start, end, applyTrainData]);
 
+    //Місце забронював AI-помічник: тихо перезавантажуємо дані поїзда, бо без цього місце лишається "вільним"
+    //(немає галочки, застарілі лічильники, а клік скасовує бронь без підтвердження)
+    useEffect(() => {
+        let lastRequestId = 0;
+        const reloadTrainDataSilently = async () => {
+            const requestId = ++lastRequestId;
+            try {
+                const data = await trainSearchService.LOAD_TRAIN_DATA_FROM_SERVER(train_race_id, start, end);
+                //Декілька броней поспіль - застосовуємо лише найновішу відповідь
+                if (requestId === lastRequestId) applyTrainData(data);
+            } catch (error) {
+                console.error(error);
+            }
+        };
+        window.addEventListener(CART_CHANGED_EXTERNALLY_EVENT, reloadTrainDataSilently);
+        return () => {
+            lastRequestId = -1;
+            window.removeEventListener(CART_CHANGED_EXTERNALLY_EVENT, reloadTrainDataSilently);
+        };
+    }, [train_race_id, start, end, applyTrainData]);
+
 
     //Частина, пов'язана з кошиком квитків
     const [potentialTicketCartState, potentialTicketCartDispatch] = useReducer(potentialTicketCartReducer, initialPotentialTicketCartState);
@@ -107,6 +129,7 @@ function CarriageListPage() //January
     //Завантаження актуального кошика з LocalStorage
     useEffect(() => {
         ticketBookingProcessingService.GET_POTENTIAL_TICKET_CART_FROM_STORAGE(potentialTicketCartDispatch)
+        return ticketBookingProcessingService.SUBSCRIBE_TO_EXTERNAL_CART_CHANGES(potentialTicketCartDispatch);
     }, []);
     //Синхронізація LocalStorage з актуальним кошиком
     useEffect(() => {
