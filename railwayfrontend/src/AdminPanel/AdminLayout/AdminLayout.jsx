@@ -123,6 +123,7 @@ const MainAdminLayout = () => {
         <Layout className="adm-root">
             <Sider
                 collapsible
+                breakpoint="md"
                 collapsed={collapsed}
                 onCollapse={(value) => setCollapsed(value)}
                 width={236}

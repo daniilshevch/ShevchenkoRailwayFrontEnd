@@ -989,3 +989,56 @@
     border-radius: 10px;
     font-size: 14px;
 }
+
+/* ===== Станції ===== */
+.adm-station-names {
+    display: inline-flex;
+    flex-direction: column;
+    line-height: 1.25;
+}
+
+.adm-station-latin {
+    font-size: 11.5px;
+    font-weight: 500;
+    color: #8a94a6;
+}
+
+.adm-location {
+    display: inline-flex;
+    align-items: flex-start;
+    gap: 6px;
+    color: #5b6578;
+    font-size: 13px;
+    line-height: 1.35;
+}
+
+.adm-location .anticon {
+    margin-top: 2px;
+    color: #1f5eff;
+}
+
+/* ===== Вагони ===== */
+.adm-carriage-type {
+    font-weight: 600;
+    color: #0b1f44;
+}
+
+.adm-status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+/* На телефоні не закріплюємо колонки таблиць — інакше ID і «Дії» займають усю ширину */
+@media (max-width: 768px) {
+    .adm-content .ant-table-cell-fix-left,
+    .adm-content .ant-table-cell-fix-right {
+        position: static !important;
+    }
+
+    .adm-content .ant-table-cell-fix-left-last::after,
+    .adm-content .ant-table-cell-fix-right-first::after {
+        display: none;
+    }
+}

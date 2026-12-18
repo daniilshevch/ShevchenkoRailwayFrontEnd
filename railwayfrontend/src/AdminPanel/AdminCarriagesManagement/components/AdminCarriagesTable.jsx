@@ -1,11 +1,9 @@
 ﻿import React, { useState } from "react";
-import { Button, Form, Input, message, Popconfirm, Table, Typography, Space, Tag, InputNumber, Switch, Select } from "antd";
-import { SearchOutlined, EditOutlined, DeleteOutlined } from "@ant-design/icons";
+import { Button, Form, Input, message, Popconfirm, Table, Space, InputNumber, Switch, Select, Tooltip } from "antd";
+import { SearchOutlined, EditOutlined, DeleteOutlined, CheckOutlined, CloseOutlined } from "@ant-design/icons";
 import { CARRIAGE_TYPE_OPTIONS, CARRIAGE_QUALITY_CLASS_OPTIONS, CARRIAGE_MANUFACTURER_OPTIONS } from "./AdminCarriagesEnums.js";
 import { enumOptions } from "../../GeneralComponents/EnumOptionConvertion.jsx";
 import { SERVER_URL } from "../../../../SystemUtils/ServerConnectionConfiguration/ConnectionConfiguration.js";
-
-const { Text } = Typography;
 
 function AdminCarriagesTable({ carriages, fetchCarriages }) {
     const [messageApi, contextHolder] = message.useMessage();
@@ -57,7 +55,9 @@ function AdminCarriagesTable({ carriages, fetchCarriages }) {
         }
     };
 
-    const renderBoolean = (val) => val ? <Tag color="success">ТАК</Tag> : <Tag color="default">НІ</Tag>;
+    const renderBoolean = (val) => val
+        ? <span className="adm-flag adm-flag--on" title="Так"><CheckOutlined /></span>
+        : <span className="adm-flag" title="Ні">—</span>;
 
     const columns = [
         {
@@ -65,7 +65,7 @@ function AdminCarriagesTable({ carriages, fetchCarriages }) {
             dataIndex: 'id',
             key: 'id',
             fixed: 'left',
-            width: 140,
+            width: 120,
             filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }) => (
                 <div style={{ padding: 8 }}>
                     <Input
@@ -83,7 +83,7 @@ function AdminCarriagesTable({ carriages, fetchCarriages }) {
             ),
             filterIcon: (filtered) => <SearchOutlined style={{ color: filtered ? '#1890ff' : undefined }} />,
             onFilter: (value, record) => record.id.toString().includes(value),
-            render: (id) => <Text strong>{id}</Text>
+            render: (id) => <span className="adm-code">{id}</span>
         },
         {
             title: 'Тип',
@@ -95,7 +95,7 @@ function AdminCarriagesTable({ carriages, fetchCarriages }) {
                         {enumOptions(CARRIAGE_TYPE_OPTIONS)}
                     </Select>
                 </Form.Item>
-            ) : <Tag color="blue">{CARRIAGE_TYPE_OPTIONS[val]}</Tag>
+            ) : <span className="adm-cell-text adm-carriage-type">{CARRIAGE_TYPE_OPTIONS[val] || '—'}</span>
         },
         {
             title: 'Клас',
@@ -108,7 +108,7 @@ function AdminCarriagesTable({ carriages, fetchCarriages }) {
                         {enumOptions(CARRIAGE_QUALITY_CLASS_OPTIONS)}
                     </Select>
                 </Form.Item>
-            ) : <Tag color="purple">{CARRIAGE_QUALITY_CLASS_OPTIONS[val]}</Tag>
+            ) : <span className={`adm-class-badge adm-class-badge--${CARRIAGE_QUALITY_CLASS_OPTIONS[val]}`}>{CARRIAGE_QUALITY_CLASS_OPTIONS[val]}</span>
         },
         {
             title: 'Місць',
@@ -119,7 +119,7 @@ function AdminCarriagesTable({ carriages, fetchCarriages }) {
                 <Form.Item name="capacity" style={{ margin: 0 }}>
                     <InputNumber className="custom-number-input" size="small" style={{ width: '100%' }} />
                 </Form.Item>
-            ) : <Text code>{val}</Text>
+            ) : <span className="adm-number">{val}</span>
         },
         {
             title: 'Виробник',
@@ -131,7 +131,9 @@ function AdminCarriagesTable({ carriages, fetchCarriages }) {
                         {enumOptions(CARRIAGE_MANUFACTURER_OPTIONS)}
                     </Select>
                 </Form.Item>
-            ) : (CARRIAGE_MANUFACTURER_OPTIONS[val] || "—")
+            ) : (CARRIAGE_MANUFACTURER_OPTIONS[val]
+                ? <span className="adm-chip">{CARRIAGE_MANUFACTURER_OPTIONS[val]}</span>
+                : <span className="adm-muted">—</span>)
         },
         {
             title: 'Рік',
@@ -141,7 +143,7 @@ function AdminCarriagesTable({ carriages, fetchCarriages }) {
                 <Form.Item name="production_year" style={{ margin: 0 }}>
                     <InputNumber className="custom-number-input" size="small" style={{ width: '100%' }} min={1950} max={2026} />
                 </Form.Item>
-            ) : (val || "—")
+            ) : (val ? <span className="adm-cell-text">{val}</span> : <span className="adm-muted">—</span>)
         },
         {
             title: 'Конд.',
@@ -168,32 +170,34 @@ function AdminCarriagesTable({ carriages, fetchCarriages }) {
         {
             title: 'В експлуатації',
             dataIndex: 'in_current_use',
-            width: 130,
+            width: 145,
             align: 'center',
             render: (val, record) => isEdited(record) ? (
                 <Form.Item name="in_current_use" valuePropName="checked" style={{ margin: 0 }}>
                     <Switch size="small" />
                 </Form.Item>
-            ) : (val ? <Tag color="green">АКТИВНИЙ</Tag> : <Tag color="error">РЕМОНТ/ДЕПО</Tag>)
+            ) : (val
+                ? <span className="adm-chip adm-chip--green"><span className="adm-status-dot" />Активний</span>
+                : <span className="adm-chip adm-chip--red"><span className="adm-status-dot" />Ремонт / депо</span>)
         },
         {
             title: 'Дії',
             fixed: 'right',
-            width: 180,
+            width: 100,
             align: 'center',
             render: (_, record) => isEdited(record) ? (
-                <Space>
-                    <Button type="primary" size="small" onClick={() => saveUpdate(record.id)}>ОК</Button>
-                    <Button size="small" onClick={() => setEditingKey('')}>Ні</Button>
+                <Space size={6}>
+                    <Tooltip title="Зберегти"><Button type="primary" size="small" className="adm-icon-btn" icon={<CheckOutlined />} onClick={() => saveUpdate(record.id)} /></Tooltip>
+                    <Tooltip title="Скасувати"><Button size="small" className="adm-icon-btn" icon={<CloseOutlined />} onClick={() => setEditingKey('')} /></Tooltip>
                 </Space>
             ) : (
-                <Space split={<span style={{ color: '#ccc' }}>|</span>}>
-                    <Button type="link" icon={<EditOutlined />} style={{ padding: 0 }} onClick={() => {
+                <Space size={6}>
+                    <Tooltip title="Змінити"><Button size="small" className="adm-icon-btn" icon={<EditOutlined />} onClick={() => {
                         updateForm.setFieldsValue({ ...record });
                         setEditingKey(record.id);
-                    }}>Змінити</Button>
-                    <Popconfirm title="Видалити вагон з бази?" onConfirm={() => handleDelete(record.id)}>
-                        <Button type="link" danger icon={<DeleteOutlined />} style={{ padding: 0 }}>Видалити</Button>
+                    }} /></Tooltip>
+                    <Popconfirm title="Видалити вагон з бази?" okText="Видалити" cancelText="Ні" okButtonProps={{ danger: true }} onConfirm={() => handleDelete(record.id)}>
+                        <Tooltip title="Видалити"><Button size="small" danger className="adm-icon-btn" icon={<DeleteOutlined />} /></Tooltip>
                     </Popconfirm>
                 </Space>
             )
@@ -208,9 +212,9 @@ function AdminCarriagesTable({ carriages, fetchCarriages }) {
                     dataSource={carriages}
                     columns={columns}
                     rowKey="id"
-                    bordered
-                    scroll={{ x: 1400 }}
-                    pagination={{ pageSize: 10 }}
+                    size="middle"
+                    scroll={{ x: 1100 }}
+                    pagination={{ pageSize: 10, showSizeChanger: false }}
                     rowClassName={(_, index) => (index % 2 === 0 ? 'table-row-light' : 'table-row-dark')}
                 />
             </Form>

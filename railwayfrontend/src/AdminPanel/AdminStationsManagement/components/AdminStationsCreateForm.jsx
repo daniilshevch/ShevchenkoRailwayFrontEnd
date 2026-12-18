@@ -42,7 +42,16 @@ function AdminStationsCreateForm({ fetchStations, isCreateModalVisible, setIsCre
         <>
             {contextHolder}
             <Modal
-                title={<span><PlusCircleOutlined /> Додати нову станцію</span>}
+                title={
+                    <div className="adm-modal-title">
+                        <span className="adm-modal-icon"><PlusCircleOutlined /></span>
+                        <span>
+                            <span className="adm-modal-heading">Додати нову станцію</span>
+                            <span className="adm-modal-subheading">Основні дані, приналежність і розташування</span>
+                        </span>
+                    </div>
+                }
+                rootClassName="adm-modal"
                 open={isCreateModalVisible}
                 onCancel={() => {
                     setIsCreateModalVisible(false);
@@ -51,11 +60,12 @@ function AdminStationsCreateForm({ fetchStations, isCreateModalVisible, setIsCre
                 onOk={handleCreate}
                 confirmLoading={loading}
                 okText="Створити"
+                cancelText="Відміна"
                 width={700}
                 centered
             >
                 <Form form={createForm} layout="vertical" initialValues={{ type_of: 0, region: 1 }}>
-                    <Divider orientation="left" plain><InfoCircleOutlined /> Основні дані</Divider>
+                    <Divider orientation="left" plain style={{ marginTop: 0 }}><InfoCircleOutlined /> Основні дані</Divider>
                     <Row gutter={16}>
                         <Col span={6}>
                             <Form.Item label="Внутрішній ID" name="id" rules={[{ required: true, message: 'ID обов’язковий' }]}>
