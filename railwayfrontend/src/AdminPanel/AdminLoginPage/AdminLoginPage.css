@@ -1,95 +1,339 @@
-﻿.admin-login-page {
+﻿/* Вхід адміністратора (alp-*) */
+.alp-page {
     display: flex;
-    height: 100vh;
+    min-height: 100vh;
     width: 100%;
-    overflow: hidden;
-    background-color: #f0f2f5;
+    background: #f3f6fb;
+    font-family: 'Inter', system-ui, sans-serif;
 }
 
-
-.admin-login-sidebar {
+/* ---------- Ліва частина ---------- */
+.alp-hero {
+    position: relative;
     flex: 1;
-    background: linear-gradient(rgba(0, 21, 41, 0.8), rgba(0, 21, 41, 0.8)),
-    url('/background_images/admin_login.jpeg');
-    background-size: cover;
-    background-position: center;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 36px 48px;
+    background:
+        radial-gradient(circle at 100% 0%, rgba(31, 94, 255, 0.45), transparent 55%),
+        linear-gradient(160deg, rgba(11, 31, 68, 0.94) 0%, rgba(16, 48, 106, 0.86) 100%),
+        url('/background_images/admin_login.jpeg') center / cover no-repeat;
+    color: #fff;
+}
+
+.alp-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    align-self: flex-start;
+    text-decoration: none;
+}
+
+.alp-brand-logo {
+    width: 42px;
+    height: 42px;
+    padding: 3px;
+    border-radius: 12px;
+    background: #fff;
+    object-fit: contain;
+}
+
+.alp-brand-name {
+    font-size: 20px;
+    font-weight: 800;
+    color: #fff;
+}
+
+.alp-brand-name span {
+    color: #8fb0ff;
+}
+
+.alp-hero-body {
+    max-width: 520px;
+}
+
+.alp-hero-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: #d4e157;
+    color: #0b1f44;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+}
+
+.alp-hero-title {
+    margin: 16px 0 0;
+    font-size: 40px;
+    font-weight: 800;
+    line-height: 1.15;
+    color: #fff;
+}
+
+.alp-hero-text {
+    margin: 12px 0 0;
+    font-size: 16px;
+    line-height: 1.55;
+    color: #c9d4ea;
+}
+
+.alp-features {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin: 28px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.alp-features li {
     display: flex;
     align-items: center;
+    gap: 12px;
+    font-size: 15px;
+    font-weight: 600;
+    color: #e6ecf8;
+}
+
+.alp-feature-icon {
+    display: inline-flex;
+    align-items: center;
     justify-content: center;
-    color: white;
-}
-
-.admin-logo-section {
-    text-align: center;
-    margin-top: -3rem;
-}
-
-.admin-icon-logo {
-    font-size: 64px;
-    margin-bottom: 5px;
-    color: #1890ff;
-}
-
-.admin-logo-text {
-    color: white !important;
-    margin: 0 !important;
-    letter-spacing: 2px;
-}
-
-.admin-logo-subtext {
-    color: rgba(255,255,255,0.7) !important;
-    font-weight: bold;
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 11px;
+    background: rgba(255, 255, 255, 0.08);
+    color: #fff;
     font-size: 16px;
 }
 
-.admin-login-content {
-    width: 450px;
+.alp-hero-footer {
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.5);
+}
+
+/* ---------- Права частина ---------- */
+.alp-content {
     display: flex;
     align-items: center;
     justify-content: center;
-    background: white;
-    box-shadow: -10px 0 20px rgba(0,0,0,0.05);
+    width: 520px;
+    padding: 40px 28px;
+    background: #fff;
+    box-shadow: -12px 0 32px rgba(11, 31, 68, 0.06);
 }
 
-.admin-login-box {
+.alp-box {
     width: 100%;
-    padding: 0 50px;
+    max-width: 380px;
 }
 
-.admin-login-btn {
+.alp-eyebrow {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: #0052cc;
+}
+
+.alp-title {
+    margin: 6px 0 0;
+    font-size: 28px;
+    font-weight: 800;
+    line-height: 1.2;
+    color: #0b1f44;
+}
+
+.alp-subtitle {
+    margin: 8px 0 0;
+    font-size: 14px;
+    line-height: 1.5;
+    color: #7a879c;
+}
+
+.alp-form {
+    margin-top: 28px;
+}
+
+.alp-form .ant-form-item-label > label {
+    font-size: 13px;
+    font-weight: 700;
+    color: #0b1f44;
+}
+
+.alp-form .ant-input-affix-wrapper {
+    border-color: #dbe3ef;
+    border-radius: 12px;
+    background: #f7f9fc;
+}
+
+.alp-form .ant-input-affix-wrapper input {
+    background: transparent;
+}
+
+.alp-form .ant-input-affix-wrapper:hover {
+    border-color: #9db8ea;
+}
+
+.alp-form .ant-input-affix-wrapper-focused {
+    border-color: #0052cc;
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(0, 82, 204, 0.12);
+}
+
+.alp-form .ant-input-prefix {
+    margin-inline-end: 10px;
+    color: #8a97ad;
+}
+
+/* Кнопки */
+.alp-primary-btn.ant-btn {
     height: 50px;
-    background: #001529 !important; /* Темно-синій "корпоративний" колір */
-    border: none;
-    font-weight: 600;
-    margin-top: 10px;
+    margin-top: 6px;
+    border: 0;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #0052cc 0%, #003d99 100%) !important;
+    box-shadow: 0 8px 20px rgba(0, 82, 204, 0.25);
+    font-size: 15px;
+    font-weight: 700;
+    transition: transform 0.2s, box-shadow 0.2s;
 }
 
-.admin-login-btn:hover {
-    background: #1890ff !important;
+.alp-primary-btn.ant-btn:not(:disabled):hover {
+    transform: translateY(-1px);
+    box-shadow: 0 12px 26px rgba(0, 82, 204, 0.32);
 }
 
-@media (max-width: 800px) {
-    .admin-login-sidebar { display: none; }
-    .admin-login-content { width: 100%; }
+.alp-secondary-btn.ant-btn,
+.alp-google-btn.ant-btn {
+    height: 48px;
+    border: 1px solid #dbe3ef;
+    border-radius: 12px;
+    color: #0b1f44;
+    font-weight: 700;
 }
-.admin-google-btn {
-    height: 45px;
+
+.alp-secondary-btn.ant-btn:not(:disabled):hover,
+.alp-google-btn.ant-btn:not(:disabled):hover {
+    border-color: #9db8ea !important;
+    background: #f5f8ff !important;
+    color: #0052cc !important;
+}
+
+.alp-google-btn .anticon {
+    color: #ea4335;
+    font-size: 16px;
+}
+
+.alp-divider {
     display: flex;
     align-items: center;
+    gap: 12px;
+    margin: 18px 0;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: #8a97ad;
+}
+
+.alp-divider::before,
+.alp-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: #e3e9f3;
+}
+
+.alp-back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 28px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #5b6b86;
+    text-decoration: none;
+}
+
+.alp-back-link:hover {
+    color: #0052cc;
+}
+
+/* Вже авторизований */
+.alp-session {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+
+.alp-session-icon {
+    display: inline-flex;
+    align-items: center;
     justify-content: center;
-    border-radius: 8px;
-    border-color: #d9d9d9;
-    font-weight: 500;
-    transition: all 0.3s;
+    width: 72px;
+    height: 72px;
+    margin-bottom: 14px;
+    border-radius: 22px;
+    background: linear-gradient(135deg, #0b1f44 0%, #10306a 100%);
+    box-shadow: 0 12px 26px rgba(11, 31, 68, 0.22);
+    color: #fff;
+    font-size: 30px;
 }
 
-.admin-google-btn:hover {
-    background-color: #f5f5f5;
-    border-color: #1890ff;
+.alp-session-caption {
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: #ecf8e3;
+    color: #389e0d;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
 }
 
-/* Додатково для Divider, щоб він не займав багато місця */
-.ant-divider-horizontal.ant-divider-with-text {
-    margin: 15px 0;
+.alp-session .alp-title {
+    margin-top: 12px;
+    overflow-wrap: anywhere;
 }
 
+.alp-session-name {
+    margin-top: 8px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: #f3f6fb;
+    color: #0b1f44;
+    font-size: 14px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.alp-session-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+    margin-top: 26px;
+}
+
+.alp-session + .alp-back-link {
+    display: flex;
+    justify-content: center;
+}
+
+@media (max-width: 900px) {
+    .alp-hero {
+        display: none;
+    }
+
+    .alp-content {
+        width: 100%;
+    }
+}

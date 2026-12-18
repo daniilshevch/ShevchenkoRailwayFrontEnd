@@ -42,7 +42,16 @@ function AdminCarriagesCreateForm({ fetchCarriages, isCreateModalVisible, setIsC
         <>
             {contextHolder}
             <Modal
-                title={<span><PlusCircleOutlined /> Реєстрація нового вагона</span>}
+                title={
+                    <div className="adm-modal-title">
+                        <span className="adm-modal-icon"><PlusCircleOutlined /></span>
+                        <span>
+                            <span className="adm-modal-heading">Реєстрація нового вагона</span>
+                            <span className="adm-modal-subheading">Основні дані, оснащення та капітальний ремонт</span>
+                        </span>
+                    </div>
+                }
+                rootClassName="adm-modal"
                 open={isCreateModalVisible}
                 onCancel={() => {
                     setIsCreateModalVisible(false);
@@ -51,6 +60,7 @@ function AdminCarriagesCreateForm({ fetchCarriages, isCreateModalVisible, setIsC
                 onOk={handleCreate}
                 confirmLoading={loading}
                 okText="Зареєструвати"
+                cancelText="Відміна"
                 width={700}
                 centered
             >
@@ -60,7 +70,7 @@ function AdminCarriagesCreateForm({ fetchCarriages, isCreateModalVisible, setIsC
                     in_current_use: true,
                     renewal_fact: false
                 }}>
-                    <Divider orientation="left" plain><SettingOutlined /> Основні дані</Divider>
+                    <Divider orientation="left" plain style={{ marginTop: 0 }}><SettingOutlined /> Основні дані</Divider>
                     <Row gutter={16}>
                         <Col span={8}>
                             <Form.Item label="ID вагона (номер)" name="id" rules={[{ required: true, message: 'Вкажіть номер' }]}>

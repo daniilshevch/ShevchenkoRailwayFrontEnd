@@ -1,6 +1,6 @@
 ﻿import React, { useState } from "react";
-import { Button, Form, Input, message, Popconfirm, Table, Typography, Space, Tag, Select } from "antd";
-import { SearchOutlined, EditOutlined, DeleteOutlined, EnvironmentOutlined } from "@ant-design/icons";
+import { Button, Form, Input, message, Popconfirm, Table, Space, Select, Tooltip } from "antd";
+import { SearchOutlined, EditOutlined, DeleteOutlined, EnvironmentOutlined, CheckOutlined, CloseOutlined } from "@ant-design/icons";
 import { STATION_TYPE_OPTIONS, REGION_OPTIONS } from "./AdminStationsEnums.js";
 import { enumOptions } from "../../GeneralComponents/EnumOptionConvertion.jsx";
 import {
@@ -8,7 +8,12 @@ import {
 } from "../../../../SystemUtils/InterpreterMethodsAndDictionaries/StationsDictionary.js";
 import { SERVER_URL } from "../../../../SystemUtils/ServerConnectionConfiguration/ConnectionConfiguration.js";
 
-const { Text } = Typography;
+// Колір і короткий підпис типу станції (лише для відображення в таблиці)
+const STATION_TYPE_VIEW = {
+    0: { label: 'Вантажно-пасажирська', className: 'adm-chip--blue' },
+    1: { label: 'Пасажирська', className: 'adm-chip--green' },
+    2: { label: 'Вантажна', className: 'adm-chip--gold' }
+};
 
 function AdminStationsTable({ stations, fetchStations }) {
     const [messageApi, contextHolder] = message.useMessage();
@@ -65,15 +70,15 @@ function AdminStationsTable({ stations, fetchStations }) {
             title: 'ID',
             dataIndex: 'id',
             key: 'id',
-            width: 80,
+            width: 90,
             fixed: 'left',
-            render: (text) => <Text style = {{fontWeight: 500}}>{text}</Text>
+            render: (text) => <span className="adm-code">{text}</span>
         },
         {
             title: 'Назва',
             dataIndex: 'title',
             key: 'title',
-            width: 180,
+            width: 220,
             filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }) => (
                 <div style={{ padding: 8 }}>
                     <Input
@@ -95,29 +100,41 @@ function AdminStationsTable({ stations, fetchStations }) {
                 <Form.Item name="title" style={{ margin: 0 }} rules={[{ required: true }]}>
                     <Input size="small" />
                 </Form.Item>
-            ) : <Text strong>{stationTitleIntoUkrainian(text)}</Text>
+            ) : (
+                <span className="adm-station">
+                    <span className="adm-station-dot" />
+                    <span className="adm-station-names">
+                        <span>{stationTitleIntoUkrainian(text)}</span>
+                        <span className="adm-station-latin">{text}</span>
+                    </span>
+                </span>
+            )
         },
         {
             title: 'Тип',
             dataIndex: 'type_of',
-            width: 180,
+            width: 190,
             render: (val, record) => isEdited(record) ? (
                 <Form.Item name="type_of" style={{ margin: 0 }}>
                     <Select size="small">{enumOptions(STATION_TYPE_OPTIONS)}</Select>
                 </Form.Item>
-            ) : <Tag color="blue">{STATION_TYPE_OPTIONS[val]}</Tag>
+            ) : (STATION_TYPE_VIEW[val]
+                ? <span className={`adm-chip ${STATION_TYPE_VIEW[val].className}`}>{STATION_TYPE_VIEW[val].label}</span>
+                : <span className="adm-muted">—</span>)
         },
         {
             title: 'Область',
             dataIndex: 'region',
-            width: 160,
+            width: 170,
             render: (val, record) => isEdited(record) ? (
                 <Form.Item name="region" style={{ margin: 0 }}>
                     <Select size="small" showSearch filterOption={(input, option) => option.children.toLowerCase().includes(input.toLowerCase())}>
                         {enumOptions(REGION_OPTIONS)}
                     </Select>
                 </Form.Item>
-            ) : REGION_OPTIONS[val]
+            ) : (REGION_OPTIONS[val]
+                ? <span className="adm-cell-text">{REGION_OPTIONS[val]} <span className="adm-muted">обл.</span></span>
+                : <span className="adm-muted">—</span>)
         },
         {
             title: 'Філія (Залізниця)',
@@ -127,36 +144,38 @@ function AdminStationsTable({ stations, fetchStations }) {
                 <Form.Item name="railway_branch_title" style={{ margin: 0 }} rules={[{ required: true }]}>
                     <Input size="small" />
                 </Form.Item>
-            ) : text
+            ) : (text ? <span className="adm-chip">{text}</span> : <span className="adm-muted">—</span>)
         },
         {
-            title: 'Локація/Адреса',
+            title: 'Локація / Адреса',
             dataIndex: 'location',
             width: 200,
             render: (text, record) => isEdited(record) ? (
                 <Form.Item name="location" style={{ margin: 0 }}>
                     <Input size="small" />
                 </Form.Item>
-            ) : <Text type="secondary"><EnvironmentOutlined /> {text || '—'}</Text>
+            ) : (text
+                ? <span className="adm-location"><EnvironmentOutlined /><span>{text}</span></span>
+                : <span className="adm-muted">—</span>)
         },
         {
             title: 'Дії',
             fixed: 'right',
-            width: 180,
+            width: 100,
             align: 'center',
             render: (_, record) => isEdited(record) ? (
-                <Space>
-                    <Button type="primary" size="small" onClick={() => saveUpdate(record.id)}>ОК</Button>
-                    <Button size="small" onClick={() => setEditingKey('')}>Ні</Button>
+                <Space size={6}>
+                    <Tooltip title="Зберегти"><Button type="primary" size="small" className="adm-icon-btn" icon={<CheckOutlined />} onClick={() => saveUpdate(record.id)} /></Tooltip>
+                    <Tooltip title="Скасувати"><Button size="small" className="adm-icon-btn" icon={<CloseOutlined />} onClick={() => setEditingKey('')} /></Tooltip>
                 </Space>
             ) : (
-                <Space split={<span style={{ color: '#ccc' }}>|</span>}>
-                    <Button type="link" icon={<EditOutlined />} style={{ padding: 0 }} onClick={() => {
+                <Space size={6}>
+                    <Tooltip title="Змінити"><Button size="small" className="adm-icon-btn" icon={<EditOutlined />} onClick={() => {
                         updateForm.setFieldsValue({ ...record });
                         setEditingKey(record.id);
-                    }}>Змінити</Button>
-                    <Popconfirm title="Видалити станцію?" onConfirm={() => handleDelete(record.id)}>
-                        <Button type="link" danger icon={<DeleteOutlined />} style={{ padding: 0 }}>Видалити</Button>
+                    }} /></Tooltip>
+                    <Popconfirm title="Видалити станцію?" okText="Видалити" cancelText="Ні" okButtonProps={{ danger: true }} onConfirm={() => handleDelete(record.id)}>
+                        <Tooltip title="Видалити"><Button size="small" danger className="adm-icon-btn" icon={<DeleteOutlined />} /></Tooltip>
                     </Popconfirm>
                 </Space>
             )
@@ -171,9 +190,9 @@ function AdminStationsTable({ stations, fetchStations }) {
                     dataSource={stations}
                     columns={columns}
                     rowKey="id"
-                    bordered
-                    scroll={{ x: 1400 }}
-                    pagination={{ pageSize: 15 }}
+                    size="middle"
+                    scroll={{ x: 1100 }}
+                    pagination={{ pageSize: 15, showSizeChanger: false }}
                     rowClassName={(_, index) => (index % 2 === 0 ? 'table-row-light' : 'table-row-dark')}
                 />
             </Form>

@@ -1,11 +1,10 @@
 ﻿import React, { useEffect, useState } from 'react';
-import { Button, message, Card, Typography, Space } from 'antd';
+import { Button, message, Card } from 'antd';
+import { PlusOutlined } from '@ant-design/icons';
 import AdminTrainRoutesTable from "../components/AdminTrainRoutesTable.jsx";
 import AdminTrainRoutesCreateForm from "../components/AdminTrainRoutesCreateForm.jsx";
 import './AdminTrainRoutesListPage.css';
 import { SERVER_URL } from "../../../../SystemUtils/ServerConnectionConfiguration/ConnectionConfiguration.js";
-
-const { Title } = Typography;
 
 function AdminTrainRoutesListPage() {
     const [messageApi, contextHolder] = message.useMessage();
@@ -34,14 +33,20 @@ function AdminTrainRoutesListPage() {
     }, []);
 
     return (
-        <Card style={{ margin: '20px', borderRadius: '12px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }}>
+        <Card className="adm-page-card">
             {contextHolder}
-            <Space style={{ marginBottom: 20, justifyContent: 'space-between', width: '100%' }}>
-                <Title level={3} style={{ margin: 0 }}>Управління маршрутами</Title>
-                <Button type="primary" size="large" onClick={() => setIsCreateModalVisible(true)}>
-                    + Створити маршрут
+            <div className="adm-page-head">
+                <div>
+                    <h1 className="adm-page-title">Управління маршрутами</h1>
+                    <p className="adm-page-subtitle">
+                        Маршрути поїздів, їхні характеристики та перехід до рейсів
+                        <span className="adm-count">{routes.length}</span>
+                    </p>
+                </div>
+                <Button type="primary" size="large" icon={<PlusOutlined />} onClick={() => setIsCreateModalVisible(true)}>
+                    Створити маршрут
                 </Button>
-            </Space>
+            </div>
             <AdminTrainRoutesTable routes={routes} fetchRoutes={fetchRoutes} />
             <AdminTrainRoutesCreateForm
                 fetchRoutes={fetchRoutes}

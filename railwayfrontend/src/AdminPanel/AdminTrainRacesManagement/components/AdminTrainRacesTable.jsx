@@ -1,10 +1,17 @@
-﻿import { Button, Popconfirm, Form, Input, message, Table, Typography, Space, Tag } from "antd";
+﻿import { Button, Popconfirm, Form, Input, message, Table, Space, Tooltip } from "antd";
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { SearchOutlined, EditOutlined, DeleteOutlined, InfoCircleOutlined } from "@ant-design/icons";
+import { SearchOutlined, EditOutlined, DeleteOutlined, CheckOutlined, CloseOutlined, RightOutlined } from "@ant-design/icons";
 import { SERVER_URL } from "../../../../SystemUtils/ServerConnectionConfiguration/ConnectionConfiguration.js";
 
-const { Text } = Typography;
+// Дата відправлення у вигляді «14 лют. 2025» + день тижня (лише відображення)
+const formatRaceDate = (date) => {
+    const value = new Date(date);
+    return {
+        day: value.toLocaleDateString('uk-UA', { day: 'numeric', month: 'short', year: 'numeric' }),
+        weekday: value.toLocaleDateString('uk-UA', { weekday: 'long' }),
+    };
+};
 
 function AdminTrainRacesTable({ races, fetchRaces }) {
     const [messageApi, contextHolder] = message.useMessage();
@@ -54,7 +61,7 @@ function AdminTrainRacesTable({ races, fetchRaces }) {
             title: 'ID рейсу',
             dataIndex: 'id',
             key: 'id',
-            width: 120,
+            width: 190,
             fixed: 'left',
             filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }) => (
                 <div style={{ padding: 8 }}>
@@ -71,15 +78,23 @@ function AdminTrainRacesTable({ races, fetchRaces }) {
                     </Space>
                 </div>
             ),
-            filterIcon: (filtered) => <SearchOutlined style={{ color: filtered ? '#1890ff' : undefined }} />,
+            filterIcon: (filtered) => <SearchOutlined style={{ color: filtered ? '#0052cc' : undefined }} />,
             onFilter: (value, record) => record.id.toString().includes(value),
-            render: (id) => <Text strong>{id}</Text>
+            render: (id) => <span className="adm-code">{id}</span>
         },
         {
             title: 'Дата відправлення',
             dataIndex: 'departure_date',
             width: 180,
-            render: (date) => <Tag color="blue">{new Date(date).toLocaleDateString()}</Tag>
+            render: (date) => {
+                const { day, weekday } = formatRaceDate(date);
+                return (
+                    <span className="adm-date">
+                        <span className="adm-date-day">{day}</span>
+                        <span className="adm-date-weekday">{weekday}</span>
+                    </span>
+                );
+            }
         },
         {
             title: 'Коефіцієнт рейсу',
@@ -90,41 +105,37 @@ function AdminTrainRacesTable({ races, fetchRaces }) {
                     <Input type="number" step="0.1" />
                 </Form.Item>
             ) : (
-                <Text code>{record.train_race_coefficient}</Text>
+                <span className="adm-number">×{record.train_race_coefficient}</span>
             ),
         },
         {
             title: "Деталізація",
-            width: 150,
+            width: 190,
             align: 'center',
             render: (_, record) => (
-                <Button
-                    icon={<InfoCircleOutlined />}
-                    onClick={() => navigate(`/admin/${record.id}/info`)}
-                    type="link"
-                >
-                    Деталі
+                <Button size="small" className="adm-link-btn" onClick={() => navigate(`/admin/${record.id}/info`)}>
+                    Розклад і склад <RightOutlined />
                 </Button>
             )
         },
         {
             title: 'Дії',
             fixed: 'right',
-            width: 180,
+            width: 100,
             align: 'center',
             render: (_, record) => isEdited(record) ? (
-                <Space>
-                    <Button type="primary" size="small" onClick={() => saveUpdate(record.id)}>Зберегти</Button>
-                    <Button size="small" onClick={() => setEditingKey('')}>Відміна</Button>
+                <Space size={6}>
+                    <Tooltip title="Зберегти"><Button type="primary" size="small" className="adm-icon-btn" icon={<CheckOutlined />} onClick={() => saveUpdate(record.id)} /></Tooltip>
+                    <Tooltip title="Скасувати"><Button size="small" className="adm-icon-btn" icon={<CloseOutlined />} onClick={() => setEditingKey('')} /></Tooltip>
                 </Space>
             ) : (
-                <Space>
-                    <Button type="link" icon={<EditOutlined />} onClick={() => {
+                <Space size={6}>
+                    <Tooltip title="Редагувати"><Button size="small" className="adm-icon-btn" icon={<EditOutlined />} onClick={() => {
                         updateForm.setFieldsValue({ ...record });
                         setEditingKey(record.id);
-                    }}>Редагувати</Button>
-                    <Popconfirm title="Видалити цей рейс?" onConfirm={() => handleDelete(record.id)}>
-                        <Button type="link" danger icon={<DeleteOutlined />}>Видалити</Button>
+                    }} /></Tooltip>
+                    <Popconfirm title="Видалити цей рейс?" okText="Видалити" cancelText="Ні" okButtonProps={{ danger: true }} onConfirm={() => handleDelete(record.id)}>
+                        <Tooltip title="Видалити"><Button size="small" danger className="adm-icon-btn" icon={<DeleteOutlined />} /></Tooltip>
                     </Popconfirm>
                 </Space>
             ),
@@ -139,7 +150,7 @@ function AdminTrainRacesTable({ races, fetchRaces }) {
                     dataSource={races}
                     columns={columns}
                     rowKey="id"
-                    bordered
+                    size="middle"
                     scroll={{ x: 800 }}
                     rowClassName={(_, index) => (index % 2 === 0 ? 'table-row-light' : 'table-row-dark')}
                     pagination={{ pageSize: 10 }}

@@ -1,11 +1,9 @@
 ﻿import React, { useEffect, useState } from 'react';
-import { Button, message, Card, Typography, Space } from 'antd';
-import { GlobalOutlined, PlusOutlined } from '@ant-design/icons';
+import { Button, message, Card } from 'antd';
+import { PlusOutlined } from '@ant-design/icons';
 import AdminStationsTable from "../components/AdminStationsTable.jsx";
 import AdminStationsCreateForm from "../components/AdminStationsCreateForm.jsx";
 import { SERVER_URL } from "../../../../SystemUtils/ServerConnectionConfiguration/ConnectionConfiguration.js";
-
-const { Title } = Typography;
 
 function AdminStationsListPage() {
     const [messageApi, contextHolder] = message.useMessage();
@@ -33,16 +31,20 @@ function AdminStationsListPage() {
     }, []);
 
     return (
-        <Card style={{ margin: '20px', borderRadius: '12px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }}>
+        <Card className="adm-page-card">
             {contextHolder}
-            <Space style={{ marginBottom: 20, justifyContent: 'space-between', width: '100%' }}>
-                <Title level={3} style={{ margin: 0 }}>
-                    <GlobalOutlined /> Реєстр залізничних станцій
-                </Title>
+            <div className="adm-page-head">
+                <div>
+                    <h1 className="adm-page-title">Реєстр залізничних станцій</h1>
+                    <p className="adm-page-subtitle">
+                        Довідник станцій: тип, область, залізнична філія та розташування
+                        <span className="adm-count">{stations.length}</span>
+                    </p>
+                </div>
                 <Button type="primary" size="large" icon={<PlusOutlined />} onClick={() => setIsCreateModalVisible(true)}>
                     Створити станцію
                 </Button>
-            </Space>
+            </div>
 
             <AdminStationsTable stations={stations} fetchStations={fetchStations} />
 

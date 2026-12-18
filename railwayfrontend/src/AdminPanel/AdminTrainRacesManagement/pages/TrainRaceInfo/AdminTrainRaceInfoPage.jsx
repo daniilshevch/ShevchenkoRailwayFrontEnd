@@ -1,17 +1,14 @@
 ﻿import React from 'react';
 import { useParams, useNavigate } from "react-router-dom";
-import { Typography, Divider, Card, Tabs, Button, Space, Tag, Descriptions } from 'antd';
+import { Card, Tabs, Button } from 'antd';
 import {
     ArrowLeftOutlined,
-    HistoryOutlined,
     ContainerOutlined,
     InfoCircleOutlined,
     EnvironmentOutlined
 } from '@ant-design/icons';
 import AdminTrainStopsList from "../../../AdminTrainStopsManagement/components/AdminTrainStopsList.jsx";
 import AdminCarriageAssignmentsList from "../../../AdminCarriageAssignmentsManagement/components/AdminCarriageAssignmentsList.jsx";
-
-const { Title, Text } = Typography;
 
 function AdminTrainRaceInfoPage() {
     const { train_race_id } = useParams();
@@ -40,46 +37,45 @@ function AdminTrainRaceInfoPage() {
     ];
 
     return (
-        <div style={{ padding: '24px', backgroundColor: '#f0f2f5', minHeight: '100vh' }}>
-            {/* Навігаційна панель */}
-            <div style={{ marginBottom: 24, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                <Space size="large">
-                    <Button
-                        icon={<ArrowLeftOutlined />}
-                        onClick={() => navigate(-1)}
-                        type="default"
-                        shape="circle"
-                    />
-                    <div>
-                        <Title level={2} style={{ margin: 0 }}>Характеристика рейсу</Title>
-                        <Text type="secondary" style = {{fontWeight: 500}}>Керування розкладом та складом рейсу поїзда</Text>
+        <div className="adm-race-page">
+            {/* Заголовок і зведення рейсу */}
+            <Card className="adm-page-card" style={{ marginBottom: 16 }}>
+                <div className="adm-page-head">
+                    <div className="adm-page-head-main">
+                        <Button
+                            className="adm-back-btn"
+                            icon={<ArrowLeftOutlined />}
+                            onClick={() => navigate(-1)}
+                            aria-label="Назад"
+                        />
+                        <div>
+                            <h1 className="adm-page-title">Характеристика рейсу</h1>
+                            <p className="adm-page-subtitle">Керування розкладом та складом рейсу поїзда</p>
+                        </div>
                     </div>
-                </Space>
-                <Tag color="blue" style={{ fontSize: '16px', padding: '4px 12px' }}>
-                    ID: {train_race_id}
-                </Tag>
-            </div>
+                    <span className="adm-code adm-code--lg">{train_race_id}</span>
+                </div>
 
-            {/* Верхня картка зі зведеною інформацією */}
-            <Card
-                style={{ marginBottom: 24, borderRadius: '12px', border: 'none', boxShadow: '0 2px 8px rgba(0,0,0,0.06)' }}
-                title={<span><InfoCircleOutlined /> Загальні відомості</span>}
-            >
-                <Descriptions bordered column={{ xxl: 3, xl: 3, lg: 3, md: 2, sm: 1, xs: 1 }}>
-                    <Descriptions.Item label="Рейс">{train_race_id}</Descriptions.Item>
-                    <Descriptions.Item label="Статус">
-                        <Tag color="processing">Активний</Tag>
-                    </Descriptions.Item>
-                    <Descriptions.Item label="Тип управління">Адміністративний</Descriptions.Item>
-                </Descriptions>
+                <div className="adm-race-summary">
+                    <div className="adm-race-fact">
+                        <span className="adm-race-fact-label"><InfoCircleOutlined /> Рейс</span>
+                        <span className="adm-race-fact-value">{train_race_id}</span>
+                    </div>
+                    <div className="adm-race-fact">
+                        <span className="adm-race-fact-label">Статус</span>
+                        <span className="adm-race-fact-value"><span className="adm-chip adm-chip--blue">Активний</span></span>
+                    </div>
+                    <div className="adm-race-fact">
+                        <span className="adm-race-fact-label">Тип управління</span>
+                        <span className="adm-race-fact-value">Адміністративний</span>
+                    </div>
+                </div>
             </Card>
 
-            {/* Основна робоча область із вкладками */}
-            <Card
-                style={{ borderRadius: '12px', border: 'none', boxShadow: '0 2px 8px rgba(0,0,0,0.06)' }}
-                bodyStyle={{ padding: '0 24px 24px 24px' }}
-            >
+            {/* Розклад і склад */}
+            <Card className="adm-page-card">
                 <Tabs
+                    className="adm-race-tabs"
                     defaultActiveKey="1"
                     items={tabItems}
                     size="large"

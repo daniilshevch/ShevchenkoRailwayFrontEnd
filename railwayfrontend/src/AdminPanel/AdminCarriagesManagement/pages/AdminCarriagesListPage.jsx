@@ -1,11 +1,9 @@
 ﻿import React, { useEffect, useState } from 'react';
-import { Button, message, Card, Typography, Space } from 'antd';
-import { ContainerOutlined, PlusOutlined } from '@ant-design/icons';
+import { Button, message, Card } from 'antd';
+import { PlusOutlined } from '@ant-design/icons';
 import AdminCarriagesTable from "../components/AdminCarriagesTable.jsx";
 import AdminCarriagesCreateForm from "../components/AdminCarriagesCreateForm.jsx";
 import { SERVER_URL } from "../../../../SystemUtils/ServerConnectionConfiguration/ConnectionConfiguration.js";
-
-const { Title } = Typography;
 
 function AdminCarriagesListPage() {
     const [messageApi, contextHolder] = message.useMessage();
@@ -33,16 +31,20 @@ function AdminCarriagesListPage() {
     }, []);
 
     return (
-        <Card style={{ margin: '20px', borderRadius: '12px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }}>
+        <Card className="adm-page-card">
             {contextHolder}
-            <Space style={{ marginBottom: 20, justifyContent: 'space-between', width: '100%' }}>
-                <Title level={3} style={{ margin: 0 }}>
-                    <ContainerOutlined /> Реєстр пасажирських вагонів
-                </Title>
+            <div className="adm-page-head">
+                <div>
+                    <h1 className="adm-page-title">Реєстр пасажирських вагонів</h1>
+                    <p className="adm-page-subtitle">
+                        Вагонний парк: тип, клас, місткість, оснащення та стан експлуатації
+                        <span className="adm-count">{carriages.length}</span>
+                    </p>
+                </div>
                 <Button type="primary" size="large" icon={<PlusOutlined />} onClick={() => setIsCreateModalVisible(true)}>
                     Додати вагон
                 </Button>
-            </Space>
+            </div>
 
             <AdminCarriagesTable carriages={carriages} fetchCarriages={fetchCarriages} />
 

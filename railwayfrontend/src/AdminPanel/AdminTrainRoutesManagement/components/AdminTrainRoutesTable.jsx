@@ -1,4 +1,4 @@
-﻿import { Button, Form, Input, message, Popconfirm, Select, Switch, Table, Tag, Typography, Space } from "antd";
+﻿import { Button, Form, Input, message, Popconfirm, Select, Switch, Table, Space, Tooltip } from "antd";
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { enumOptions, enumOptionsForStrings } from "../../GeneralComponents/EnumOptionConvertion.jsx";
@@ -10,14 +10,14 @@ import {
     TRAIN_QUALITY_CLASS_OPTIONS,
     TRIP_TYPE_OPTIONS
 } from "./AdminTrainRoutesEnums.js";
-import {SearchOutlined} from "@ant-design/icons";
+import {SearchOutlined, EditOutlined, DeleteOutlined, CheckOutlined, CloseOutlined, RightOutlined, StarFilled} from "@ant-design/icons";
 import 'antd/dist/reset.css';
 import changeTrainRouteIdIntoUkrainian
     from "../../../../SystemUtils/InterpreterMethodsAndDictionaries/TrainRoutesDictionary.js";
 import changeTrainRouteBrandedNameIntoUkrainian
     from "../../../../SystemUtils/InterpreterMethodsAndDictionaries/TrainBrandedNamesDictionary.js";
 import { SERVER_URL } from "../../../../SystemUtils/ServerConnectionConfiguration/ConnectionConfiguration.js";
-const { Text } = Typography;
+
 
 function AdminTrainRoutesTable({ routes, fetchRoutes }) {
     const [messageApi, contextHolder] = message.useMessage();
@@ -92,22 +92,24 @@ function AdminTrainRoutesTable({ routes, fetchRoutes }) {
                 </div>
             ),
             filterIcon: (filtered) => (
-                <SearchOutlined style={{ color: filtered ? '#1890ff' : undefined }} />
+                <SearchOutlined style={{ color: filtered ? '#0052cc' : undefined }} />
             ),
             onFilter: (value, record) =>
                 record.id.toString().toLowerCase().includes(value.toLowerCase()),
-            width: 80,
+            width: 110,
             fixed: 'left',
-            render: (id) => <Text strong>{changeTrainRouteIdIntoUkrainian(id)}</Text>
+            render: (id) => <span className="adm-train-pill">{changeTrainRouteIdIntoUkrainian(id)}</span>
         },
         {
             title: 'Фірмова назва',
             dataIndex: 'branded_name',
-            width: 150,
+            width: 190,
             ellipsis: true,
             render: (_, record) => isEdited(record) ?
                 <Form.Item name="branded_name" style={{ margin: 0 }}><Input /></Form.Item> :
-                <Text italic>{changeTrainRouteBrandedNameIntoUkrainian(record.branded_name) || "—"}</Text>
+                (changeTrainRouteBrandedNameIntoUkrainian(record.branded_name)
+                    ? <span className="adm-branded-name">{changeTrainRouteBrandedNameIntoUkrainian(record.branded_name)}</span>
+                    : <span className="adm-muted">—</span>)
         },
         {
             title: 'Філія',
@@ -115,7 +117,7 @@ function AdminTrainRoutesTable({ routes, fetchRoutes }) {
             width: 180,
             render: (_, record) => isEdited(record) ?
                 <Form.Item name="railway_branch_title" style={{ margin: 0 }}><Select>{enumOptionsForStrings(RAILWAY_BRANCH_OPTIONS)}</Select></Form.Item> :
-                <Tag color="blue" style={{ borderRadius: '4px' }}>{RAILWAY_BRANCH_OPTIONS[record.railway_branch_title]}</Tag>
+                <span className="adm-chip">{RAILWAY_BRANCH_OPTIONS[record.railway_branch_title]}</span>
         },
         {
             title: 'Клас',
@@ -123,7 +125,7 @@ function AdminTrainRoutesTable({ routes, fetchRoutes }) {
             width: 100,
             render: (_, record) => isEdited(record) ?
                 <Form.Item name="quality_class" style={{ margin: 0 }}><Select>{enumOptions(TRAIN_QUALITY_CLASS_OPTIONS)}</Select></Form.Item> :
-                <Tag color="purple">{TRAIN_QUALITY_CLASS_OPTIONS[record.quality_class]}</Tag>
+                <span className={`adm-class-badge adm-class-badge--${TRAIN_QUALITY_CLASS_OPTIONS[record.quality_class]}`}>{TRAIN_QUALITY_CLASS_OPTIONS[record.quality_class]}</span>
         },
         {
             title: 'Коефіцієнт',
@@ -131,7 +133,7 @@ function AdminTrainRoutesTable({ routes, fetchRoutes }) {
             width: 100,
             render: (_, record) => isEdited(record) ?
                 <Form.Item name="train_route_coefficient" style={{ margin: 0 }}><Input type="number" step="0.1"/></Form.Item> :
-                <Text code>{record.train_route_coefficient}</Text>
+                <span className="adm-number">×{record.train_route_coefficient}</span>
         },
         {
             title: 'Тип подорожі',
@@ -139,7 +141,7 @@ function AdminTrainRoutesTable({ routes, fetchRoutes }) {
             width: 200,
             render: (_, record) => isEdited(record) ?
                 <Form.Item name="trip_type" style={{ margin: 0 }}><Select>{enumOptions(TRIP_TYPE_OPTIONS)}</Select></Form.Item> :
-                <Text style={{ fontSize: '13px' }}>{TRIP_TYPE_OPTIONS[record.trip_type]}</Text>
+                <span className="adm-cell-text">{TRIP_TYPE_OPTIONS[record.trip_type]}</span>
         },
         {
             title: 'Швидкість',
@@ -147,7 +149,7 @@ function AdminTrainRoutesTable({ routes, fetchRoutes }) {
             width: 150,
             render: (_, record) => isEdited(record) ?
                 <Form.Item name="speed_type" style={{ margin: 0 }}><Select>{enumOptions(SPEED_TYPE_OPTIONS)}</Select></Form.Item> :
-                <Tag color="cyan">{SPEED_TYPE_OPTIONS[record.speed_type]}</Tag>
+                <span className={`adm-chip adm-chip--speed-${record.speed_type}`}>{SPEED_TYPE_OPTIONS[record.speed_type]}</span>
         },
         {
             title: 'Частота',
@@ -155,7 +157,7 @@ function AdminTrainRoutesTable({ routes, fetchRoutes }) {
             width: 150,
             render: (_, record) => isEdited(record) ?
                 <Form.Item name="frequency_type" style={{ margin: 0 }}><Select>{enumOptions(FREQUENCY_TYPE_OPTIONS)}</Select></Form.Item> :
-                FREQUENCY_TYPE_OPTIONS[record.frequency_type]
+                <span className="adm-cell-text">{FREQUENCY_TYPE_OPTIONS[record.frequency_type]}</span>
         },
         {
             title: 'Призначення',
@@ -163,7 +165,7 @@ function AdminTrainRoutesTable({ routes, fetchRoutes }) {
             width: 150,
             render: (_, record) => isEdited(record) ?
                 <Form.Item name="assignment_type" style={{ margin: 0 }}><Select>{enumOptions(ASSIGNMENT_TYPE_OPTIONS)}</Select></Form.Item> :
-                <Text secondary>{ASSIGNMENT_TYPE_OPTIONS[record.assignment_type]}</Text>
+                <span className="adm-cell-text adm-muted">{ASSIGNMENT_TYPE_OPTIONS[record.assignment_type]}</span>
         },
         {
             title: 'Фірмовий',
@@ -172,32 +174,34 @@ function AdminTrainRoutesTable({ routes, fetchRoutes }) {
             align: 'center',
             render: (_, record) => isEdited(record) ?
                 <Form.Item name="is_branded" valuePropName="checked" style={{ margin: 0 }}><Switch size="small" /></Form.Item> :
-                (record.is_branded ? <Tag color="gold">ТАК</Tag> : <Tag>НІ</Tag>)
+                (record.is_branded
+                    ? <span className="adm-chip adm-chip--gold"><StarFilled /> Так</span>
+                    : <span className="adm-muted">Ні</span>)
         },
         {
             title: 'Рейси',
             width: 110,
             align: 'center',
-            render: (_, record) => <Button type="primary" ghost size="small" onClick={() => navigate(`/admin/${record.id}/train-races-list`)}>Рейси</Button>
+            render: (_, record) => <Button size="small" className="adm-link-btn" onClick={() => navigate(`/admin/${record.id}/train-races-list`)}>Рейси <RightOutlined /></Button>
         },
         {
             title: 'Дії',
             fixed: 'right', // Залишається справа при скролі
-            width: 160,
+            width: 100,
             align: 'center',
             render: (_, record) => isEdited(record) ? (
-                <Space>
-                    <Button type="primary" size="small" onClick={() => saveUpdate(record.id)}>ОК</Button>
-                    <Button size="small" onClick={() => setEditingKey('')}>Ні</Button>
+                <Space size={6}>
+                    <Tooltip title="Зберегти"><Button type="primary" size="small" className="adm-icon-btn" icon={<CheckOutlined />} onClick={() => saveUpdate(record.id)} /></Tooltip>
+                    <Tooltip title="Скасувати"><Button size="small" className="adm-icon-btn" icon={<CloseOutlined />} onClick={() => setEditingKey('')} /></Tooltip>
                 </Space>
             ) : (
-                <Space>
-                    <Button type="link" size="small" onClick={() => {
+                <Space size={6}>
+                    <Tooltip title="Змінити"><Button size="small" className="adm-icon-btn" icon={<EditOutlined />} onClick={() => {
                         updateForm.setFieldsValue({ ...record });
                         setEditingKey(record.id);
-                    }}>Змінити</Button>
-                    <Popconfirm title="Видалити?" onConfirm={() => handleDelete(record.id)}>
-                        <Button type="link" danger size="small">Видалити</Button>
+                    }} /></Tooltip>
+                    <Popconfirm title="Видалити?" okText="Видалити" cancelText="Ні" okButtonProps={{ danger: true }} onConfirm={() => handleDelete(record.id)}>
+                        <Tooltip title="Видалити"><Button size="small" danger className="adm-icon-btn" icon={<DeleteOutlined />} /></Tooltip>
                     </Popconfirm>
                 </Space>
             )
@@ -212,9 +216,8 @@ function AdminTrainRoutesTable({ routes, fetchRoutes }) {
                     dataSource={routes}
                     columns={columns}
                     rowKey="id"
-                    bordered
-                    size="large" // Зменшує відступи в комірках для економії місця
-                    scroll={{ x: 1800 }} // Вмикає горизонтальний скрол (сума ширини всіх колонок)
+                    size="middle"
+                    scroll={{ x: 1700 }} // Вмикає горизонтальний скрол (сума ширини всіх колонок)
                     pagination={{ pageSize: 8, showSizeChanger: false }}
                     rowClassName={(_, index) => index % 2 === 0 ? 'table-row-light' : 'table-row-dark'}
                 />

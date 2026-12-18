@@ -1,0 +1,274 @@
+/* Головна адмінки (adb-*) */
+.adb-page {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+/* Темно-синій банер */
+.adb-hero {
+    padding: 28px 30px;
+    border-radius: 18px;
+    background:
+        radial-gradient(circle at 100% 0%, rgba(31, 94, 255, 0.45), transparent 55%),
+        linear-gradient(135deg, #0b1f44 0%, #10306a 100%);
+    box-shadow: 0 14px 34px rgba(11, 31, 68, 0.18);
+}
+
+.adb-hero-pill {
+    display: inline-block;
+    padding: 4px 11px;
+    border-radius: 999px;
+    background: #d4e157;
+    color: #0b1f44;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+}
+
+.adb-hero-title {
+    margin: 12px 0 0;
+    font-size: 28px;
+    font-weight: 800;
+    color: #fff;
+}
+
+.adb-hero-text {
+    margin: 6px 0 0;
+    font-size: 15px;
+    color: #c9d4ea;
+}
+
+/* Показники */
+.adb-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 16px;
+}
+
+.adb-stat {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 18px 20px;
+    border: 1px solid #e3e9f3;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 6px 20px rgba(11, 31, 68, 0.05);
+}
+
+.adb-stat-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 46px;
+    height: 46px;
+    border-radius: 14px;
+    font-size: 20px;
+}
+
+.adb-stat--blue .adb-stat-icon {
+    background: #eaf1ff;
+    color: #0052cc;
+}
+
+.adb-stat--green .adb-stat-icon {
+    background: #ecf8e3;
+    color: #3f8600;
+}
+
+.adb-stat-title {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    text-transform: uppercase;
+    color: #7a879c;
+}
+
+.adb-stat-value {
+    margin-top: 2px;
+    font-size: 28px;
+    font-weight: 800;
+    line-height: 1.1;
+    color: #0b1f44;
+}
+
+.adb-stat--green .adb-stat-value {
+    color: #3f8600;
+}
+
+.adb-stat-suffix {
+    margin-left: 6px;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+/* Дві колонки: розділи та оновлення */
+.adb-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.adb-card {
+    padding: 20px;
+    border: 1px solid #e3e9f3;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 6px 20px rgba(11, 31, 68, 0.05);
+}
+
+.adb-card-title {
+    margin: 0 0 12px;
+    font-size: 16px;
+    font-weight: 800;
+    color: #0b1f44;
+}
+
+.adb-links {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.adb-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    border: 1px solid #eef2f8;
+    border-radius: 12px;
+    color: inherit;
+    transition: background 0.15s, border-color 0.15s;
+}
+
+.adb-link:hover {
+    border-color: #cfdcf3;
+    background: #f5f8ff;
+    color: inherit;
+}
+
+.adb-link-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    background: #eaf1ff;
+    color: #0052cc;
+    font-size: 17px;
+    transition: background 0.15s, color 0.15s;
+}
+
+.adb-link:hover .adb-link-icon {
+    background: #0052cc;
+    color: #fff;
+}
+
+.adb-link-text {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+    line-height: 1.3;
+}
+
+.adb-link-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: #0b1f44;
+}
+
+.adb-link-subtitle {
+    font-size: 12px;
+    color: #7a879c;
+}
+
+.adb-link-arrow {
+    font-size: 11px;
+    color: #8a97ad;
+}
+
+.adb-updates {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.adb-update {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 2px;
+    border-top: 1px solid #eef2f8;
+}
+
+.adb-update:first-child {
+    border-top: 0;
+}
+
+.adb-update-dot {
+    flex-shrink: 0;
+    width: 10px;
+    height: 10px;
+    border: 2px solid #1f5eff;
+    border-radius: 50%;
+    background: #fff;
+}
+
+.adb-update-text {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+    line-height: 1.35;
+}
+
+.adb-update-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: #0b1f44;
+}
+
+.adb-update-time {
+    font-size: 12px;
+    color: #7a879c;
+}
+
+.adb-update-time .anticon {
+    margin-right: 3px;
+    font-size: 11px;
+}
+
+.adb-update-tag {
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: #eaf1ff;
+    color: #0052cc;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+@media (max-width: 900px) {
+    .adb-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 600px) {
+    .adb-hero {
+        padding: 20px;
+    }
+
+    .adb-hero-title {
+        font-size: 22px;
+    }
+
+    .adb-hero-text {
+        font-size: 13px;
+    }
+}

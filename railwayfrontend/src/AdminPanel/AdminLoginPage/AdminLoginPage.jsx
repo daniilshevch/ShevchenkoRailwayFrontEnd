@@ -1,19 +1,22 @@
 ﻿import React, { useState, useEffect } from 'react';
-import { Form, Input, Button, message, Typography, Divider, Card, Space } from 'antd';
+import { Form, Input, Button, message } from 'antd';
 import {
     LockOutlined,
     SafetyCertificateOutlined,
     GoogleOutlined,
     LogoutOutlined,
     ArrowRightOutlined,
-    UserOutlined
+    UserOutlined,
+    MailOutlined,
+    ArrowLeftOutlined,
+    NodeIndexOutlined,
+    ContainerOutlined,
+    EnvironmentOutlined
 } from '@ant-design/icons';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { jwtDecode } from 'jwt-decode';
 import "./AdminLoginPage.css";
 import { SERVER_URL } from "../../../SystemUtils/ServerConnectionConfiguration/ConnectionConfiguration.js";
-
-const { Title, Text } = Typography;
 
 const AdminLoginPage = () => {
     const navigate = useNavigate();
@@ -101,34 +104,57 @@ const AdminLoginPage = () => {
         messageApi.info("Ви вийшли з акаунта. Тепер ви можете увійти під іншими даними.");
     };
 
+    // Ім'я (часто це пошта) переноситься перед «@», а не посеред слова
+    const renderWrappableName = (name) => {
+        const at_index = name.indexOf("@");
+        if (at_index <= 0) return name;
+        return <>{name.slice(0, at_index)}<wbr />{name.slice(at_index)}</>;
+    };
+
     return (
         <>
             {contextHolder}
-            <div className="admin-login-page">
-                <div className="admin-login-sidebar">
-                    <div className="admin-logo-section">
-                        <SafetyCertificateOutlined className="admin-icon-logo" />
-                        <Title level={2} className="admin-logo-text">Shevchenko Railway Administration</Title>
-                        <Text className="admin-logo-subtext">Панель керування системою</Text>
+            <div className="alp-page">
+                {/* Ліва частина: фото та фірмовий блок */}
+                <aside className="alp-hero">
+                    <Link to="/" className="alp-brand" aria-label="Shevchenko Railway — на основний сайт">
+                        <img src="/background_images/44.png" alt="" className="alp-brand-logo" />
+                        <span className="alp-brand-name">Shevchenko <span>Railway</span></span>
+                    </Link>
+
+                    <div className="alp-hero-body">
+                        <span className="alp-hero-pill"><SafetyCertificateOutlined /> Адміністрування</span>
+                        <h1 className="alp-hero-title">Панель керування залізницею</h1>
+                        <p className="alp-hero-text">Маршрути, рейси, станції та вагонний парк — в одному місці.</p>
+
+                        <ul className="alp-features">
+                            <li><span className="alp-feature-icon"><NodeIndexOutlined /></span>Маршрути, рейси та зупинки</li>
+                            <li><span className="alp-feature-icon"><ContainerOutlined /></span>Склад поїздів і вагонний парк</li>
+                            <li><span className="alp-feature-icon"><EnvironmentOutlined /></span>Довідник станцій</li>
+                        </ul>
                     </div>
-                </div>
 
-                <div className="admin-login-content">
-                    <div className="admin-login-box">
+                    <span className="alp-hero-footer">© {new Date().getFullYear()} Shevchenko Railway</span>
+                </aside>
+
+                {/* Права частина: форма */}
+                <main className="alp-content">
+                    <div className="alp-box">
                         {isAlreadyLoggedIn ? (
-                            <div className="already-logged-in-container" style={{ textAlign: 'center', padding: '20px 0' }}>
-                                <div style={{ marginBottom: 24 }}>
-                                    <UserOutlined style={{ fontSize: '48px', color: '#1890ff', marginBottom: 16 }} />
-                                    <Title level={3}>Вітаємо, {adminName}!</Title>
-                                    <Text type="secondary">Ви вже авторизовані в системі як адміністратор.</Text>
-                                </div>
+                            <div className="alp-session">
+                                <span className="alp-session-icon"><UserOutlined /></span>
+                                <span className="alp-session-caption">Активна сесія</span>
+                                <h2 className="alp-title">Вітаємо!</h2>
+                                <span className="alp-session-name">{renderWrappableName(adminName)}</span>
+                                <p className="alp-subtitle">Ви вже авторизовані в системі як адміністратор.</p>
 
-                                <Space direction="vertical" style={{ width: '100%' }} size="middle">
+                                <div className="alp-session-actions">
                                     <Button
                                         type="primary"
                                         icon={<ArrowRightOutlined />}
                                         size="large"
                                         block
+                                        className="alp-primary-btn"
                                         onClick={() => navigate(fromPage)}
                                     >
                                         Перейти до панелі керування
@@ -138,36 +164,41 @@ const AdminLoginPage = () => {
                                         icon={<LogoutOutlined />}
                                         size="large"
                                         block
+                                        className="alp-secondary-btn"
                                         onClick={handleLogoutAndStay}
                                     >
                                         Увійти під іншим акаунтом
                                     </Button>
-                                </Space>
+                                </div>
                             </div>
                         ) : (
                             <>
-                                <Title level={3}>Вхід адміністратора</Title>
-                                <Text type="secondary">Будь ласка, авторизуйтесь для доступу до функцій керування</Text>
+                                <span className="alp-eyebrow">Службовий доступ</span>
+                                <h2 className="alp-title">Вхід адміністратора</h2>
+                                <p className="alp-subtitle">Будь ласка, авторизуйтесь для доступу до функцій керування</p>
 
                                 <Form
                                     form={form}
                                     layout="vertical"
                                     size="large"
-                                    style={{ marginTop: 30 }}
+                                    requiredMark={false}
+                                    className="alp-form"
                                     onFinish={handleAdminLogin}
                                 >
                                     <Form.Item
                                         name="email"
+                                        label="Email"
                                         rules={[{ required: true, type: 'email', message: 'Введіть коректний Email' }]}
                                     >
-                                        <Input prefix={<LockOutlined />} placeholder="Системний Email" />
+                                        <Input prefix={<MailOutlined />} placeholder="Системний Email" autoComplete="username" />
                                     </Form.Item>
 
                                     <Form.Item
                                         name="password"
+                                        label="Пароль"
                                         rules={[{ required: true, message: 'Введіть пароль' }]}
                                     >
-                                        <Input.Password placeholder="Пароль" />
+                                        <Input.Password prefix={<LockOutlined />} placeholder="Пароль" autoComplete="current-password" />
                                     </Form.Item>
 
                                     <Button
@@ -175,26 +206,28 @@ const AdminLoginPage = () => {
                                         htmlType="submit"
                                         block
                                         loading={loading}
-                                        className="admin-login-btn"
+                                        className="alp-primary-btn"
                                     >
                                         Увійти через пароль
                                     </Button>
 
-                                    <Divider plain>Або</Divider>
+                                    <div className="alp-divider"><span>або</span></div>
 
                                     <Button
                                         icon={<GoogleOutlined />}
                                         onClick={handleGoogleLogin}
                                         block
-                                        className="admin-google-btn"
+                                        className="alp-google-btn"
                                     >
                                         Увійти через Google
                                     </Button>
                                 </Form>
                             </>
                         )}
+
+                        <Link to="/" className="alp-back-link"><ArrowLeftOutlined /> На основний сайт</Link>
                     </div>
-                </div>
+                </main>
             </div>
         </>
     );
