@@ -9,6 +9,7 @@ import {
     AppstoreOutlined,
     CompassOutlined,
     IdcardOutlined,
+    PushpinOutlined,
     BookOutlined,
     ToolOutlined,
     LoadingOutlined,
@@ -56,6 +57,18 @@ const TOOLS = {
         icon: ClockCircleOutlined,
         label: "Розклад",
         detail: (args) => `${args.train_number} · ${args.from_station} → ${args.to_station}`,
+    },
+    reserve_seat: {
+        icon: PushpinOutlined,
+        label: "Бронь місця",
+        detail: (args) => [
+            args.train_number,
+            args.carriage_number && `вагон ${args.carriage_number}`,
+            args.place && `місце ${args.place}`,
+            args.carriage_type,
+            args.carriage_class && `клас ${args.carriage_class}`,
+            args.berth,
+        ].filter(Boolean).join(" · "),
     },
     get_train_carriages: {
         icon: AppstoreOutlined,

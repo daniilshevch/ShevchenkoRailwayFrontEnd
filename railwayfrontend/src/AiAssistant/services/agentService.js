@@ -4,6 +4,7 @@
 //   streamAgentReply({ messages, threadId, signal, onEvent }) -> Promise<void>
 //   onEvent: { type: "thread", threadId } | { type: "text", delta } | { type: "trains", trains }
 //          | { type: "schedule", schedule } | { type: "carriages", composition }
+//          | { type: "reservation", reservation }  — місце заброньовано, квиток треба додати в кошик
 //          | { type: "tool_start", step: { id, tool, group, args } }
 //          | { type: "tool_end", id, status: "done" | "error" }
 //   (заглушка замість tool_start/tool_end надсилає { type: "status", text })
@@ -12,8 +13,9 @@
 // Тому потік читається вручну через fetch + ReadableStream.
 
 import { AGENT_URL } from "../aiAssistantConfig.js";
+import { getCartSeats } from "./cartBridge.js";
 import { userAuthenticationService } from "../../../SystemUtils/UserAuthenticationService/UserAuthenticationService.js";
-import changeTrainRouteIdIntoUkrainian from "../../../SystemUtils/InterpreterMethodsAndDictionaries/TrainRoutesDictionary.js";
+import changeTrainRouteIdIntoUkrainian, { getTrainRouteIdFromTrainRaceId } from "../../../SystemUtils/InterpreterMethodsAndDictionaries/TrainRoutesDictionary.js";
 import changeTrainRouteBrandedNameIntoUkrainian from "../../../SystemUtils/InterpreterMethodsAndDictionaries/TrainBrandedNamesDictionary.js";
 
 // Розклад рейсу з агента (snake_case, див. ScheduleCard в adapters/schedule.py) -> формат віджета
@@ -63,6 +65,16 @@ const toWidgetComposition = (card) => ({
         amenities: carriage.amenities,
         occupied: carriage.occupied,
     })),
+});
+
+// Бронь з агента (див. ReservationCard в adapters/reservation.py); ticket — уже у форматі кошика сайту
+const toWidgetReservation = (card) => ({
+    id: card.id,
+    trainNumber: changeTrainRouteIdIntoUkrainian(getTrainRouteIdFromTrainRaceId(card.ticket.train_race_id)),
+    tripFrom: card.trip_from,
+    tripTo: card.trip_to,
+    berth: card.berth,
+    ticket: card.ticket,
 });
 
 // Картка поїзда з агента (snake_case, див. TrainCard в adapters/search.py) -> формат віджета
@@ -131,7 +143,7 @@ export async function streamAgentReply({ messages, threadId, signal, onEvent }) 
     const response = await fetch(`${AGENT_URL}/chat/stream`, {
         method: "POST",
         headers,
-        body: JSON.stringify({ message, thread_id: threadId ?? null }),
+        body: JSON.stringify({ message, thread_id: threadId ?? null, cart: getCartSeats() }),
         signal,
     });
     if (!response.ok) {
@@ -165,6 +177,8 @@ export async function streamAgentReply({ messages, threadId, signal, onEvent }) 
                 onEvent({ type: "schedule", schedule: toWidgetSchedule(data) });
             } else if (event === "train_carriages") {
                 onEvent({ type: "carriages", composition: toWidgetComposition(data) });
+            } else if (event === "ticket_reserved") {
+                onEvent({ type: "reservation", reservation: toWidgetReservation(data) });
             } else if (event === "text") {
                 onEvent({ type: "text", delta: data.delta });
             } else if (event === "error") {
