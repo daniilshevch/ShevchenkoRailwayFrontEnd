@@ -1,12 +1,9 @@
 ﻿import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, useSearchParams, useNavigate } from "react-router-dom";
-import {Layout, Spin, Alert, Typography, Space, Button, Card, Radio, Tag, message} from 'antd';
-import { ArrowLeftOutlined, BorderOutlined, ContainerOutlined } from '@ant-design/icons'; // Виправлено імпорт
+import { Spin, Alert, Button, Card, Radio, message } from 'antd';
+import { ArrowLeftOutlined } from '@ant-design/icons';
 import CarriageAssistantGroupedTicketsPanel from "../components/CarriageAssistantGroupedTicketsPanel.jsx";
 import { SERVER_URL } from "../../../../SystemUtils/ServerConnectionConfiguration/ConnectionConfiguration.js";
-
-const { Content } = Layout;
-const { Title, Text } = Typography;
 
 const CarriageAssistantPage = () => {
     const { trainRaceId } = useParams();
@@ -82,51 +79,61 @@ const CarriageAssistantPage = () => {
     useEffect(() => { fetchGroupedData(isArrivalMode, carriagePos); }, [isArrivalMode, carriagePos, fetchGroupedData]);
 
     return (
-        <>
+        <div className="adm-assist">
             {contextHolder}
-            <Layout style={{ padding: '24px', background: '#f0f2f5', minHeight: '100vh' }}>
-                <Content>
-                    <Space direction="vertical" size="large" style={{ width: '100%' }}>
-                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                            <Space size="large">
-                                <Button icon={<ArrowLeftOutlined />} onClick={() => navigate(-1)} shape="circle" />
-                                <div>
-                                    <Title level={2} style={{ margin: 0 }}>Помічник провідника</Title>
-                                    <Text type="secondary">Керування пасажирами вагона</Text>
-                                </div>
-                            </Space>
-                            <Tag color="blue" style={{ fontSize: '14px', padding: '4px 12px' }}>РЕЙС: {trainRaceId}</Tag>
+
+            {/* Заголовок і вибір вагона */}
+            <Card className="adm-page-card">
+                <div className="adm-page-head">
+                    <div className="adm-page-head-main">
+                        <Button
+                            className="adm-back-btn"
+                            icon={<ArrowLeftOutlined />}
+                            onClick={() => navigate(-1)}
+                            aria-label="Назад"
+                        />
+                        <div>
+                            <h1 className="adm-page-title">Помічник провідника</h1>
+                            <p className="adm-page-subtitle">Посадка, висадка та перевірка квитків пасажирів вагона</p>
                         </div>
+                    </div>
+                    <span className="adm-code adm-code--lg">{trainRaceId}</span>
+                </div>
 
-                        <Card size="small" style={{ borderRadius: '12px', border: 'none', boxShadow: '0 2px 8px rgba(0,0,0,0.05)' }}>
-                            <Space direction="vertical" style={{ width: '100%' }}>
-                                <Space><BorderOutlined style={{ color: '#1890ff' }} /><Text strong>Оберіть номер вагона:</Text></Space>
-                                <Radio.Group value={carriagePos} onChange={(e) => setSearchParams({ carriage_number: e.target.value })} buttonStyle="solid" size="large">
-                                    {allCarriages.map(c => (
-                                        <Radio.Button key={c.passenger_carriage_id} value={c.position_in_squad} style={{ minWidth: '60px', textAlign: 'center' }}>
-                                            {c.position_in_squad}
-                                        </Radio.Button>
-                                    ))}
-                                </Radio.Group>
-                            </Space>
-                        </Card>
+                <div className="adm-assist-picker">
+                    <span className="adm-race-fact-label">Вагон у складі поїзда</span>
+                    <Radio.Group
+                        className="adm-carriage-picker"
+                        value={carriagePos}
+                        onChange={(e) => setSearchParams({ carriage_number: e.target.value })}
+                    >
+                        {allCarriages.map(c => (
+                            <Radio.Button key={c.passenger_carriage_id} value={c.position_in_squad}>
+                                {c.position_in_squad}
+                            </Radio.Button>
+                        ))}
+                    </Radio.Group>
+                </div>
+            </Card>
 
-                        {error && <Alert message="Помилка" description={error} type="error" showIcon />}
-                        {loading && !data ? (
-                            <div style={{ textAlign: 'center', padding: '50px' }}><Spin size="large" tip="Завантаження..." /></div>
-                        ) : (
-                            <CarriageAssistantGroupedTicketsPanel
-                                trainRaceId={trainRaceId}
-                                data={data}
-                                isArrivalMode={isArrivalMode}
-                                onModeChange={setIsArrivalMode}
-                                onVerifyTicket = {handleVerifyTicket}
-                            />
-                        )}
-                    </Space>
-                </Content>
-            </Layout>
-        </>
+            {error && <Alert message="Помилка" description={error} type="error" showIcon className="adm-assist-alert" />}
+            {loading && !data ? (
+                <Card className="adm-page-card">
+                    <div className="adm-assist-loading">
+                        <Spin size="large" />
+                        <span className="adm-muted">Завантаження пасажирів...</span>
+                    </div>
+                </Card>
+            ) : (
+                <CarriageAssistantGroupedTicketsPanel
+                    trainRaceId={trainRaceId}
+                    data={data}
+                    isArrivalMode={isArrivalMode}
+                    onModeChange={setIsArrivalMode}
+                    onVerifyTicket = {handleVerifyTicket}
+                />
+            )}
+        </div>
     );
 };
 
