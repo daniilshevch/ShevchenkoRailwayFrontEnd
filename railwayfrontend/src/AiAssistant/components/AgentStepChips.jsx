@@ -63,6 +63,8 @@ const TOOLS = {
         label: "Бронь місця",
         detail: (args) => [
             args.train_number,
+            args.count > 1 && `${args.count} місця`, // count — до 4, тож завжди «місця»
+            args.same_compartment && "в одному купе",
             args.carriage_number && `вагон ${args.carriage_number}`,
             args.place && `місце ${args.place}`,
             args.carriage_type,
