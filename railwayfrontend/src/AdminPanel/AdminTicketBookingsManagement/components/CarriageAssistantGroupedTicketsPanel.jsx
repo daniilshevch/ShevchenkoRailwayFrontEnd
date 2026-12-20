@@ -1,12 +1,13 @@
 ﻿import React from 'react';
-import { Card, Table, Collapse, Badge, Tag, Typography, Space, Empty, Button, Divider, Tabs, Descriptions, Avatar } from 'antd';
+import { Card, Table, Collapse, Empty, Button, Tabs, Tooltip } from 'antd';
 import {
     UserOutlined,
     EnvironmentOutlined,
-    InfoCircleOutlined,
     CheckCircleOutlined,
     LoginOutlined,
-    LogoutOutlined, ExclamationCircleOutlined
+    LogoutOutlined,
+    ClockCircleOutlined,
+    RollbackOutlined
 } from '@ant-design/icons';
 import {
     stationTitleIntoUkrainian
@@ -18,12 +19,29 @@ import {
     changeTicketBookingServerStatusIntoUkrainian
 } from "../../../../SystemUtils/InterpreterMethodsAndDictionaries/TicketBookingStatusDictionary.js";
 
-const { Text } = Typography;
 const { Panel } = Collapse;
+
+// Колір плашки статусу квитка (лише відображення)
+const TICKET_STATUS_CHIP = {
+    Booking_In_Progress: 'adm-chip--gold',
+    Booked_And_Used: 'adm-chip--blue',
+    Returned: 'adm-chip--red'
+};
+
+const TICKET_STATUS_ICON = {
+    Booking_In_Progress: <ClockCircleOutlined />,
+    Returned: <RollbackOutlined />
+};
+
+// «АРХІВНИЙ» → «Архівний»
+const toSentenceCase = (text) => text ? text.charAt(0) + text.slice(1).toLowerCase() : text;
+
+const getInitials = (info) =>
+    `${info.passenger_surname?.charAt(0) || ''}${info.passenger_name?.charAt(0) || ''}`.toUpperCase();
 
 const CarriageAssistantGroupedTicketsPanel = ({ data, isArrivalMode, onModeChange, trainRaceId, onVerifyTicket }) => {
     if (!data) return (
-        <Card style={{ borderRadius: '12px', textAlign: 'center', padding: '40px' }}>
+        <Card className="adm-page-card">
             <Empty description="Дані про бронювання відсутні" />
         </Card>
     );
@@ -31,256 +49,230 @@ const CarriageAssistantGroupedTicketsPanel = ({ data, isArrivalMode, onModeChang
     const { passenger_carriage_bookings_info, ticket_groups_by_starting_station, ticket_groups_by_ending_station } = data;
     const currentGroups = isArrivalMode ? ticket_groups_by_ending_station : ticket_groups_by_starting_station;
 
+    // Візуальна тема: посадка — зелена, висадка — помаранчева
+    const modeKey = isArrivalMode ? 'alight' : 'board';
+    const oppositeModeKey = isArrivalMode ? 'board' : 'alight';
+
+    // Продані квитки у вагоні (повернені бекенд уже не повертає; тимчасові резервації не рахуємо).
+    // Одне місце може мати кілька квитків на різних ділянках маршруту.
+    const placesWithTickets = (passenger_carriage_bookings_info.places_availability_list || [])
+        .filter(place => place.passenger_trip_info && place.passenger_trip_info.length > 0);
+    const soldTicketsCount = placesWithTickets
+        .flatMap(place => place.passenger_trip_info)
+        .filter(trip => trip.ticket_status !== 'Booking_In_Progress')
+        .length;
+    const totalPlaces = passenger_carriage_bookings_info.total_places;
+
+    const renderStation = (title, kind) => (
+        <span className="adm-station adm-assist-station">
+            <span className={`adm-station-dot adm-station-dot--${kind}`} />
+            {stationTitleIntoUkrainian(title)}
+        </span>
+    );
+
     const columns = [
         {
-            title: 'МІСЦЕ',
+            title: 'Місце',
             dataIndex: 'place_in_carriage',
             key: 'place',
-            width: 100,
+            width: 90,
             align: 'center',
-            render: (val) => (
-                <Text style={{
-                    fontFamily: 'monospace',
-                    fontSize: '15px',
-                    fontWeight: 'bold',
-                    color: '#1890ff'
-                }}>
-                    №{val}
-                </Text>
-            ),
+            render: (val) => <span className="adm-seat">{val}</span>,
         },
         {
-            title: 'ПАСАЖИР',
+            title: 'Пасажир',
             key: 'passenger',
-            width: 320,
-            render: (record) => (
-                <Space size="middle">
-                    <Avatar size="small" style={{ backgroundColor: '#e6f7ff', color: '#1890ff' }} icon={<UserOutlined />} />
-                    <Text strong style={{ fontSize: '14px', letterSpacing: '0.2px' }}>
-                        {record.passenger_trip_info.passenger_surname} {record.passenger_trip_info.passenger_name}
-                    </Text>
-                </Space>
-            ),
+            width: 300,
+            render: (record) => {
+                const info = record.passenger_trip_info;
+                const fullName = `${info.passenger_surname || ''} ${info.passenger_name || ''}`.trim();
+                const initials = getInitials(info);
+                return (
+                    <span className="adm-passenger">
+                        <span className="adm-passenger-avatar">{initials || <UserOutlined />}</span>
+                        {fullName
+                            ? <span className="adm-passenger-name">{fullName}</span>
+                            : <span className="adm-muted">Пасажир без імені</span>}
+                    </span>
+                );
+            },
         },
         {
-            title: !isArrivalMode ? 'СТАНЦІЯ ПОСАДКИ' : 'СТАНЦІЯ ВИСАДКИ',
+            title: !isArrivalMode ? 'Станція посадки' : 'Станція висадки',
             key: 'sub_station',
-            render: (record) => (
-                <Space>
-                    <EnvironmentOutlined style={{ color: '#bfbfbf' }} />
-                    <Text type="secondary" style={{ fontSize: '14px', fontWeight: 'bold' }}>
-                        {!isArrivalMode
-                            ? stationTitleIntoUkrainian(record.passenger_trip_info.trip_starting_station)
-                            : stationTitleIntoUkrainian(record.passenger_trip_info.trip_ending_station)}
-                    </Text>
-                </Space>
-            ),
+            render: (record) => !isArrivalMode
+                ? renderStation(record.passenger_trip_info.trip_starting_station, 'board')
+                : renderStation(record.passenger_trip_info.trip_ending_station, 'alight'),
         },
         {
-            title: isArrivalMode ? 'СТАНЦІЯ ПОСАДКИ' : 'СТАНЦІЯ ВИСАДКИ',
-            key: 'sub_station',
-            render: (record) => (
-                <Space>
-                    <EnvironmentOutlined style={{ color: '#bfbfbf' }} />
-                    <Text type="secondary" style={{ fontSize: '14px', fontWeight: 'bold' }}>
-                        {isArrivalMode
-                            ? stationTitleIntoUkrainian(record.passenger_trip_info.trip_starting_station)
-                            : stationTitleIntoUkrainian(record.passenger_trip_info.trip_ending_station)}
-                    </Text>
-                </Space>
-            ),
+            title: isArrivalMode ? 'Станція посадки' : 'Станція висадки',
+            key: 'sub_station_opposite',
+            render: (record) => isArrivalMode
+                ? renderStation(record.passenger_trip_info.trip_starting_station, 'board')
+                : renderStation(record.passenger_trip_info.trip_ending_station, 'alight'),
         },
         {
-            title: 'СТАТУС',
+            title: 'Статус квитка',
             key: 'action',
-            width: 160,
+            width: 220,
             align: 'right',
             render: (record) => {
                 const BookingStatus = record.passenger_trip_info.ticket_status;
-                console.log(BookingStatus);
                 const isActive = BookingStatus === "Booked_And_Active";
                 if (isActive) {
                     return (
-                        <>
+                        <Tooltip title="Квиток активний — підтвердити посадку пасажира">
                             <Button
                                 type="primary"
-                                size = "small"
-                                icon={<ExclamationCircleOutlined/>}
-                                color="success"
+                                size="small"
+                                className="adm-validate-btn"
+                                icon={<CheckCircleOutlined />}
                                 onClick={() => onVerifyTicket(record.passenger_trip_info.full_ticket_id)}
-                                style={{
-                                    borderRadius: '4px',
-                                    fontSize: '12px',
-                                    fontWeight: 600
-                                }}
                             >
-                                Валідувати (Активний)
+                                Валідувати
                             </Button>
-                        </>
+                        </Tooltip>
                     );
                 }
                 return (
-                    <Tag
-                        type="primary"
-                        size="small"
-                        ghost
-                        icon={<CheckCircleOutlined/>}
-                        style={{borderRadius: '4px', fontSize: '12px', fontWeight: 600}}
-                    >
-                        {changeTicketBookingServerStatusIntoUkrainian(BookingStatus)}
-                    </Tag>
+                    <span className={`adm-chip ${TICKET_STATUS_CHIP[BookingStatus] || ''}`}>
+                        {TICKET_STATUS_ICON[BookingStatus] || <CheckCircleOutlined />}
+                        {toSentenceCase(changeTicketBookingServerStatusIntoUkrainian(BookingStatus)) || BookingStatus}
+                    </span>
                 );
             }
         }
     ];
 
-    const renderCollapseContent = () => (
-        <Collapse accordion ghost expandIconPosition="right">
-            {currentGroups.map((group, idx) => {
-                const mainTitle = isArrivalMode ? group.trip_ending_station_title : group.trip_starting_station_title;
-                const subGroups = isArrivalMode ? group.starting_station_groups : group.destination_groups;
-                const totalInGroup = subGroups.reduce((acc, sg) => acc + sg.passenger_trips_info.length, 0);
+    const renderCollapseContent = () => {
+        if (!currentGroups || currentGroups.length === 0) {
+            return (
+                <Empty
+                    className="adm-assist-empty"
+                    image={Empty.PRESENTED_IMAGE_SIMPLE}
+                    description="У цьому вагоні поки немає пасажирів"
+                />
+            );
+        }
 
-                // Визначаємо основний колір для поточної секції
-                const themeColor = isArrivalMode ? '#fa8c16' : '#52c41a';
-                const themeColorInversed = isArrivalMode ?  '#52c41a' : '#fa8c16';
+        return (
+            <Collapse accordion expandIconPosition="end" className={`adm-assist-groups adm-assist-groups--${modeKey}`}>
+                {currentGroups.map((group, idx) => {
+                    const mainTitle = isArrivalMode ? group.trip_ending_station_title : group.trip_starting_station_title;
+                    const subGroups = isArrivalMode ? group.starting_station_groups : group.destination_groups;
+                    const totalInGroup = subGroups.reduce((acc, sg) => acc + sg.passenger_trips_info.length, 0);
 
-                return (
-                    <Panel
-                        header={
-                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%' }}>
-                                <Space size="large">
-                                    <div style={{
-                                        padding: '10px',
-                                        backgroundColor: isArrivalMode ? '#fff7e6' : '#f6ffed',
-                                        borderRadius: '10px',
-                                        display: 'flex'
-                                    }}>
-                                        <EnvironmentOutlined style={{ color: themeColor, fontSize: '20px' }} />
-                                    </div>
-                                    <div>
-                                        <Text strong style={{ fontSize: '18px', display: 'block', lineHeight: '1.2' }}>
-                                            {stationTitleIntoUkrainian(mainTitle)}
-                                        </Text>
-                                        <Text type="secondary" style={{ fontSize: '11px', textTransform: 'uppercase', letterSpacing: '1px', fontWeight: 500 }}>
+                    return (
+                        <Panel
+                            header={
+                                <div className="adm-assist-group-head">
+                                    <span className={`adm-assist-group-icon adm-assist-group-icon--${modeKey}`}>
+                                        {isArrivalMode ? <LogoutOutlined /> : <LoginOutlined />}
+                                    </span>
+                                    <span className="adm-assist-group-text">
+                                        <span className="adm-assist-group-title">{stationTitleIntoUkrainian(mainTitle)}</span>
+                                        <span className="adm-assist-group-caption">
                                             {isArrivalMode ? 'Станція висадки пасажирів' : 'Станція посадки пасажирів'}
-                                        </Text>
-                                    </div>
-                                </Space>
-                                <Badge count={totalInGroup} style={{ backgroundColor: themeColor }} />
-                            </div>
-                        }
-                        key={idx}
-                        style={{ marginBottom: '16px', borderBottom: '1px solid #f0f0f0' }}
-                    >
-                        {subGroups.map((sub, sIdx) => (
-                            <div key={sIdx} style={{
-                                marginBottom: '32px',
-                                paddingLeft: '12px',
-                                borderLeft: `3px solid ${themeColor}40` // 40 — це прозорість лінії
-                            }}>
-                                {/* Оновлений заголовок під-секції */}
-                                <div style={{
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    marginBottom: '16px',
-                                    gap: '12px'
-                                }}>
-                                    <Text style={{
-                                        fontSize: '11px',
-                                        fontWeight: 700,
-                                        color: '#8c8c8c',
-                                        textTransform: 'uppercase',
-                                        letterSpacing: '1.5px'
-                                    }}>
-                                        {isArrivalMode ? 'Станція посадки:' : 'Станція висадки:'}
-                                    </Text>
-                                    <Tag color={isArrivalMode ? "orange-pure" : "green-pure"} style={{
-                                        margin: 0,
-                                        borderRadius: '6px',
-                                        fontWeight: 600,
-                                        border: 'none',
-                                        backgroundColor: isArrivalMode ? '#f6ffed': '#fff7e6' ,
-                                        color: themeColorInversed,
-                                        fontSize: '13px'
-                                    }}>
-                                        {stationTitleIntoUkrainian(isArrivalMode ? sub.trip_starting_station_title : sub.trip_ending_station_title)}
-                                    </Tag>
-                                    <div style={{ flex: 1, height: '1px', backgroundColor: '#f0f0f0' }} />
+                                        </span>
+                                    </span>
+                                    <span className={`adm-assist-group-count adm-assist-group-count--${modeKey}`}>
+                                        <UserOutlined /> {totalInGroup}
+                                    </span>
                                 </div>
+                            }
+                            key={idx}
+                        >
+                            {subGroups.map((sub, sIdx) => (
+                                <div key={sIdx} className={`adm-assist-sub adm-assist-sub--${modeKey}`}>
+                                    <div className="adm-assist-sub-head">
+                                        <span className="adm-assist-sub-label">
+                                            {isArrivalMode ? 'Станція посадки' : 'Станція висадки'}
+                                        </span>
+                                        <span className={`adm-chip adm-chip--${oppositeModeKey === 'board' ? 'green' : 'orange'}`}>
+                                            <EnvironmentOutlined />
+                                            {stationTitleIntoUkrainian(isArrivalMode ? sub.trip_starting_station_title : sub.trip_ending_station_title)}
+                                        </span>
+                                        <span className="adm-assist-sub-line" />
+                                        <span className="adm-count">{sub.passenger_trips_info.length}</span>
+                                    </div>
 
-                                <Table
-                                    dataSource={sub.passenger_trips_info}
-                                    columns={columns}
-                                    pagination={false}
-                                    size="middle"
-                                    rowClassName={() => 'custom-table-row'}
-                                    rowKey={(r) => `${r.place_in_carriage}-${r.passenger_trip_info.user_id}`}
-                                />
-                            </div>
-                        ))}
-                    </Panel>
-                );
-            })}
-        </Collapse>
-    );
+                                    <Table
+                                        className="adm-assist-table"
+                                        dataSource={sub.passenger_trips_info}
+                                        columns={columns}
+                                        pagination={false}
+                                        size="middle"
+                                        scroll={{ x: 820 }}
+                                        rowKey={(r) => `${r.place_in_carriage}-${r.passenger_trip_info.user_id}`}
+                                    />
+                                </div>
+                            ))}
+                        </Panel>
+                    );
+                })}
+            </Collapse>
+        );
+    };
+
     return (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
-            <style>{`
-                .ant-table-thead > tr > th {
-                    background-color: #fafafa !important;
-                    color: #8c8c8c !important;
-                    font-size: 11px !important;
-                    font-weight: 700 !important;
-                    letter-spacing: 0.8px !important;
-                    text-transform: uppercase !important;
-                    border-bottom: 2px solid #f0f0f0 !important;
-                }
-                .custom-table-row:hover {
-                    background-color: #f0f7ff !important;
-                    cursor: pointer;
-                }
-            `}</style>
+        <div className="adm-assist-body">
+            {/* Відомості про вагон */}
+            <Card className="adm-page-card">
+                <div className="adm-section-head">
+                    <div>
+                        <h2 className="adm-section-title">
+                            Вагон <span className="adm-carriage-number">{passenger_carriage_bookings_info.carriage_position_in_squad}</span>
+                        </h2>
+                        <p className="adm-section-subtitle">Загальні відомості вагона рейсу <span className="adm-code">{trainRaceId}</span></p>
+                    </div>
+                    {passenger_carriage_bookings_info.passenger_carriage_id && (
+                        <span className="adm-code">ID {passenger_carriage_bookings_info.passenger_carriage_id}</span>
+                    )}
+                </div>
 
-            <Card
-                style={{ borderRadius: '12px', border: 'none', boxShadow: '0 2px 8px rgba(0,0,0,0.06)' }}
-                title={<span><InfoCircleOutlined /> Загальні відомості вагона</span>}
-                extra={<Tag color="blue" style={{ fontFamily: 'monospace' }}>ID: {passenger_carriage_bookings_info.passenger_carriage_id}</Tag>}
-            >
-                <Descriptions bordered column={{ xxl: 3, xl: 3, lg: 3, md: 2, sm: 1, xs: 1 }} size="small">
-                    <Descriptions.Item label="Рейс поїзда" span = {0.1}>
-                        <Text strong style={{ fontSize: '15px' }}>{trainRaceId}</Text>
-                    </Descriptions.Item>
-                    <Descriptions.Item label="Тип вагона">
-                        <Text strong>{changeCarriageTypeIntoUkrainian(passenger_carriage_bookings_info.carriage_type)}</Text>
-                    </Descriptions.Item>
-                    <Descriptions.Item label="Клас якості">
-                        <Tag color="purple">{passenger_carriage_bookings_info.carriage_quality_class || 'Стандарт'}</Tag>
-                    </Descriptions.Item>
-                    <Descriptions.Item label="Позиція у складі">
-                        <Text strong style={{ fontSize: '15px' }}>№ {passenger_carriage_bookings_info.carriage_position_in_squad}</Text>
-                    </Descriptions.Item>
-                </Descriptions>
+                <div className="adm-race-summary adm-race-summary--4">
+                    <div className="adm-race-fact">
+                        <span className="adm-race-fact-label">Тип вагона</span>
+                        <span className="adm-race-fact-value">{changeCarriageTypeIntoUkrainian(passenger_carriage_bookings_info.carriage_type)}</span>
+                    </div>
+                    <div className="adm-race-fact">
+                        <span className="adm-race-fact-label">Клас якості</span>
+                        <span className="adm-race-fact-value">
+                            {passenger_carriage_bookings_info.carriage_quality_class
+                                ? <span className={`adm-class-badge adm-class-badge--${passenger_carriage_bookings_info.carriage_quality_class}`}>{passenger_carriage_bookings_info.carriage_quality_class}</span>
+                                : 'Стандарт'}
+                        </span>
+                    </div>
+                    <div className="adm-race-fact">
+                        <span className="adm-race-fact-label">Позиція у складі</span>
+                        <span className="adm-race-fact-value">№ {passenger_carriage_bookings_info.carriage_position_in_squad}</span>
+                    </div>
+                    <div className="adm-race-fact">
+                        <span className="adm-race-fact-label">Продано квитків</span>
+                        <span className="adm-race-fact-value">{soldTicketsCount}</span>
+                        {typeof totalPlaces === 'number' && (
+                            <span className="adm-race-fact-note">на {placesWithTickets.length} з {totalPlaces} місць</span>
+                        )}
+                    </div>
+                </div>
             </Card>
 
-            <Card
-                style={{ borderRadius: '12px', border: 'none', boxShadow: '0 2px 8px rgba(0,0,0,0.06)' }}
-                bodyStyle={{ padding: '8px 24px 24px 24px' }}
-            >
+            {/* Посадка / висадка */}
+            <Card className="adm-page-card">
                 <Tabs
+                    className="adm-race-tabs"
                     activeKey={isArrivalMode ? 'arrival' : 'departure'}
                     onChange={(key) => onModeChange(key === 'arrival')}
                     size="large"
-                    tabBarStyle={{ marginBottom: '24px', fontWeight: 600 }}
                     items={[
                         {
                             key: 'departure',
-                            label: <span><LoginOutlined /> ПОСАДКА ПАСАЖИРІВ</span>,
+                            label: <span><LoginOutlined /> Посадка пасажирів</span>,
                             children: renderCollapseContent(),
                         },
                         {
                             key: 'arrival',
-                            label: <span><LogoutOutlined /> ВИСАДКА ПАСАЖИРІВ</span>,
+                            label: <span><LogoutOutlined /> Висадка пасажирів</span>,
                             children: renderCollapseContent(),
                         },
                     ]}

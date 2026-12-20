@@ -1042,3 +1042,329 @@
         display: none;
     }
 }
+
+/* ===== Помічник провідника ===== */
+.adm-chip--orange { background: #fff7e6; border-color: #ffd591; color: #d46b08; }
+
+.adm-assist,
+.adm-assist-body {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.adm-assist-picker {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-top: 16px;
+    border-top: 1px solid #eef2f8;
+}
+
+.adm-carriage-picker.ant-radio-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.adm-carriage-picker .ant-radio-button-wrapper {
+    min-width: 46px;
+    height: 42px;
+    padding: 0 12px;
+    border: 1px solid #dfe6f1 !important;
+    border-radius: 10px !important;
+    background: #f7f9fc;
+    color: #0b1f44;
+    font-size: 15px;
+    font-weight: 800;
+    line-height: 40px;
+    text-align: center;
+    transition: all 0.15s ease;
+}
+
+.adm-carriage-picker .ant-radio-button-wrapper::before {
+    display: none !important;
+}
+
+.adm-carriage-picker .ant-radio-button-wrapper:hover {
+    border-color: #1f5eff !important;
+    color: #0052cc;
+    background: #eaf1ff;
+}
+
+.adm-carriage-picker .ant-radio-button-wrapper-checked:not(.ant-radio-button-wrapper-disabled) {
+    border-color: #0b1f44 !important;
+    background: #0b1f44 !important;
+    color: #fff !important;
+    box-shadow: 0 6px 14px rgba(11, 31, 68, 0.25);
+}
+
+.adm-assist-alert.ant-alert {
+    border-radius: 12px;
+}
+
+.adm-assist-loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding: 48px 0;
+}
+
+.adm-race-summary--4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.adm-race-fact-note {
+    display: block;
+    margin-top: 2px;
+    font-size: 12px;
+    color: #8a97ad;
+}
+
+/* Групи станцій */
+.adm-assist-groups.ant-collapse {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    border: none;
+    background: transparent;
+}
+
+.adm-assist-groups.ant-collapse > .ant-collapse-item {
+    border: 1px solid #e6ecf5;
+    border-radius: 14px !important;
+    background: #fff;
+    overflow: hidden;
+}
+
+.adm-assist-groups.ant-collapse > .ant-collapse-item > .ant-collapse-header {
+    align-items: center;
+    padding: 14px 18px;
+}
+
+.adm-assist-groups.ant-collapse > .ant-collapse-item-active > .ant-collapse-header {
+    background: #f7f9fc;
+    border-bottom: 1px solid #eef2f8;
+}
+
+.adm-assist-groups.ant-collapse .ant-collapse-content {
+    border-top: none;
+}
+
+.adm-assist-groups.ant-collapse .ant-collapse-content > .ant-collapse-content-box {
+    padding: 18px;
+}
+
+.adm-assist-group-head {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.adm-assist-group-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    font-size: 18px;
+}
+
+.adm-assist-group-icon--board { background: #f6ffed; color: #52c41a; }
+.adm-assist-group-icon--alight { background: #fff7e6; color: #fa8c16; }
+
+.adm-assist-group-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    flex: 1;
+}
+
+.adm-assist-group-title {
+    font-size: 17px;
+    font-weight: 800;
+    color: #0b1f44;
+    line-height: 1.25;
+}
+
+.adm-assist-group-caption {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    color: #8a97ad;
+}
+
+.adm-assist-group-count {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.adm-assist-group-count--board { background: #f6ffed; color: #389e0d; }
+.adm-assist-group-count--alight { background: #fff7e6; color: #d46b08; }
+
+/* Підгрупи (протилежна станція) */
+.adm-assist-sub {
+    padding-left: 14px;
+    border-left: 3px solid;
+}
+
+.adm-assist-sub + .adm-assist-sub {
+    margin-top: 24px;
+}
+
+.adm-assist-sub--board { border-left-color: rgba(82, 196, 26, 0.35); }
+.adm-assist-sub--alight { border-left-color: rgba(250, 140, 22, 0.35); }
+
+.adm-assist-sub-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.adm-assist-sub-label {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: #8a97ad;
+    white-space: nowrap;
+}
+
+.adm-assist-sub-line {
+    flex: 1;
+    height: 1px;
+    background: #eef2f8;
+}
+
+.adm-assist-empty.ant-empty {
+    padding: 32px 0;
+}
+
+/* Таблиця пасажирів */
+.adm-seat {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 36px;
+    height: 32px;
+    padding: 0 8px;
+    border: 1px solid #c6d8fb;
+    border-radius: 9px;
+    background: #eaf1ff;
+    color: #0052cc;
+    font-family: 'JetBrains Mono', 'Consolas', monospace;
+    font-size: 15px;
+    font-weight: 800;
+}
+
+.adm-passenger {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.adm-passenger-avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: #0b1f44;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+}
+
+.adm-passenger-name {
+    font-weight: 700;
+    color: #0b1f44;
+}
+
+.adm-assist-station {
+    font-weight: 600;
+}
+
+.adm-station-dot--board { border-color: #52c41a; }
+.adm-station-dot--alight { border-color: #fa8c16; }
+
+.adm-content .adm-validate-btn.ant-btn.ant-btn-primary {
+    height: 32px;
+    padding: 0 14px;
+    border: none;
+    border-radius: 9px;
+    background: #52c41a;
+    box-shadow: 0 4px 10px rgba(82, 196, 26, 0.3);
+    font-weight: 700;
+}
+
+.adm-content .adm-validate-btn.ant-btn.ant-btn-primary:not(:disabled):hover {
+    background: #389e0d !important;
+}
+
+@media (max-width: 1100px) {
+    .adm-race-summary--4 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 768px) {
+    .adm-race-summary--4 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .adm-assist-group-caption {
+        display: none;
+    }
+
+    .adm-assist-groups.ant-collapse .ant-collapse-content > .ant-collapse-content-box {
+        padding: 12px;
+    }
+
+    .adm-assist-sub {
+        padding-left: 10px;
+    }
+}
+
+@media (max-width: 768px) {
+    .adm-page-card.ant-card > .ant-card-body {
+        padding: 16px;
+    }
+
+    .adm-assist-sub-head {
+        flex-wrap: wrap;
+        gap: 6px 8px;
+    }
+
+    .adm-assist-sub-line {
+        display: none;
+    }
+
+    .adm-assist-group-head {
+        gap: 10px;
+    }
+
+    .adm-assist-group-icon {
+        width: 36px;
+        height: 36px;
+        font-size: 16px;
+    }
+
+    .adm-assist-group-title {
+        font-size: 15px;
+    }
+}
