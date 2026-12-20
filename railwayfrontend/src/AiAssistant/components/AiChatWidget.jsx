@@ -32,9 +32,13 @@ const readCartCount = () => {
     }
 };
 
-// Ширина панелі: тягнеться за лівий край або перемикається кнопкою; зберігається між візитами
-const PANEL_WIDTH_KEY = "aiChatPanelWidth";
+// Ширина панелі: тягнеться за лівий край або перемикається кнопкою; зберігається між візитами.
+// Ключ з версією: зі зміною ширини за замовчуванням стара збережена (440) більше не діє.
+const PANEL_WIDTH_KEY = "aiChatPanelWidth.v2";
 const PANEL_WIDTH_COMPACT = 440;
+// За замовчуванням схема місць у картці складу вміщує всі купе вагона в один ряд
+// (від ~541 px: рядок вагона >= 460 px, див. @container у TrainCarriagesCard.css)
+const PANEL_WIDTH_DEFAULT = 600;
 const PANEL_WIDTH_WIDE = 720;
 const PANEL_WIDTH_MIN = 360;
 const PANEL_SIDE_GAP = 48; // відступ від лівого краю вікна, щоб панель не займала весь екран
@@ -44,7 +48,7 @@ const clampPanelWidth = (width) =>
 
 const readPanelWidth = () => {
     const saved = Number(localStorage.getItem(PANEL_WIDTH_KEY));
-    return saved > 0 ? saved : PANEL_WIDTH_COMPACT;
+    return clampPanelWidth(saved > 0 ? saved : PANEL_WIDTH_DEFAULT);
 };
 
 // Мінімальний markdown: **жирний** і переноси рядків
@@ -140,7 +144,8 @@ const TrainSuggestionCard = ({ train, onSelect }) => {
             <div className="ai-train-card-footer">
                 {notOnSale
                     ? <span>Квитки на цей рейс не продаються</span>
-                    : <span>від <strong>{train.priceFrom} ₴</strong></span>}                <button type="button" className="ai-train-select" onClick={() => onSelect(train)}>
+                    : <span>від <strong>{train.priceFrom} ₴</strong></span>}
+                <button type="button" className="ai-train-select" onClick={() => onSelect(train)}>
                     Переглянути <ArrowRightOutlined />
                 </button>
             </div>
@@ -237,8 +242,13 @@ function AiChatWidget() {
         }
     };
 
+    // Одразу на сторінку вагонів рейсу (як після «Обрати місце» в пошуку). Рейс без вагонів
+    // і поїзди заглушки (id без рейсу) — на сторінку пошуку за тим самим маршрутом і датою.
     const handleTrainSelect = (train) => {
-        navigate(`/search-trips/${train.from.english}/${train.to.english}?departure-date=${train.date}`);
+        const hasCarriagesPage = train.onSale !== false && !String(train.id).startsWith("mock-");
+        navigate(hasCarriagesPage
+            ? `/${train.id}/${train.from.english}/${train.to.english}/carriages`
+            : `/search-trips/${train.from.english}/${train.to.english}?departure-date=${train.date}`);
         if (window.matchMedia("(max-width: 600px)").matches) {
             closeChat();
         }

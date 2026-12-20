@@ -1,53 +1,172 @@
-/* Картка тимчасової броні. Кнопка (.ai-train-select) спільна з картками поїздів */
+/* Картка тимчасової броні — у стилі квитка з кошика сайту (UserPotentialTicketCartPanel.css).
+   Кнопка (.ai-train-select) спільна з картками поїздів */
 .ai-reservation-card {
-    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 12px 14px;
     border: 1px solid #b7eb8f;
     border-left: 4px solid #52c41a;
     border-radius: 12px;
     background: #fff;
+    color: #0b1f44;
 }
 
 .ai-reservation-card.is-inactive {
     border-color: #e3e8f0;
+    border-left-color: #b8c2d1;
     background: #f7f9fc;
 }
 
-.ai-reservation-status {
+/* Верх: стрічка поїзда · статус з таймером · ціна */
+.ai-reservation-top {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 6px;
+    gap: 6px 10px;
+}
+
+.ai-reservation-train {
+    display: inline-flex;
+    overflow: hidden;
+    border-radius: 8px;
     font-size: 12px;
-    font-weight: 600;
+    font-weight: 800;
+    line-height: 1;
+    color: #fff;
+}
+
+.ai-reservation-train > span {
+    padding: 5px 8px;
+}
+
+.ai-reservation-train-number {
+    background: #2f54eb;
+}
+
+.ai-reservation-train-class {
+    background: #8c8c8c;
+}
+
+.ai-reservation-train-class.is-s { background: #722ed1; }
+.ai-reservation-train-class.is-a { background: #f5222d; }
+.ai-reservation-train-class.is-b { background: #52c41a; }
+.ai-reservation-train-class.is-c { background: #1677ff; }
+
+.ai-reservation-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
     color: #389e0d;
+}
+
+/* Таймер — спільний з кошиком (TicketTimer) з інлайн-стилем, тож жирність лише тут, через !important.
+   Розмір і висота рядка — як у статусу, інакше antd-текст сідає нижче за базову лінію */
+.ai-reservation-status .ant-typography {
+    margin-left: 2px !important;
+    font-size: 12px !important;
+    font-weight: 800 !important;
+    line-height: 1 !important;
+    text-transform: none;
+    font-variant-numeric: tabular-nums;
 }
 
 .ai-reservation-card.is-inactive .ai-reservation-status {
     color: #6b7a90;
 }
 
-.ai-reservation-seat {
-    margin-top: 6px;
-    font-size: 15px;
-    color: #1f2a3d;
+.ai-reservation-price {
+    margin-left: auto;
+    font-size: 18px;
+    font-weight: 800;
+    color: #0052cc;
+    white-space: nowrap;
 }
 
-.ai-reservation-meta {
-    margin-top: 2px;
-    font-size: 12px;
-    color: #5b6b82;
+.ai-reservation-card.is-inactive .ai-reservation-price {
+    color: #6b7a90;
 }
 
-.ai-reservation-footer {
+/* Маршрут: станції жирним, під ними дата й час відправлення та прибуття */
+.ai-reservation-route {
     display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 12px;
+}
+
+.ai-reservation-stop {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.25;
+}
+
+.ai-reservation-station {
+    font-size: 14px;
+    font-weight: 800;
+}
+
+.ai-reservation-time {
+    font-size: 12px;
+    font-weight: 600;
+    color: #7a879c;
+}
+
+.ai-reservation-arrow {
+    color: #0052cc;
+}
+
+/* Низ: чіпи вагона й місця, праворуч — «Оформити» */
+.ai-reservation-bottom {
+    display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    min-height: 28px;
-    margin-top: 6px;
-    font-size: 15px;
-    color: #1f2a3d;
+    gap: 8px;
 }
 
-.ai-reservation-footer .ai-train-select:disabled {
+.ai-reservation-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.ai-reservation-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: #f2f5fa;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #3d4a5c;
+}
+
+.ai-reservation-chip b {
+    font-weight: 800;
+    color: #0b1f44;
+}
+
+.ai-reservation-chip-muted {
+    color: #7a879c;
+}
+
+.ai-reservation-chip-class {
+    font-weight: 800;
+}
+
+.ai-reservation-chip-class.is-s { color: #722ed1; }
+.ai-reservation-chip-class.is-a { color: #f5222d; }
+.ai-reservation-chip-class.is-b { color: #389e0d; }
+.ai-reservation-chip-class.is-c { color: #1677ff; }
+
+.ai-reservation-bottom .ai-train-select:disabled {
     opacity: 0.6;
     cursor: default;
 }

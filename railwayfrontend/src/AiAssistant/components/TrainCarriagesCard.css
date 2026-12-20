@@ -24,6 +24,46 @@
     font-size: 10px;
 }
 
+/* «Оновити» в правому куті шапки, навпроти стрічки */
+.ai-carriages-refresh {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    /* шапка розтягнута на всю ширину картки (margin 0 -10px), тож відступ від краю — тут */
+    margin: 4px 8px 0 0;
+    padding: 5px 11px;
+    border: 1px solid #dfe6f1;
+    border-radius: 999px;
+    background: #f7f9fc;
+    color: #0052cc;
+    font: 600 11px 'Inter', 'Segoe UI', sans-serif;
+    line-height: 1;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+/* іконка antd за замовчуванням сідає на базову лінію тексту — центруємо її */
+.ai-carriages-refresh .anticon {
+    display: inline-flex;
+    font-size: 11px;
+}
+
+.ai-carriages-refresh:hover:not(:disabled) {
+    border-color: #0052cc;
+    background: #eaf1ff;
+}
+
+.ai-carriages-refresh:disabled {
+    cursor: default;
+    opacity: 0.7;
+}
+
+.ai-carriages-refresh.is-error {
+    border-color: #ffccc7;
+    background: #fff2f0;
+    color: #cf1322;
+}
+
 .ai-carriages-title {
     font-size: 14px;
     font-weight: 700;

@@ -1,4 +1,4 @@
-import React, {useEffect, useReducer, useState, useMemo, useCallback} from 'react';
+import React, {useEffect, useReducer, useState, useMemo, useCallback, useRef} from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 import CarriageListLayout from '../../components/CarriageListLayout/CarriageListLayout.jsx';
 import {message, Spin, Empty, Space, Button, Typography} from 'antd';
@@ -101,26 +101,30 @@ function CarriageListPage() //January
         }
     }, [train_race_id, start, end, applyTrainData]);
 
-    //Місце забронював AI-помічник: тихо перезавантажуємо дані поїзда, бо без цього місце лишається "вільним"
-    //(немає галочки, застарілі лічильники, а клік скасовує бронь без підтвердження)
+    //Тихе перезавантаження даних поїзда (без спінера), коли зайнятість місць змінилась не через цю сторінку:
+    //бронь AI-помічника (без цього місце лишається "вільним" - немає галочки, застарілі лічильники,
+    //а клік скасовує бронь без підтвердження) або скасування броні (інакше місце лишається "зайнятим")
+    const lastReloadRequestId = useRef(0);
+    const reloadTrainDataSilently = useCallback(async () => {
+        const requestId = ++lastReloadRequestId.current;
+        try {
+            const data = await trainSearchService.LOAD_TRAIN_DATA_FROM_SERVER(train_race_id, start, end);
+            //Декілька змін поспіль - застосовуємо лише найновішу відповідь
+            if (requestId === lastReloadRequestId.current) applyTrainData(data);
+        } catch (error) {
+            console.error(error);
+        }
+    }, [train_race_id, start, end, applyTrainData]);
+
     useEffect(() => {
-        let lastRequestId = 0;
-        const reloadTrainDataSilently = async () => {
-            const requestId = ++lastRequestId;
-            try {
-                const data = await trainSearchService.LOAD_TRAIN_DATA_FROM_SERVER(train_race_id, start, end);
-                //Декілька броней поспіль - застосовуємо лише найновішу відповідь
-                if (requestId === lastRequestId) applyTrainData(data);
-            } catch (error) {
-                console.error(error);
-            }
-        };
+        const requestIds = lastReloadRequestId;
         window.addEventListener(CART_CHANGED_EXTERNALLY_EVENT, reloadTrainDataSilently);
         return () => {
-            lastRequestId = -1;
+            //Інший рейс чи вихід зі сторінки: відповідь, що ще в дорозі, вже не застосовуємо
+            requestIds.current++;
             window.removeEventListener(CART_CHANGED_EXTERNALLY_EVENT, reloadTrainDataSilently);
         };
-    }, [train_race_id, start, end, applyTrainData]);
+    }, [reloadTrainDataSilently]);
 
 
     //Частина, пов'язана з кошиком квитків
@@ -192,13 +196,20 @@ function CarriageListPage() //January
 
             //Нова версія і видаляє квиток з кошику і скасовує тимчасову резервацію на сервері, якщо така була здійснена
             const existingTicket = getTicketFromCart(carriageNumber, seatNumber, startStation, endStation);
-            ticketBookingProcessingService.REMOVE_POTENTIAL_TICKET_FROM_CART_WITH_SERVER_TEMPORARY_RESERVATION_CANCELLATION(existingTicket, potentialTicketCartDispatch, messageApi);
+            removeTicketAndReloadSeats(existingTicket);
         }
     }
-    //Прибирання квитка з кошика з скасуванням тимчасової резервації на сервері, якщо вона була розпочата
+    //Прибирання квитка з кошика з скасуванням тимчасової резервації на сервері, якщо вона була розпочата.
+    //Після скасування резервації місце знову вільне на сервері - тихо оновлюємо дані поїзда, щоб воно не лишалось "зайнятим"
+    const removeTicketAndReloadSeats = async (potentialTicket) =>
+    {
+        const wasReservedOnServer = potentialTicket?.ticket_status === "RESERVED";
+        await ticketBookingProcessingService.REMOVE_POTENTIAL_TICKET_FROM_CART_WITH_SERVER_TEMPORARY_RESERVATION_CANCELLATION(potentialTicket, potentialTicketCartDispatch, messageApi);
+        if (wasReservedOnServer) reloadTrainDataSilently();
+    }
     const removePotentialTicketFromCart = (potentialTicket) =>
     {
-        ticketBookingProcessingService.REMOVE_POTENTIAL_TICKET_FROM_CART_WITH_SERVER_TEMPORARY_RESERVATION_CANCELLATION(potentialTicket, potentialTicketCartDispatch, messageApi)
+        removeTicketAndReloadSeats(potentialTicket);
     }
 
     const initialSelectedSubtypes = useMemo(() =>
