@@ -39,7 +39,15 @@ export const isReservedInCart = (ticket) => {
     return readTickets().some((item) => item.ticket_status === "RESERVED" && seatKey(item) === key);
 };
 
-const notifyPages = () => window.dispatchEvent(new Event(CART_CHANGED_EXTERNALLY_EVENT));
+// Коли агент востаннє змінив кошик: картка складу, що з'явилася в тій самій відповіді
+// після броні, пропустила подію (ще не слухала) — за цим часом вона зрозуміє, що застаріла
+let lastExternalChangeAt = 0;
+export const getLastExternalCartChange = () => lastExternalChangeAt;
+
+const notifyPages = () => {
+    lastExternalChangeAt = Date.now();
+    window.dispatchEvent(new Event(CART_CHANGED_EXTERNALLY_EVENT));
+};
 
 // Викликати лише на живу подію від агента, а не під час показу історії чату:
 // інакше після перезавантаження сторінки в кошик повернулася б прострочена бронь

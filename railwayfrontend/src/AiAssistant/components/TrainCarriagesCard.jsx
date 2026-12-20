@@ -3,14 +3,19 @@
 // вільні місця, ціна); клік по вагону відкриває мініатюрну схему місць.
 // Фільтр за типом вагона — чипи над списком; кнопка внизу веде на справжню сторінку вагонів,
 // де місце можна обрати й покласти в кошик.
-import { useState } from 'react';
+// Кнопка «Оновити» в шапці бере свіжий склад з агента (без LLM); після броні агентом
+// (подія cartChangedExternally) картка оновлюється сама — заброньовані місця стають зайнятими.
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { FaSnowflake } from 'react-icons/fa';
 import { IoWifi } from 'react-icons/io5';
 import { FaShower } from 'react-icons/fa6';
 import { GrCafeteria } from 'react-icons/gr';
 import { TbDisabled } from 'react-icons/tb';
-import { DownOutlined, RightOutlined } from '@ant-design/icons';
+import { DownOutlined, ReloadOutlined, RightOutlined } from '@ant-design/icons';
 import { changeCarriageTypeIntoUkrainian } from '../../../SystemUtils/InterpreterMethodsAndDictionaries/CarriagesDictionaries.js';
+import { CART_CHANGED_EXTERNALLY_EVENT } from '../../../SystemUtils/UserTicketCart/TicketManagementService/TicketBookingProcessingService.js';
+import { fetchComposition } from '../services/agentService.js';
+import { getLastExternalCartChange } from '../services/cartBridge.js';
 import './TrainCarriagesCard.css';
 
 const classModifier = (qualityClass) =>
@@ -143,9 +148,55 @@ const CarriageRow = ({ carriage, isOpen, onToggle }) => {
     );
 };
 
-const TrainCarriagesCard = ({ composition, onOpenCarriages }) => {
+// Свіжий склад з агента: ручне оновлення й автоматичне після броні; відповідь, що запізнилася
+// (новіший запит уже пішов), відкидається
+const useFreshComposition = (initial) => {
+    const [fresh, setFresh] = useState(null);
+    const [isRefreshing, setIsRefreshing] = useState(false);
+    const [hasError, setHasError] = useState(false);
+    const lastRequest = useRef(null);
+    const { trainRaceId, tripFromId, tripToId } = initial;
+
+    const refresh = useCallback(async () => {
+        lastRequest.current?.abort();
+        const controller = new AbortController();
+        lastRequest.current = controller;
+        setIsRefreshing(true);
+        try {
+            const composition = await fetchComposition({ trainRaceId, tripFromId, tripToId }, controller.signal);
+            if (lastRequest.current !== controller) return;
+            setFresh(composition);
+            setHasError(false);
+        } catch (error) {
+            if (controller.signal.aborted) return;
+            console.error("Не вдалося оновити склад поїзда:", error);
+            setHasError(true);
+        } finally {
+            if (lastRequest.current === controller) setIsRefreshing(false);
+        }
+    }, [trainRaceId, tripFromId, tripToId]);
+
+    // Бронь прийшла в тій самій відповіді, що й склад, але раніше, ніж картка почала слухати
+    const { receivedAt } = initial;
+    useEffect(() => {
+        if (receivedAt && getLastExternalCartChange() >= receivedAt) refresh();
+    }, [receivedAt, refresh]);
+
+    useEffect(() => {
+        window.addEventListener(CART_CHANGED_EXTERNALLY_EVENT, refresh);
+        return () => {
+            window.removeEventListener(CART_CHANGED_EXTERNALLY_EVENT, refresh);
+            lastRequest.current?.abort();
+        };
+    }, [refresh]);
+
+    return { composition: fresh ?? initial, refresh, isRefreshing, hasError };
+};
+
+const TrainCarriagesCard = ({ composition: initialComposition, onOpenCarriages }) => {
     const [typeFilter, setTypeFilter] = useState(null);
     const [openNumbers, setOpenNumbers] = useState(() => new Set());
+    const { composition, refresh, isRefreshing, hasError } = useFreshComposition(initialComposition);
     const { carriages, trainClass } = composition;
 
     // підсумок за типами вагонів: вільні місця й мінімальна ціна
@@ -182,6 +233,17 @@ const TrainCarriagesCard = ({ composition, onOpenCarriages }) => {
                     )}
                     <span className="ai-carriages-label">Склад поїзда</span>
                 </div>
+                <button
+                    type="button"
+                    className={`ai-carriages-refresh${hasError ? " is-error" : ""}`}
+                    onClick={refresh}
+                    disabled={isRefreshing}
+                    title={hasError ? "Не вдалося оновити — спробуйте ще раз" : "Оновити вільні місця"}
+                    aria-label="Оновити вільні місця"
+                >
+                    <ReloadOutlined spin={isRefreshing} />
+                    {hasError ? "Помилка" : "Оновити дані"}
+                </button>
             </div>
 
             <div className="ai-carriages-title">

@@ -44,6 +44,7 @@ const toWidgetSchedule = (card) => ({
 // Склад поїзда з агента (snake_case, див. CarriagesCard в adapters/carriages.py) -> формат віджета
 const toWidgetComposition = (card) => ({
     id: card.train_race_id,
+    receivedAt: Date.now(), // див. getLastExternalCartChange у cartBridge.js
     trainRaceId: card.train_race_id,
     trainNumber: changeTrainRouteIdIntoUkrainian(card.train_number),
     trainClass: card.train_class,
@@ -108,6 +109,26 @@ const toWidgetTrain = (card) => ({
     })),
 });
 
+const authHeaders = () => {
+    // JWT користувача, якщо він увійшов: агент перешле його в .NET API як є
+    const token = userAuthenticationService.getCurrentUser()?.token;
+    return token ? { Authorization: `Bearer ${token}` } : {};
+};
+
+// Свіжий склад поїзда для картки в чаті: GET {AGENT_URL}/trains/{id}/carriages — без LLM,
+// у тому ж форматі, що й подія train_carriages. Пам'ять моделі це не змінює.
+export async function fetchComposition({ trainRaceId, tripFromId, tripToId }, signal) {
+    const query = new URLSearchParams({ from: tripFromId, to: tripToId });
+    const response = await fetch(
+        `${AGENT_URL}/trains/${encodeURIComponent(trainRaceId)}/carriages?${query}`,
+        { headers: authHeaders(), signal },
+    );
+    if (!response.ok) {
+        throw new Error(await readErrorMessage(response));
+    }
+    return toWidgetComposition(await response.json());
+}
+
 // Розбирає один SSE-блок ("event: text\ndata: {...}") у { event, data }
 const parseSseBlock = (block) => {
     let event = "message";
@@ -135,10 +156,7 @@ const readErrorMessage = async (response) => {
 export async function streamAgentReply({ messages, threadId, signal, onEvent }) {
     const message = messages[messages.length - 1].content;
 
-    const headers = { "Content-Type": "application/json" };
-    // JWT користувача, якщо він увійшов: агент перешле його в .NET API як є
-    const token = userAuthenticationService.getCurrentUser()?.token;
-    if (token) headers.Authorization = `Bearer ${token}`;
+    const headers = { "Content-Type": "application/json", ...authHeaders() };
 
     const response = await fetch(`${AGENT_URL}/chat/stream`, {
         method: "POST",
