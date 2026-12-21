@@ -1,0 +1,224 @@
+/* Список збережених чатів: займає місце повідомлень, поки відкритий */
+.ai-saved-chats {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 14px 14px 18px;
+    background: #f6f8fc;
+    font-family: 'Inter', 'Segoe UI', sans-serif;
+}
+
+.ai-saved-chats-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+    color: #1f3b73;
+    font-size: 15px;
+}
+
+.ai-saved-chats-new {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 14px;
+    border: none;
+    border-radius: 999px;
+    background: #0052cc;
+    color: #fff;
+    font: 600 13px 'Inter', 'Segoe UI', sans-serif;
+    cursor: pointer;
+    transition: background 0.15s ease;
+}
+
+.ai-saved-chats-new:hover {
+    background: #003d99;
+}
+
+.ai-saved-chats-empty,
+.ai-saved-chats-error {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 24px 4px;
+    color: #5b6b86;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.ai-saved-chats-error {
+    margin: 0 0 12px;
+    color: #c0392b;
+}
+
+.ai-saved-chats-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.ai-saved-chat {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 4px 6px 4px 4px;
+    border: 1px solid #e1e7f2;
+    border-radius: 12px;
+    background: #fff;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.ai-saved-chat:hover {
+    border-color: #b9cbef;
+    box-shadow: 0 2px 8px rgba(0, 82, 204, 0.08);
+}
+
+.ai-saved-chat.is-active {
+    border-color: #0052cc;
+    background: #eef4ff;
+}
+
+.ai-saved-chat-open {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    padding: 6px 8px;
+    border: none;
+    background: transparent;
+    text-align: left;
+    cursor: pointer;
+}
+
+.ai-saved-chat-title {
+    max-width: 100%;
+    overflow: hidden;
+    color: #1f2937;
+    font-size: 13.5px;
+    font-weight: 600;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.ai-saved-chat-date {
+    color: #7a879c;
+    font-size: 11.5px;
+}
+
+.ai-saved-chat-action {
+    width: 30px;
+    height: 30px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: #7a879c;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+
+.ai-saved-chat-action:hover:not(:disabled) {
+    background: #eef4ff;
+    color: #0052cc;
+}
+
+.ai-saved-chat-rename {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+}
+
+.ai-saved-chat-rename input {
+    flex: 1;
+    min-width: 0;
+    padding: 6px 8px;
+    border: 1px solid #0052cc;
+    border-radius: 8px;
+    font: 500 13.5px 'Inter', 'Segoe UI', sans-serif;
+    outline: none;
+}
+
+.ai-saved-chat.is-confirming {
+    padding: 6px 6px 6px 12px;
+    border-color: #f1c4bd;
+    background: #fff7f5;
+}
+
+.ai-saved-chat-confirm {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    color: #7f1d1d;
+    font-size: 13px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.ai-saved-chat-confirm-button {
+    flex-shrink: 0;
+    padding: 5px 11px;
+    border: 1px solid #d5dbe6;
+    border-radius: 8px;
+    background: #fff;
+    color: #374151;
+    font: 600 12.5px 'Inter', 'Segoe UI', sans-serif;
+    cursor: pointer;
+}
+
+.ai-saved-chat-confirm-button.is-danger {
+    border-color: #c0392b;
+    background: #c0392b;
+    color: #fff;
+}
+
+/* Попередження для анонімного користувача: розмова не зберігається */
+.ai-chat-guest-note {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border-bottom: 1px solid #f3e2b3;
+    background: #fff8e6;
+    color: #6b4e00;
+    font: 500 12.5px/1.4 'Inter', 'Segoe UI', sans-serif;
+}
+
+.ai-chat-guest-note .anticon {
+    flex-shrink: 0;
+    color: #d48806;
+}
+
+/* Окремий клас: іконка antd — теж span, і правило для span розтягувало б її */
+.ai-chat-guest-note-text {
+    flex: 1;
+    min-width: 0;
+    text-align: left;
+}
+
+.ai-chat-guest-note button {
+    flex-shrink: 0;
+    padding: 4px 12px;
+    border: 1px solid #d48806;
+    border-radius: 999px;
+    background: #fff;
+    color: #8a5a00;
+    font: 600 12px 'Inter', 'Segoe UI', sans-serif;
+    cursor: pointer;
+}
+
+.ai-chat-guest-note button:hover {
+    background: #fff1cc;
+}
+
+.ai-chat-header-button.is-active {
+    background: rgba(255, 255, 255, 0.22);
+}
