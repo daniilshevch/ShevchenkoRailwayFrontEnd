@@ -12,6 +12,10 @@ import {
     ExpandAltOutlined,
     ShrinkOutlined,
     UserOutlined,
+    ExportOutlined,
+    HistoryOutlined,
+    PlusOutlined,
+    InfoCircleOutlined,
 } from '@ant-design/icons';
 import { useAiChat } from '../context/AiChatContext.js';
 import { AI_CHAT_SUGGESTIONS } from '../aiChatSuggestions.js';
@@ -19,7 +23,9 @@ import AgentStepChips from './AgentStepChips.jsx';
 import TrainScheduleCard from './TrainScheduleCard.jsx';
 import TrainCarriagesCard from './TrainCarriagesCard.jsx';
 import ReservationCard from './ReservationCard.jsx';
+import SavedChatsPanel from './SavedChatsPanel.jsx';
 import { reserveRemainingTickets } from '../services/cartBridge.js';
+import { openSitePage } from '../services/siteNavigation.js';
 import { userAuthenticationService } from '../../../SystemUtils/UserAuthenticationService/UserAuthenticationService.js';
 import './AiChatWidget.css';
 
@@ -157,7 +163,11 @@ function AiChatWidget() {
     const {
         isOpen, messages, isResponding, status,
         toggleChat, closeChat, sendMessage, stopResponding, clearHistory,
+        isLoggedIn, savedChatsEnabled, activeChatId, chats, chatsError, isLoadingChat,
+        loadChats, openSavedChat, renameSavedChat, deleteSavedChat,
     } = useAiChat();
+    const [isChatListOpen, setIsChatListOpen] = useState(false);
+    const showChatList = isChatListOpen && isLoggedIn && savedChatsEnabled;
     const [draft, setDraft] = useState("");
     const [cartCount, setCartCount] = useState(readCartCount);
     const [panelWidth, setPanelWidth] = useState(readPanelWidth);
@@ -317,18 +327,79 @@ function AiChatWidget() {
                             {isWide ? <ShrinkOutlined /> : <ExpandAltOutlined />}
                         </button>
                     </Tooltip>
-                    <Tooltip title="Очистити розмову">
-                        <button type="button" className="ai-chat-header-button" onClick={clearHistory} aria-label="Очистити розмову" disabled={messages.length === 0}>
-                            <DeleteOutlined />
-                        </button>
-                    </Tooltip>
+                    {isLoggedIn && savedChatsEnabled && (
+                        <Tooltip title={showChatList ? "До розмови" : "Мої чати"}>
+                            <button
+                                type="button"
+                                className={`ai-chat-header-button${showChatList ? " is-active" : ""}`}
+                                onClick={() => {
+                                    if (!showChatList) loadChats();
+                                    setIsChatListOpen(!showChatList);
+                                }}
+                                aria-label="Мої чати"
+                                aria-pressed={showChatList}
+                            >
+                                <HistoryOutlined />
+                            </button>
+                        </Tooltip>
+                    )}
+                    {isLoggedIn && savedChatsEnabled ? (
+                        // Збережений чат лишається в списку: кнопка лише починає новий
+                        <Tooltip title="Новий чат">
+                            <button
+                                type="button"
+                                className="ai-chat-header-button"
+                                onClick={() => { clearHistory(); setIsChatListOpen(false); }}
+                                aria-label="Новий чат"
+                                disabled={messages.length === 0 && !showChatList}
+                            >
+                                <PlusOutlined />
+                            </button>
+                        </Tooltip>
+                    ) : (
+                        <Tooltip title="Очистити розмову">
+                            <button type="button" className="ai-chat-header-button" onClick={clearHistory} aria-label="Очистити розмову" disabled={messages.length === 0}>
+                                <DeleteOutlined />
+                            </button>
+                        </Tooltip>
+                    )}
                     <button type="button" className="ai-chat-header-button" onClick={closeChat} aria-label="Закрити чат">
                         <CloseOutlined />
                     </button>
                 </header>
 
-                <div className="ai-chat-messages" aria-live="polite">
-                    {messages.length === 0 && (
+                {!isLoggedIn && savedChatsEnabled && (
+                    <div className="ai-chat-guest-note" role="note">
+                        <InfoCircleOutlined aria-hidden="true" />
+                        <span className="ai-chat-guest-note-text">Ви не увійшли, тому цю розмову не буде збережено. Після входу чат почнеться заново.</span>
+                        <button
+                            type="button"
+                            onClick={() => navigate("/login", { state: { from: { pathname: `${location.pathname}${location.search}` } } })}
+                        >
+                            Увійти
+                        </button>
+                    </div>
+                )}
+
+                {showChatList ? (
+                    <SavedChatsPanel
+                        chats={chats}
+                        error={chatsError}
+                        activeChatId={activeChatId}
+                        onOpen={async (chatId) => {
+                            await openSavedChat(chatId);
+                            setIsChatListOpen(false);
+                        }}
+                        onNewChat={() => { clearHistory(); setIsChatListOpen(false); }}
+                        onRename={renameSavedChat}
+                        onDelete={deleteSavedChat}
+                    />
+                ) : (
+                <div className="ai-chat-messages" aria-live="polite" aria-busy={isLoadingChat}>
+                    {isLoadingChat && (
+                        <div className="ai-chat-empty"><LoadingOutlined /> Відкриваю чат…</div>
+                    )}
+                    {messages.length === 0 && !isLoadingChat && (
                         <div className="ai-chat-empty">
                             <div className="ai-chat-empty-icon" aria-hidden="true"><RobotOutlined /></div>
                             <h3>Чим можу допомогти?</h3>
@@ -358,6 +429,18 @@ function AiChatWidget() {
                             {message.compositions?.map((composition) => (
                                 <TrainCarriagesCard key={composition.id} composition={composition} onOpenCarriages={handleOpenCarriages} />
                             ))}
+                            {message.navigations?.map((navigation) => (
+                                <button
+                                    key={navigation.id}
+                                    type="button"
+                                    className="ai-navigation-card"
+                                    onClick={() => openSitePage(navigate, navigation)}
+                                    title="Відкрити ще раз"
+                                >
+                                    <ExportOutlined aria-hidden="true" />
+                                    <span>Відкрито: <b>{navigation.label}</b></span>
+                                </button>
+                            ))}
                             {message.reservations?.map((reservation) => (
                                 <ReservationCard key={reservation.id} reservation={reservation} onCheckout={handleCheckout} />
                             ))}
@@ -379,6 +462,7 @@ function AiChatWidget() {
                     )}
                     <div ref={messagesEndRef} />
                 </div>
+                )}
 
                 <form className="ai-chat-input" onSubmit={handleSubmit}>
                     <textarea

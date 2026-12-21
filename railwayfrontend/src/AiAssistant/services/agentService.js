@@ -5,15 +5,19 @@
 //   onEvent: { type: "thread", threadId } | { type: "text", delta } | { type: "trains", trains }
 //          | { type: "schedule", schedule } | { type: "carriages", composition }
 //          | { type: "reservation", reservation }  — місце заброньовано, квиток треба додати в кошик
+//          | { type: "navigate", navigation: { id, url, label, requiresLogin } } — відкрити сторінку
 //          | { type: "tool_start", step: { id, tool, group, args } }
 //          | { type: "tool_end", id, status: "done" | "error" }
 //   (заглушка замість tool_start/tool_end надсилає { type: "status", text })
 //
 // EventSource тут не підходить: він уміє лише GET, а нам треба надіслати повідомлення в тілі.
 // Тому потік читається вручну через fetch + ReadableStream.
+//
+// Збережені чати (лише для тих, хто увійшов): fetchChats, fetchChatMessages, renameChat, deleteChat.
 
 import { AGENT_URL } from "../aiAssistantConfig.js";
 import { getCartSeats } from "./cartBridge.js";
+import { applyCardEvent } from "./chatMessages.js";
 import { userAuthenticationService } from "../../../SystemUtils/UserAuthenticationService/UserAuthenticationService.js";
 import changeTrainRouteIdIntoUkrainian, { getTrainRouteIdFromTrainRaceId } from "../../../SystemUtils/InterpreterMethodsAndDictionaries/TrainRoutesDictionary.js";
 import changeTrainRouteBrandedNameIntoUkrainian from "../../../SystemUtils/InterpreterMethodsAndDictionaries/TrainBrandedNamesDictionary.js";
@@ -129,6 +133,27 @@ export async function fetchComposition({ trainRaceId, tripFromId, tripToId }, si
     return toWidgetComposition(await response.json());
 }
 
+// Подія агента з карткою (SSE або збережений чат) -> подія віджета; null — не картка
+const toWidgetEvent = (event, data) => {
+    switch (event) {
+        case "train_cards":
+            return { type: "trains", trains: data.trains.map(toWidgetTrain) };
+        case "train_schedule":
+            return { type: "schedule", schedule: toWidgetSchedule(data) };
+        case "train_carriages":
+            return { type: "carriages", composition: toWidgetComposition(data) };
+        case "ticket_reserved":
+            return { type: "reservation", reservation: toWidgetReservation(data) };
+        case "navigate":
+            return {
+                type: "navigate",
+                navigation: { id: data.id, url: data.url, label: data.label, requiresLogin: data.requires_login },
+            };
+        default:
+            return null;
+    }
+};
+
 // Розбирає один SSE-блок ("event: text\ndata: {...}") у { event, data }
 const parseSseBlock = (block) => {
     let event = "message";
@@ -153,7 +178,8 @@ const readErrorMessage = async (response) => {
 
 // Історію розмови агент зберігає сам (за thread_id), тож надсилаємо лише нове повідомлення.
 // threadId === null — перше повідомлення: агент створить розмову й поверне її id подією `thread`.
-export async function streamAgentReply({ messages, threadId, signal, onEvent }) {
+// pageContext.path — сторінка, яку бачить користувач: агент перетворить її на опис для моделі.
+export async function streamAgentReply({ messages, threadId, pageContext, signal, onEvent }) {
     const message = messages[messages.length - 1].content;
 
     const headers = { "Content-Type": "application/json", ...authHeaders() };
@@ -161,7 +187,12 @@ export async function streamAgentReply({ messages, threadId, signal, onEvent }) 
     const response = await fetch(`${AGENT_URL}/chat/stream`, {
         method: "POST",
         headers,
-        body: JSON.stringify({ message, thread_id: threadId ?? null, cart: getCartSeats() }),
+        body: JSON.stringify({
+            message,
+            thread_id: threadId ?? null,
+            cart: getCartSeats(),
+            page: pageContext?.path ?? null,
+        }),
         signal,
     });
     if (!response.ok) {
@@ -189,14 +220,8 @@ export async function streamAgentReply({ messages, threadId, signal, onEvent }) 
                 onEvent({ type: "tool_start", step: { id: data.id, tool: data.tool, group: data.group, args: data.args } });
             } else if (event === "tool_result") {
                 onEvent({ type: "tool_end", id: data.id, status: data.status === "error" ? "error" : "done" });
-            } else if (event === "train_cards") {
-                onEvent({ type: "trains", trains: data.trains.map(toWidgetTrain) });
-            } else if (event === "train_schedule") {
-                onEvent({ type: "schedule", schedule: toWidgetSchedule(data) });
-            } else if (event === "train_carriages") {
-                onEvent({ type: "carriages", composition: toWidgetComposition(data) });
-            } else if (event === "ticket_reserved") {
-                onEvent({ type: "reservation", reservation: toWidgetReservation(data) });
+            } else if (toWidgetEvent(event, data)) {
+                onEvent(toWidgetEvent(event, data));
             } else if (event === "text") {
                 onEvent({ type: "text", delta: data.delta });
             } else if (event === "error") {
@@ -207,3 +232,49 @@ export async function streamAgentReply({ messages, threadId, signal, onEvent }) 
         }
     }
 }
+
+
+// ---------- Збережені чати ----------
+
+const requestChats = async (path, options = {}) => {
+    const response = await fetch(`${AGENT_URL}/chats${path}`, {
+        ...options,
+        headers: { ...(options.body ? { "Content-Type": "application/json" } : {}), ...authHeaders() },
+    });
+    if (!response.ok) {
+        throw new Error(await readErrorMessage(response));
+    }
+    return response.status === 204 ? null : response.json();
+};
+
+// [{ id, title, updatedAt }] — від останнього активного
+export async function fetchChats() {
+    const chats = await requestChats("");
+    return chats.map((chat) => ({ id: chat.id, title: chat.title, updatedAt: chat.updated_at }));
+}
+
+// Повідомлення збереженого чату у форматі віджета: тексти, чипи кроків і картки,
+// зібрані тим самим applyCardEvent, що й під час живої відповіді
+export async function fetchChatMessages(chatId) {
+    const history = await requestChats(`/${encodeURIComponent(chatId)}/messages`);
+    return history.map((item, index) => {
+        const message = { id: `${chatId}:${index}`, role: item.role, content: item.content };
+        if (item.role !== "assistant") return message;
+        const steps = item.steps.map((step) => ({
+            id: step.id,
+            tool: step.tool,
+            group: step.group,
+            args: step.args,
+            status: step.status === "success" ? "done" : step.status,
+        }));
+        return item.events
+            .map(({ event, data }) => toWidgetEvent(event, data))
+            .filter(Boolean)
+            .reduce(applyCardEvent, { ...message, steps });
+    });
+}
+
+export const renameChat = (chatId, title) =>
+    requestChats(`/${encodeURIComponent(chatId)}`, { method: "PATCH", body: JSON.stringify({ title }) });
+
+export const deleteChat = (chatId) => requestChats(`/${encodeURIComponent(chatId)}`, { method: "DELETE" });

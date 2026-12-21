@@ -16,6 +16,7 @@ import {
     CheckOutlined,
     CloseOutlined,
     PauseOutlined,
+    ExportOutlined,
 } from '@ant-design/icons';
 
 // В antd немає поїзда — проста власна іконка в тому ж стилі (1em, currentColor)
@@ -71,6 +72,18 @@ const TOOLS = {
             args.carriage_class && `клас ${args.carriage_class}`,
             args.berth,
         ].filter(Boolean).join(" · "),
+    },
+    navigate_to: {
+        icon: ExportOutlined,
+        label: "Перехід",
+        detail: (args) => ({
+            home: "головна",
+            search_results: `пошук ${args.from_station ?? ""} → ${args.to_station ?? ""}`,
+            carriages: ["вагони", args.train_number, args.carriage_type].filter(Boolean).join(" "),
+            cart: "кошик",
+            my_tickets: args.tickets === "архів" ? "мої квитки · архів" : "мої квитки",
+            profile: "профіль",
+        })[args.page] ?? args.page,
     },
     get_train_carriages: {
         icon: AppstoreOutlined,

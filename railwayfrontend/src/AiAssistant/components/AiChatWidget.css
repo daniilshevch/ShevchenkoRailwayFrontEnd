@@ -686,6 +686,38 @@
     font-size: 14px;
 }
 
+/* Картка переходу (інструмент navigate_to): сторінку вже відкрито, клік — відкрити ще раз */
+.ai-navigation-card {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    align-self: flex-start;
+    padding: 5px 12px;
+    border: 1px solid #c9d8f5;
+    border-radius: 999px;
+    background: #eef4ff;
+    color: #1f3b73;
+    font: 500 12.5px 'Inter', 'Segoe UI', sans-serif;
+    line-height: 1;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.ai-navigation-card b {
+    font-weight: 700;
+    color: #0052cc;
+}
+
+.ai-navigation-card .anticon {
+    display: inline-flex;
+    color: #0052cc;
+}
+
+.ai-navigation-card:hover {
+    border-color: #0052cc;
+    background: #e3edff;
+}
+
 .ai-train-select {
     display: inline-flex;
     align-items: center;
