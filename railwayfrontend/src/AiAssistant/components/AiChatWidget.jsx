@@ -12,6 +12,7 @@ import {
     ExpandAltOutlined,
     ShrinkOutlined,
     UserOutlined,
+    ExportOutlined,
 } from '@ant-design/icons';
 import { useAiChat } from '../context/AiChatContext.js';
 import { AI_CHAT_SUGGESTIONS } from '../aiChatSuggestions.js';
@@ -20,6 +21,7 @@ import TrainScheduleCard from './TrainScheduleCard.jsx';
 import TrainCarriagesCard from './TrainCarriagesCard.jsx';
 import ReservationCard from './ReservationCard.jsx';
 import { reserveRemainingTickets } from '../services/cartBridge.js';
+import { openSitePage } from '../services/siteNavigation.js';
 import { userAuthenticationService } from '../../../SystemUtils/UserAuthenticationService/UserAuthenticationService.js';
 import './AiChatWidget.css';
 
@@ -357,6 +359,18 @@ function AiChatWidget() {
                             ))}
                             {message.compositions?.map((composition) => (
                                 <TrainCarriagesCard key={composition.id} composition={composition} onOpenCarriages={handleOpenCarriages} />
+                            ))}
+                            {message.navigations?.map((navigation) => (
+                                <button
+                                    key={navigation.id}
+                                    type="button"
+                                    className="ai-navigation-card"
+                                    onClick={() => openSitePage(navigate, navigation)}
+                                    title="Відкрити ще раз"
+                                >
+                                    <ExportOutlined aria-hidden="true" />
+                                    <span>Відкрито: <b>{navigation.label}</b></span>
+                                </button>
                             ))}
                             {message.reservations?.map((reservation) => (
                                 <ReservationCard key={reservation.id} reservation={reservation} onCheckout={handleCheckout} />

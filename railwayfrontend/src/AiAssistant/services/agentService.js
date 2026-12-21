@@ -5,6 +5,7 @@
 //   onEvent: { type: "thread", threadId } | { type: "text", delta } | { type: "trains", trains }
 //          | { type: "schedule", schedule } | { type: "carriages", composition }
 //          | { type: "reservation", reservation }  — місце заброньовано, квиток треба додати в кошик
+//          | { type: "navigate", navigation: { id, url, label, requiresLogin } } — відкрити сторінку
 //          | { type: "tool_start", step: { id, tool, group, args } }
 //          | { type: "tool_end", id, status: "done" | "error" }
 //   (заглушка замість tool_start/tool_end надсилає { type: "status", text })
@@ -153,7 +154,8 @@ const readErrorMessage = async (response) => {
 
 // Історію розмови агент зберігає сам (за thread_id), тож надсилаємо лише нове повідомлення.
 // threadId === null — перше повідомлення: агент створить розмову й поверне її id подією `thread`.
-export async function streamAgentReply({ messages, threadId, signal, onEvent }) {
+// pageContext.path — сторінка, яку бачить користувач: агент перетворить її на опис для моделі.
+export async function streamAgentReply({ messages, threadId, pageContext, signal, onEvent }) {
     const message = messages[messages.length - 1].content;
 
     const headers = { "Content-Type": "application/json", ...authHeaders() };
@@ -161,7 +163,12 @@ export async function streamAgentReply({ messages, threadId, signal, onEvent }) 
     const response = await fetch(`${AGENT_URL}/chat/stream`, {
         method: "POST",
         headers,
-        body: JSON.stringify({ message, thread_id: threadId ?? null, cart: getCartSeats() }),
+        body: JSON.stringify({
+            message,
+            thread_id: threadId ?? null,
+            cart: getCartSeats(),
+            page: pageContext?.path ?? null,
+        }),
         signal,
     });
     if (!response.ok) {
@@ -195,6 +202,11 @@ export async function streamAgentReply({ messages, threadId, signal, onEvent }) 
                 onEvent({ type: "schedule", schedule: toWidgetSchedule(data) });
             } else if (event === "train_carriages") {
                 onEvent({ type: "carriages", composition: toWidgetComposition(data) });
+            } else if (event === "navigate") {
+                onEvent({
+                    type: "navigate",
+                    navigation: { id: data.id, url: data.url, label: data.label, requiresLogin: data.requires_login },
+                });
             } else if (event === "ticket_reserved") {
                 onEvent({ type: "reservation", reservation: toWidgetReservation(data) });
             } else if (event === "text") {

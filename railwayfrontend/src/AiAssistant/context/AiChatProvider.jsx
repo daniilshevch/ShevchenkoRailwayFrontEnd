@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { AiChatContext } from './AiChatContext.js';
 import { AI_AGENT_MOCK } from '../aiAssistantConfig.js';
 import { streamAgentReply as streamRealAgentReply } from '../services/agentService.js';
 import { addReservedTicket } from '../services/cartBridge.js';
+import { openSitePage } from '../services/siteNavigation.js';
 import { streamAgentReply as streamMockAgentReply } from '../services/mockAgentService.js';
 
 const streamAgentReply = AI_AGENT_MOCK ? streamMockAgentReply : streamRealAgentReply;
@@ -23,13 +24,15 @@ const loadHistory = () => {
 
 const createId = () => `${Date.now()}-${Math.random().toString(16).slice(2)}`;
 
-// Що бачить користувач зараз: агент отримує це разом із повідомленням
-const getPageContext = (pathname) => {
-    if (pathname.endsWith("/carriages")) return { page: "carriages", path: pathname };
-    if (pathname.startsWith("/search-trips")) return { page: "search-results", path: pathname };
-    if (pathname.startsWith("/ticket-booking")) return { page: "booking", path: pathname };
-    if (pathname.startsWith("/user-ticket-bookings")) return { page: "my-tickets", path: pathname };
-    return { page: "home", path: pathname };
+// Що бачить користувач зараз: агент отримує це разом із повідомленням.
+// path з query (дата пошуку, фільтр типу); агент сам розбирає відомі сторінки
+const getPageContext = (pathname, search) => {
+    const path = `${pathname}${search}`;
+    if (pathname.endsWith("/carriages")) return { page: "carriages", path };
+    if (pathname.startsWith("/search-trips")) return { page: "search-results", path };
+    if (pathname.startsWith("/ticket-booking")) return { page: "booking", path };
+    if (pathname.startsWith("/user-ticket-bookings")) return { page: "my-tickets", path };
+    return { page: "home", path };
 };
 
 export function AiChatProvider({ children }) {
@@ -39,7 +42,8 @@ export function AiChatProvider({ children }) {
     const [status, setStatus] = useState(null);
     const [threadId, setThreadId] = useState(() => sessionStorage.getItem(THREAD_STORAGE_KEY));
     const abortControllerRef = useRef(null);
-    const { pathname } = useLocation();
+    const { pathname, search } = useLocation();
+    const navigate = useNavigate();
 
     useEffect(() => {
         // Незавершена відповідь не зберігається, щоб після перезавантаження не лишався «порожній» пузир
@@ -80,7 +84,7 @@ export function AiChatProvider({ children }) {
                     .filter((message) => !message.error)
                     .map(({ role, content: messageContent }) => ({ role, content: messageContent })),
                 threadId,
-                pageContext: getPageContext(pathname),
+                pageContext: getPageContext(pathname, search),
                 signal: abortController.signal,
                 onEvent: (event) => {
                     if (event.type === "thread") {
@@ -128,6 +132,14 @@ export function AiChatProvider({ children }) {
                                 event.composition,
                             ],
                         }));
+                    } else if (event.type === "navigate") {
+                        // Агент відкриває сторінку одразу; у чаті лишається картка, щоб повернутися
+                        openSitePage(navigate, event.navigation);
+                        if (window.matchMedia("(max-width: 600px)").matches) setIsOpen(false);
+                        updateMessage(assistantId, (message) => ({
+                            ...message,
+                            navigations: [...(message.navigations ?? []), event.navigation],
+                        }));
                     } else if (event.type === "reservation") {
                         addReservedTicket(event.reservation.ticket);
                         updateMessage(assistantId, (message) => ({
@@ -157,7 +169,7 @@ export function AiChatProvider({ children }) {
             setIsResponding(false);
             abortControllerRef.current = null;
         }
-    }, [isResponding, messages, pathname, threadId]);
+    }, [isResponding, messages, pathname, search, navigate, threadId]);
 
     const stopResponding = useCallback(() => abortControllerRef.current?.abort(), []);
 
