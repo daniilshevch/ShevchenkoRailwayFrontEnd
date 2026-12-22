@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- пантограф -->
+  <path d="M15 22 L22 12 L16 3 M7 3 H25" fill="none" stroke="#1f5eff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- бік, що відходить углиб -->
+  <path d="M27 14 L0 28 V47 L23 58 L30 62 Z" fill="#0f43b5"/>
+  <path d="M19 26 L4 32.5 V39 L19 35 Z" fill="#fff"/>
+  <!-- верхній прожектор -->
+  <path d="M34 14 L36.5 4 H49.5 L52 14 Z" fill="#1f5eff"/>
+  <circle cx="43" cy="9.5" r="3.4" fill="#ffd21f"/>
+  <!-- лобова частина -->
+  <path d="M27 13 H58 L64 21 V52 L58 62 H29 L23 52 V21 Z" fill="#1f5eff"/>
+  <!-- лобове скло -->
+  <path d="M30.5 20 H41.5 V32 H28.5 V23 Z M45.5 20 H56.5 L58.5 23 V32 H45.5 Z" fill="#fff"/>
+  <!-- фари -->
+  <circle cx="33" cy="42" r="4.4" fill="#ffd21f"/>
+  <circle cx="54" cy="42" r="4.4" fill="#ffd21f"/>
+  <!-- нижня частина -->
+  <path d="M23 51 H64 V52 L58 62 H29 L23 52 Z" fill="#0f43b5"/>
+</svg>
