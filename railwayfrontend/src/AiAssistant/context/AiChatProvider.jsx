@@ -149,6 +149,12 @@ export function AiChatProvider({ children }) {
         const abortController = new AbortController();
         abortControllerRef.current = abortController;
 
+        // Картки приходять, щойно інструмент відпрацював, — ще до тексту моделі. Якби малювати
+        // їх одразу, текст, що з'являється пізніше, зсував би їх униз. Тому порядок у відповіді:
+        // чипи кроків (одразу) -> текст (по словах) -> картки (разом, коли відповідь завершилась)
+        const bufferedCards = [];
+        const revealCards = (message) => ({ ...bufferedCards.reduce(applyCardEvent, message), cardsPending: false });
+
         try {
             await streamAgentReply({
                 // Повідомлення-помилки ("Не вдалося отримати відповідь") агенту не надсилаємо
@@ -180,24 +186,26 @@ export function AiChatProvider({ children }) {
                         setStatus(null);
                         updateMessage(assistantId, (message) => ({ ...message, content: message.content + event.delta }));
                     } else {
-                        // Картки (поїзди, розклад, склад, бронь, перехід) — спільна логіка з відкриттям
-                        // збереженого чату; тут додаються лише дії, які мають статися саме зараз
+                        // Дії, які мають статися саме зараз, не чекають на текст: бронь — у кошик,
+                        // сторінка — відкривається. Відкладається лише малювання картки в чаті
                         if (event.type === "reservation") {
                             addReservedTicket(event.reservation.ticket);
                         } else if (event.type === "navigate") {
-                            // Агент відкриває сторінку одразу; у чаті лишається картка, щоб повернутися
                             openSitePage(navigate, event.navigation);
                             if (window.matchMedia("(max-width: 600px)").matches) setIsOpen(false);
                         }
-                        updateMessage(assistantId, (message) => applyCardEvent(message, event));
+                        bufferedCards.push(event);
+                        updateMessage(assistantId, (message) =>
+                            message.cardsPending ? message : { ...message, cardsPending: true });
                     }
                 },
             });
-            updateMessage(assistantId, (message) => ({ ...message, pending: false }));
+            updateMessage(assistantId, (message) => ({ ...revealCards(message), pending: false }));
         } catch (error) {
             const wasStopped = error?.name === "AbortError";
+            // зупинили чи збій — картки, що вже прийшли, однаково показуємо: дані в них правильні
             updateMessage(assistantId, (message) => ({
-                ...message,
+                ...revealCards(message),
                 // крок, що не встиг завершитись, не має крутитися вічно
                 steps: message.steps?.map((step) =>
                     step.status === "running" ? { ...step, status: wasStopped ? "stopped" : "error" } : step),
