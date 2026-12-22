@@ -454,10 +454,11 @@ function AiChatWidget() {
                         </div>
                     ))}
 
-                    {/* поки виконується інструмент, «друкує» не показуємо: спінер уже є на чипі кроку */}
-                    {isResponding && !isStepRunning && (status || !lastMessage?.content) && (
+                    {/* поки виконується інструмент, «друкує» не показуємо: спінер уже є на чипі кроку.
+                        Текст уже пишеться, а картки чекають кінця відповіді — підказуємо, що вони будуть */}
+                    {isResponding && !isStepRunning && (status || !lastMessage?.content || lastMessage?.cardsPending) && (
                         <div className="ai-chat-status">
-                            <LoadingOutlined /> {status ?? "Помічник друкує…"}
+                            <LoadingOutlined /> {status ?? (lastMessage?.content && lastMessage?.cardsPending ? "Готую картки…" : "Помічник друкує…")}
                         </div>
                     )}
                     <div ref={messagesEndRef} />
