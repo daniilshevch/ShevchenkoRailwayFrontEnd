@@ -80,21 +80,35 @@ function TicketBookingsCarousel({tickets, loading, onSubmit, potentialTicketCart
         ticketBookingProcessingService.FILL_TICKETS_WITH_PASSENGER_INFO(tickets, values, potentialTicketCartDispatch);
         navigate("/ticket-booking-completion");
     }
-    // Список квитків може змінитися, поки користувач вводить імена (квиток додав AI-помічник,
-    // якийсь прибрали чи він прострочився). Введене зберігаємо за місцем, а не за номером у списку.
-    const previousTicketsRef = useRef([]);
+    // Введене одразу потрапляє в кошик (сторінка зберігає його в localStorage), тому не губиться,
+    // якщо піти зі сторінки, не натиснувши «Підтвердити»
+    const handleValuesChange = (changedValues, allValues) => {
+        Object.keys(changedValues.passengers ?? {}).forEach((idx) => {
+            const ticket = tickets[idx];
+            const passenger = allValues.passengers?.[idx];
+            if (!ticket || !passenger) {
+                return;
+            }
+            potentialTicketCartDispatch({
+                type: "SET_PASSENGER_INFO",
+                ticket,
+                passengerInfo: {
+                    passenger_name: passenger.firstName ?? "",
+                    passenger_surname: passenger.lastName ?? ""
+                }
+            });
+        });
+    };
+    // Поля форми йдуть за номером квитка в списку, а список може змінитися під час введення
+    // (квиток додав AI-помічник, якийсь прибрали), тому щоразу заповнюємо їх з кошика
     useEffect(() => {
-        const seatKey = (t) => ticketBookingProcessingService.GENERATE_SEAT_KEY(
-            t.train_race_id, t.carriage_position_in_squad, t.place_in_carriage, t.trip_starting_station, t.trip_ending_station);
-        const typedPassengers = form.getFieldValue("passengers") ?? [];
-        const typedBySeat = new Map(previousTicketsRef.current.map((t, idx) => [seatKey(t), typedPassengers[idx]]));
-        previousTicketsRef.current = tickets;
         if (tickets.length > 0) {
-            const initialPassengers = tickets.map(t => ({
-                firstName: typedBySeat.get(seatKey(t))?.firstName ?? t.passenger_trip_info?.passenger_name ?? "",
-                lastName: typedBySeat.get(seatKey(t))?.lastName ?? t.passenger_trip_info?.passenger_surname ?? ""
-            }));
-            form.setFieldsValue({ passengers: initialPassengers });
+            form.setFieldsValue({
+                passengers: tickets.map(t => ({
+                    firstName: t.passenger_trip_info?.passenger_name ?? "",
+                    lastName: t.passenger_trip_info?.passenger_surname ?? ""
+                }))
+            });
         }
     }, [tickets, form]);
 
@@ -137,7 +151,7 @@ function TicketBookingsCarousel({tickets, loading, onSubmit, potentialTicketCart
                         type="navigation"
                     />
                 </div>
-                <Form form={form} layout="vertical" className="tbc-form">
+                <Form form={form} layout="vertical" className="tbc-form" onValuesChange={handleValuesChange}>
                     <Carousel
                         ref={carouselRef}
                         dots
