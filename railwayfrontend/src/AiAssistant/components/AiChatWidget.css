@@ -353,6 +353,16 @@
     min-width: 0;
 }
 
+/* Картки, які дав інструмент, — на весь ряд під його чипом */
+.ai-step-cards {
+    display: flex;
+    flex: 1 1 100%;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+    margin-bottom: 6px;
+}
+
 /* Чип із кроками всередині займає весь ряд: кроки — стовпчиком під ним */
 .ai-step.has-substeps {
     flex: 1 1 100%;

@@ -6,7 +6,7 @@
 //
 // Чип = виклик, який вирішила зробити модель. Під ним — кроки, які інструмент виконав сам,
 // кодом (рейс -> вагони -> місце -> бронь): тонкі рядки, щоб їх не сплутати з викликами моделі.
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import {
     SearchOutlined,
     ClockCircleOutlined,
@@ -188,9 +188,18 @@ const AgentStepChip = ({ step }) => {
     );
 };
 
-const AgentStepChips = ({ steps }) => (
+// renderCards(step) — картки цього виклику або null: вони йдуть одразу під його чипом
+const AgentStepChips = ({ steps, renderCards }) => (
     <ul className="ai-step-chips" aria-label="Що зробив помічник">
-        {steps.map((step) => <AgentStepChip key={step.id} step={step} />)}
+        {steps.map((step) => {
+            const cards = renderCards?.(step);
+            return (
+                <Fragment key={step.id}>
+                    <AgentStepChip step={step} />
+                    {cards && <li className="ai-step-cards">{cards}</li>}
+                </Fragment>
+            );
+        })}
     </ul>
 );
 

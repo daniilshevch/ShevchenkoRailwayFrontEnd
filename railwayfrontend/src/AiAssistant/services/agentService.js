@@ -165,8 +165,15 @@ export async function fetchComposition({ trainRaceId, tripFromId, tripToId }, si
     return toWidgetComposition(await response.json());
 }
 
-// Подія агента з карткою (SSE або збережений чат) -> подія віджета; null — не картка
+// Подія агента з карткою (SSE або збережений чат) -> подія віджета; null — не картка.
+// callId — виклик інструмента, який дав картку: під його чипом вона й малюється. Кілька карток
+// одного виклику мають id виду "<tool_call_id>:<номер>"
 const toWidgetEvent = (event, data) => {
+    const card = toCardEvent(event, data);
+    return card && { ...card, callId: data.id?.replace(/:\d+$/, "") };
+};
+
+const toCardEvent = (event, data) => {
     switch (event) {
         case "train_cards":
             return { type: "trains", trains: data.trains.map(toWidgetTrain) };
