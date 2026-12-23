@@ -297,8 +297,18 @@ function AiChatWidget() {
         if (window.matchMedia("(max-width: 600px)").matches) closeChat();
     };
 
+    // Квитки, куплені в цій розмові: їхня бронь теж «спливла», але картка має казати «Куплено»
+    const purchasedTicketIds = new Set(messages.flatMap((message) => message.purchases ?? [])
+        .filter((purchase) => purchase.status === "purchased")
+        .flatMap((purchase) => purchase.tickets.map((ticket) => ticket.ticketId)));
+
     const renderReservations = (message) => message.reservations?.map((reservation) => (
-        <ReservationCard key={reservation.id} reservation={reservation} onCheckout={handleCheckout} />
+        <ReservationCard
+            key={reservation.id}
+            reservation={reservation}
+            isPurchased={purchasedTicketIds.has(reservation.ticket.id)}
+            onCheckout={handleCheckout}
+        />
     ));
 
     const lastMessage = messages[messages.length - 1];

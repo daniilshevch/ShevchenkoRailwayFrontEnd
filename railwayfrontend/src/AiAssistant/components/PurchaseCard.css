@@ -70,39 +70,41 @@
     gap: 12px;
 }
 
+/* Кожен квиток — окремий блок, як картка броні: видно, де закінчується один і починається інший */
 .ai-purchase-ticket {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 10px;
+    padding: 12px;
+    border: 1px solid #dfe7f3;
+    border-radius: 10px;
+    background: #fbfcff;
 }
 
-.ai-purchase-ticket + .ai-purchase-ticket {
-    padding-top: 12px;
-    border-top: 1px dashed #d5deeb;
-}
+.ai-purchase-ticket .ai-reservation-chip { background: #eef2f9; }
+/* На телефоні станції лишаються поруч: довга назва переноситься всередині свого стовпчика */
+.ai-purchase-ticket .ai-reservation-route { flex-wrap: nowrap; gap: 8px; }
+.ai-purchase-ticket .ai-reservation-stop { min-width: 0; }
 
-.ai-purchase-route {
-    font-size: 14px;
-    font-weight: 800;
-}
+.ai-purchase-card.is-muted .ai-reservation-price,
+.ai-purchase-card.is-active.is-closed .ai-reservation-price { color: #6b7a90; }
 
-.ai-purchase-route .anticon {
-    margin: 0 2px;
-    font-size: 12px;
-    color: #0052cc;
-}
-
-.ai-purchase-price {
-    margin-left: auto;
-    font-size: 14px;
-    font-weight: 800;
-    white-space: nowrap;
-}
-
-.ai-purchase-ticket-info {
+.ai-purchase-passenger {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
+    align-items: center;
+    gap: 2px 6px;
+    padding-top: 9px;
+    border-top: 1px dashed #d5deeb;
+    font-size: 13px;
+    font-weight: 600;
+    color: #7a879c;
+}
+
+.ai-purchase-passenger b {
+    font-weight: 800;
+    color: #0b1f44;
+    overflow-wrap: anywhere;
 }
 
 .ai-purchase-names {
@@ -139,8 +141,12 @@
 .ai-purchase-field.has-error input { border-color: #ff4d4f; }
 .ai-purchase-field em { font-style: normal; color: #cf1322; }
 
-/* Етапи — як на сторінці оплати (tbr-stage), компактніші */
+/* Етапи — як на сторінці оплати (tbr-stage), компактніші. Стосуються всієї покупки, тому
+   відділені від квитків лінією */
 .ai-purchase-stages {
+    margin-top: 4px;
+    padding-top: 16px;
+    border-top: 1px solid #dfe7f3;
     display: grid;
     grid-template-columns: repeat(5, 1fr);
 }

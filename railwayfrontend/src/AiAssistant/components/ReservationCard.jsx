@@ -5,15 +5,11 @@ import { useEffect, useState } from 'react';
 import { ArrowRightOutlined, CheckCircleFilled, ClockCircleOutlined } from '@ant-design/icons';
 import { TicketTimer } from '../../../SystemUtils/UserTicketCart/TicketTimer/TicketTimer.jsx';
 import { changeCarriageTypeIntoUkrainian } from '../../../SystemUtils/InterpreterMethodsAndDictionaries/CarriagesDictionaries.js';
-import { formatDM_HM } from '../../../SystemUtils/InterpreterMethodsAndDictionaries/TimeFormaters.js';
 import { isReservedInCart } from '../services/cartBridge.js';
+import { SeatChips, TrainBadge, TripRoute } from './TicketParts.jsx';
 import './ReservationCard.css';
 
-// Кольори класів — як у кошику й на сторінці пошуку (S фіолетовий, A червоний, B зелений, C синій)
-const classModifier = (qualityClass) =>
-    ["S", "A", "B", "C"].includes(qualityClass) ? qualityClass.toLowerCase() : "default";
-
-function ReservationCard({ reservation, onCheckout }) {
+function ReservationCard({ reservation, isPurchased, onCheckout }) {
     const { ticket } = reservation;
     const [isInCart, setIsInCart] = useState(() => isReservedInCart(ticket));
     const [isExpired, setIsExpired] = useState(() => new Date(ticket.booking_expiration_time) <= new Date());
@@ -39,25 +35,18 @@ function ReservationCard({ reservation, onCheckout }) {
         }
     };
 
-    const isActive = isInCart && !isExpired;
+    const isActive = isInCart && !isExpired && !isPurchased;
     let statusText = "Місце заброньовано";
-    if (isExpired) statusText = "Час броні минув";
+    if (isPurchased) statusText = "Куплено";
+    else if (isExpired) statusText = "Час броні минув";
     else if (!isInCart) statusText = "Уже не в кошику";
 
-    const trainClass = ticket.train_route_quality_class;
-    const carriageClass = ticket.carriage_quality_class;
-
     return (
-        <div className={`ai-reservation-card${isActive ? "" : " is-inactive"}`}>
+        <div className={`ai-reservation-card${isActive || isPurchased ? "" : " is-inactive"}`}>
             <div className="ai-reservation-top">
-                <span className="ai-reservation-train">
-                    <span className="ai-reservation-train-number">{reservation.trainNumber}</span>
-                    {trainClass && (
-                        <span className={`ai-reservation-train-class is-${classModifier(trainClass)}`}>{trainClass}</span>
-                    )}
-                </span>
+                <TrainBadge number={reservation.trainNumber} trainClass={ticket.train_route_quality_class} />
                 <span className="ai-reservation-status">
-                    {isActive ? <CheckCircleFilled aria-hidden="true" /> : <ClockCircleOutlined aria-hidden="true" />}
+                    {isActive || isPurchased ? <CheckCircleFilled aria-hidden="true" /> : <ClockCircleOutlined aria-hidden="true" />}
                     {statusText}
                     {isActive && (
                         <TicketTimer
@@ -69,32 +58,21 @@ function ReservationCard({ reservation, onCheckout }) {
                 <span className="ai-reservation-price">{Math.round(ticket.price)} ₴</span>
             </div>
 
-            <div className="ai-reservation-route">
-                <span className="ai-reservation-stop">
-                    <span className="ai-reservation-station">{reservation.tripFrom}</span>
-                    <span className="ai-reservation-time">{formatDM_HM(ticket.trip_starting_station_departure_time)}</span>
-                </span>
-                <ArrowRightOutlined className="ai-reservation-arrow" aria-hidden="true" />
-                <span className="ai-reservation-stop">
-                    <span className="ai-reservation-station">{reservation.tripTo}</span>
-                    <span className="ai-reservation-time">{formatDM_HM(ticket.trip_ending_station_arrival_time)}</span>
-                </span>
-            </div>
+            <TripRoute
+                from={reservation.tripFrom}
+                to={reservation.tripTo}
+                departure={ticket.trip_starting_station_departure_time}
+                arrival={ticket.trip_ending_station_arrival_time}
+            />
 
             <div className="ai-reservation-bottom">
-                <span className="ai-reservation-chips">
-                    <span className="ai-reservation-chip">
-                        Вагон <b>{ticket.carriage_position_in_squad}</b>
-                        <span className="ai-reservation-chip-muted">{changeCarriageTypeIntoUkrainian(ticket.carriage_type)}</span>
-                        {carriageClass && (
-                            <span className={`ai-reservation-chip-class is-${classModifier(carriageClass)}`}>{carriageClass}</span>
-                        )}
-                    </span>
-                    <span className="ai-reservation-chip">
-                        Місце <b>{ticket.place_in_carriage}</b>
-                        {reservation.berth && <span className="ai-reservation-chip-muted">{reservation.berth}</span>}
-                    </span>
-                </span>
+                <SeatChips
+                    carriage={ticket.carriage_position_in_squad}
+                    carriageType={changeCarriageTypeIntoUkrainian(ticket.carriage_type)}
+                    carriageClass={ticket.carriage_quality_class}
+                    place={ticket.place_in_carriage}
+                    berth={reservation.berth}
+                />
                 {isActive && (
                     <button type="button" className="ai-train-select" onClick={handleCheckout} disabled={isCheckingOut}>
                         Оформити <ArrowRightOutlined />
