@@ -183,9 +183,12 @@ const useFreshComposition = (initial) => {
     }, [receivedAt, refresh]);
 
     useEffect(() => {
-        window.addEventListener(CART_CHANGED_EXTERNALLY_EVENT, refresh);
+        const handleCartChange = (event) => {
+            if (!event.detail?.namesOnly) refresh(); // змінилися лише імена пасажирів — місця ті самі
+        };
+        window.addEventListener(CART_CHANGED_EXTERNALLY_EVENT, handleCartChange);
         return () => {
-            window.removeEventListener(CART_CHANGED_EXTERNALLY_EVENT, refresh);
+            window.removeEventListener(CART_CHANGED_EXTERNALLY_EVENT, handleCartChange);
             lastRequest.current?.abort();
         };
     }, [refresh]);

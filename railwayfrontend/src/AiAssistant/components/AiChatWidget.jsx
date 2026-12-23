@@ -23,6 +23,7 @@ import AgentStepChips from './AgentStepChips.jsx';
 import TrainScheduleCard from './TrainScheduleCard.jsx';
 import TrainCarriagesCard from './TrainCarriagesCard.jsx';
 import ReservationCard from './ReservationCard.jsx';
+import PurchaseCard from './PurchaseCard.jsx';
 import SavedChatsPanel from './SavedChatsPanel.jsx';
 import { reserveRemainingTickets } from '../services/cartBridge.js';
 import { openSitePage } from '../services/siteNavigation.js';
@@ -162,7 +163,7 @@ const TrainSuggestionCard = ({ train, onSelect }) => {
 function AiChatWidget() {
     const {
         isOpen, messages, isResponding, status,
-        toggleChat, closeChat, sendMessage, stopResponding, clearHistory,
+        toggleChat, closeChat, sendMessage, decidePurchase, stopResponding, clearHistory,
         isLoggedIn, savedChatsEnabled, activeChatId, chats, chatsError, isLoadingChat,
         loadChats, openSavedChat, renameSavedChat, deleteSavedChat,
     } = useAiChat();
@@ -201,7 +202,8 @@ function AiChatWidget() {
     useEffect(() => {
         if (!isOpen) return undefined;
         const handleKeyDown = (event) => {
-            if (event.key === "Escape") closeChat();
+            // Esc у вікні підтвердження покупки закриває лише його
+            if (event.key === "Escape" && !document.querySelector(".ai-purchase-modal")) closeChat();
         };
         window.addEventListener('keydown', handleKeyDown);
         return () => window.removeEventListener('keydown', handleKeyDown);
@@ -290,8 +292,21 @@ function AiChatWidget() {
         }
     };
 
+    const handleOpenTickets = () => {
+        navigate("/user-ticket-bookings/active");
+        if (window.matchMedia("(max-width: 600px)").matches) closeChat();
+    };
+
+    const renderReservations = (message) => message.reservations?.map((reservation) => (
+        <ReservationCard key={reservation.id} reservation={reservation} onCheckout={handleCheckout} />
+    ));
+
     const lastMessage = messages[messages.length - 1];
     const isStepRunning = lastMessage?.steps?.some((step) => step.status === "running") ?? false;
+
+    // Купівлю не перериваємо: кнопки «зупинити» під час неї немає
+    const isPurchasing = messages.some((message) =>
+        message.purchases?.some((purchase) => ["processing", "cancelling"].includes(purchase.status)));
 
     // На схемі вагонів знизу відкрита панель кошика — піднімаємо кнопку над нею
     const isAboveCart = pathname.endsWith("/carriages") && cartCount > 0;
@@ -417,7 +432,19 @@ function AiChatWidget() {
                     {messages.map((message) => (
                         <div key={message.id} className={`ai-chat-message is-${message.role}${message.error ? " is-error" : ""}`}>
                             {message.steps?.length > 0 && <AgentStepChips steps={message.steps} />}
-                            {(message.content || !message.pending) && (
+                            {/* Купівля — перед текстом: він є відповіддю вже на рішення в картці.
+                                Бронь, з якої вона почалася, — ще вище: спершу забронювали, потім купуємо */}
+                            {message.purchases?.length > 0 && renderReservations(message)}
+                            {message.purchases?.map((purchase) => (
+                                <PurchaseCard
+                                    key={purchase.id}
+                                    purchase={purchase}
+                                    isBusy={isResponding}
+                                    onDecide={decidePurchase}
+                                    onOpenTickets={handleOpenTickets}
+                                />
+                            ))}
+                            {(message.content || (!message.pending && !message.purchases?.length)) && (
                                 <div className="ai-chat-bubble">
                                     {message.content ? <FormattedText text={message.content} /> : <p className="ai-chat-paragraph">…</p>}
                                     {message.stopped && <span className="ai-chat-stopped">Відповідь зупинено</span>}
@@ -441,9 +468,7 @@ function AiChatWidget() {
                                     <span>Відкрито: <b>{navigation.label}</b></span>
                                 </button>
                             ))}
-                            {message.reservations?.map((reservation) => (
-                                <ReservationCard key={reservation.id} reservation={reservation} onCheckout={handleCheckout} />
-                            ))}
+                            {!message.purchases?.length && renderReservations(message)}
                             {message.trains && (
                                 <div className="ai-train-list">
                                     {message.trains.map((train) => (
@@ -475,12 +500,12 @@ function AiChatWidget() {
                         placeholder="Напишіть запитання…"
                         aria-label="Повідомлення помічнику"
                     />
-                    {isResponding ? (
+                    {isResponding && !isPurchasing ? (
                         <button type="button" className="ai-chat-send is-stop" onClick={stopResponding} aria-label="Зупинити відповідь">
                             <PauseOutlined />
                         </button>
                     ) : (
-                        <button type="submit" className="ai-chat-send" disabled={!draft.trim()} aria-label="Надіслати">
+                        <button type="submit" className="ai-chat-send" disabled={!draft.trim() || isResponding} aria-label="Надіслати">
                             <SendOutlined />
                         </button>
                     )}

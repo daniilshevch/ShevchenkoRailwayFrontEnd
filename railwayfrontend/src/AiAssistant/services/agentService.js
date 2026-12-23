@@ -5,6 +5,7 @@
 //   onEvent: { type: "thread", threadId } | { type: "text", delta } | { type: "trains", trains }
 //          | { type: "schedule", schedule } | { type: "carriages", composition }
 //          | { type: "reservation", reservation }  — місце заброньовано, квиток треба додати в кошик
+//          | { type: "purchase", purchase }  — картка купівлі або її підсумок (status)
 //          | { type: "navigate", navigation: { id, url, label, requiresLogin } } — відкрити сторінку
 //          | { type: "tool_start", step: { id, tool, group, args } }
 //          | { type: "tool_end", id, status: "done" | "error" }
@@ -12,6 +13,8 @@
 //
 // EventSource тут не підходить: він уміє лише GET, а нам треба надіслати повідомлення в тілі.
 // Тому потік читається вручну через fetch + ReadableStream.
+//
+// Рішення з картки купівлі: streamPurchaseDecision — той самий потік подій з місця зупинки.
 //
 // Збережені чати (лише для тих, хто увійшов): fetchChats, fetchChatMessages, renameChat, deleteChat.
 
@@ -82,6 +85,31 @@ const toWidgetReservation = (card) => ({
     ticket: card.ticket,
 });
 
+// Купівля з агента (див. PurchaseProposal в agent/purchase.py). status: pending — чекає на рішення,
+// processing / cancelling — надіслано, purchased / cancelled / failed / unknown — підсумок
+const toWidgetPurchase = (card, status) => ({
+    id: card.id,
+    status,
+    total: card.total,
+    tickets: card.tickets.map((ticket) => ({
+        ticketId: ticket.ticket_id,
+        trainRaceId: ticket.train_race_id,
+        trainNumber: ticket.train_number,
+        tripFromId: ticket.trip_from_id,
+        tripToId: ticket.trip_to_id,
+        tripFrom: ticket.trip_from,
+        tripTo: ticket.trip_to,
+        departure: ticket.departure,
+        carriage: ticket.carriage,
+        carriageType: ticket.carriage_type,
+        carriageClass: ticket.carriage_class,
+        place: ticket.place,
+        berth: ticket.berth,
+        price: ticket.price,
+        expiresAt: ticket.expires_at,
+    })),
+});
+
 // Картка поїзда з агента (snake_case, див. TrainCard в adapters/search.py) -> формат віджета
 const toWidgetTrain = (card) => ({
     id: card.train_race_id,
@@ -144,6 +172,10 @@ const toWidgetEvent = (event, data) => {
             return { type: "carriages", composition: toWidgetComposition(data) };
         case "ticket_reserved":
             return { type: "reservation", reservation: toWidgetReservation(data) };
+        case "purchase_confirmation":
+            return { type: "purchase", purchase: toWidgetPurchase(data, "pending") };
+        case "purchase_result":
+            return { type: "purchase", purchase: toWidgetPurchase(data, data.status) };
         case "navigate":
             return {
                 type: "navigate",
@@ -180,23 +212,38 @@ const readErrorMessage = async (response) => {
 // threadId === null — перше повідомлення: агент створить розмову й поверне її id подією `thread`.
 // pageContext.path — сторінка, яку бачить користувач: агент перетворить її на опис для моделі.
 export async function streamAgentReply({ messages, threadId, pageContext, signal, onEvent }) {
-    const message = messages[messages.length - 1].content;
+    await streamEvents("/chat/stream", {
+        message: messages[messages.length - 1].content,
+        thread_id: threadId ?? null,
+        cart: getCartSeats(),
+        page: pageContext?.path ?? null,
+    }, { signal, onEvent });
+}
 
-    const headers = { "Content-Type": "application/json", ...authHeaders() };
+// Рішення щодо покупки (action: "confirm" | "cancel"): агент іде далі з місця, де зупинився.
+// passengers: [{ ticket_id, name, surname }] — агент передає їх у .NET API, але не моделі
+export async function streamPurchaseDecision({ threadId, purchaseId, action, passengers, pageContext, onEvent }) {
+    await streamEvents("/chat/confirm", {
+        thread_id: threadId,
+        confirmation_id: purchaseId,
+        action,
+        passengers,
+        cart: getCartSeats(),
+        page: pageContext?.path ?? null,
+    }, { onEvent });
+}
 
-    const response = await fetch(`${AGENT_URL}/chat/stream`, {
+async function streamEvents(path, body, { signal, onEvent }) {
+    const response = await fetch(`${AGENT_URL}${path}`, {
         method: "POST",
-        headers,
-        body: JSON.stringify({
-            message,
-            thread_id: threadId ?? null,
-            cart: getCartSeats(),
-            page: pageContext?.path ?? null,
-        }),
+        headers: { "Content-Type": "application/json", ...authHeaders() },
+        body: JSON.stringify(body),
         signal,
     });
     if (!response.ok) {
-        throw new Error(await readErrorMessage(response));
+        const error = new Error(await readErrorMessage(response));
+        error.status = response.status; // відмова ще до початку відповіді
+        throw error;
     }
 
     const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();

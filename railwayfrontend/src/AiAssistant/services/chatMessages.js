@@ -1,4 +1,4 @@
-// Як подія агента змінює повідомлення в чаті: картки поїздів, розкладу, складу, броні, переходу.
+// Як подія агента змінює повідомлення в чаті: картки поїздів, розкладу, складу, броні, купівлі, переходу.
 // Чиста функція без побічних дій (кошик, перехід) — тому однакова і для живого потоку,
 // і для відкриття збереженого чату: старий чат виглядає так само, як під час розмови.
 export function applyCardEvent(message, event) {
@@ -28,6 +28,11 @@ export function applyCardEvent(message, event) {
             };
         case "reservation":
             return { ...message, reservations: [...(message.reservations ?? []), event.reservation] };
+        case "purchase": {
+            // підсумок (куплено / скасовано) приходить з тим самим id і оновлює ту саму картку
+            const others = (message.purchases ?? []).filter((item) => item.id !== event.purchase.id);
+            return { ...message, purchases: [...others, event.purchase] };
+        }
         case "navigate":
             return { ...message, navigations: [...(message.navigations ?? []), event.navigation] };
         default:

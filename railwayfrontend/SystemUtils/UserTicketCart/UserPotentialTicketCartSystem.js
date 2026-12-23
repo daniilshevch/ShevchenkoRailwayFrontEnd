@@ -98,6 +98,20 @@ function potentialTicketCartReducer(state, action)
                 potentialTicketsList: updatedTicketsList
             };
         }
+        // Ім'я та прізвище пасажира записуємо в кошик одразу під час введення
+        case "SET_PASSENGER_INFO": {
+            const isSameSeat = (ticket) =>
+                ticket.train_race_id === action.ticket.train_race_id &&
+                ticket.carriage_position_in_squad === action.ticket.carriage_position_in_squad &&
+                ticket.place_in_carriage === action.ticket.place_in_carriage &&
+                ticket.trip_starting_station === action.ticket.trip_starting_station &&
+                ticket.trip_ending_station === action.ticket.trip_ending_station;
+            return {
+                ...state,
+                potentialTicketsList: state.potentialTicketsList.map(ticket =>
+                    isSameSeat(ticket) ? {...ticket, passenger_trip_info: action.passengerInfo} : ticket)
+            };
+        }
         case "CLEAR_CART":
             return {...state, potentialTicketsList: [], totalSum: 0};
         default:

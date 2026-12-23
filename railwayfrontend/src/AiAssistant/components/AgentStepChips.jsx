@@ -17,6 +17,8 @@ import {
     CloseOutlined,
     PauseOutlined,
     ExportOutlined,
+    CreditCardOutlined,
+    HourglassOutlined,
 } from '@ant-design/icons';
 
 // В antd немає поїзда — проста власна іконка в тому ж стилі (1em, currentColor)
@@ -73,6 +75,16 @@ const TOOLS = {
             args.berth,
         ].filter(Boolean).join(" · "),
     },
+    purchase_tickets: {
+        icon: CreditCardOutlined,
+        label: "Купівля",
+        detail: (args) => [
+            args.train_number,
+            args.seats?.length > 0
+                ? args.seats.map((seat) => `вагон ${seat.carriage_number}, місце ${seat.place}`).join("; ")
+                : "усі заброньовані",
+        ].filter(Boolean).join(" · "),
+    },
     navigate_to: {
         icon: ExportOutlined,
         label: "Перехід",
@@ -96,6 +108,7 @@ const STATUS = {
     running: { icon: <LoadingOutlined />, title: "виконується" },
     done: { icon: <CheckOutlined />, title: "готово" },
     error: { icon: <CloseOutlined />, title: "помилка" },
+    waiting: { icon: <HourglassOutlined />, title: "чекає на ваше рішення" },
     stopped: { icon: <PauseOutlined />, title: "зупинено" },
 };
 

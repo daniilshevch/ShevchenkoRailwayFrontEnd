@@ -4,12 +4,13 @@ import { AiChatContext } from './AiChatContext.js';
 import { AI_AGENT_MOCK } from '../aiAssistantConfig.js';
 import {
     streamAgentReply as streamRealAgentReply,
+    streamPurchaseDecision,
     fetchChats,
     fetchChatMessages,
     renameChat,
     deleteChat,
 } from '../services/agentService.js';
-import { addReservedTicket } from '../services/cartBridge.js';
+import { addReservedTicket, removePurchasedTickets } from '../services/cartBridge.js';
 import { applyCardEvent } from '../services/chatMessages.js';
 import {
     userAuthenticationService,
@@ -34,6 +35,23 @@ const OWNER_STORAGE_KEY = "aiChatOwner";
 const readUserId = () => userAuthenticationService.getCurrentUser()?.id ?? null;
 const ownerOf = (userId) => userId ?? "anonymous";
 
+const mapPurchases = (message, updater) =>
+    (message.purchases ? { ...message, purchases: message.purchases.map(updater) } : message);
+
+// Сторінку перезавантажили посеред купівлі: відповіді вже не дочекаємось, а квитки могли купитися
+const interruptedPurchase = (message) => mapPurchases(message, (purchase) =>
+    (["processing", "cancelling"].includes(purchase.status) ? { ...purchase, status: "unknown" } : purchase));
+
+// Нове повідомлення замість кнопки скасовує покупку (так само робить і агент)
+const cancelPendingPurchases = (message) => {
+    if (!message.purchases?.some((purchase) => purchase.status === "pending")) return message;
+    return {
+        ...mapPurchases(message, (purchase) =>
+            (purchase.status === "pending" ? { ...purchase, status: "cancelled" } : purchase)),
+        steps: message.steps?.map((step) => (step.status === "waiting" ? { ...step, status: "done" } : step)),
+    };
+};
+
 // Розмова з цієї вкладки — лише якщо вона того самого користувача, що й зараз
 const loadSession = (userId) => {
     if (sessionStorage.getItem(OWNER_STORAGE_KEY) !== ownerOf(userId)) {
@@ -41,7 +59,7 @@ const loadSession = (userId) => {
     }
     try {
         return {
-            messages: JSON.parse(sessionStorage.getItem(HISTORY_STORAGE_KEY)) ?? [],
+            messages: (JSON.parse(sessionStorage.getItem(HISTORY_STORAGE_KEY)) ?? []).map(interruptedPurchase),
             threadId: sessionStorage.getItem(THREAD_STORAGE_KEY),
         };
     } catch {
@@ -75,6 +93,9 @@ export function AiChatProvider({ children }) {
     const [chatsError, setChatsError] = useState(null);
     const [isLoadingChat, setIsLoadingChat] = useState(false);
     const abortControllerRef = useRef(null);
+    // Відповідь, на яку чекаємо зараз. Якщо розмову закрили, а запит ще йде (купівлю не
+    // обриваємо), його завершення не має вплинути на вже нову відповідь
+    const activeRunRef = useRef(null);
     const sessionOwnerRef = useRef(ownerOf(userId));
     const { pathname, search } = useLocation();
     const navigate = useNavigate();
@@ -102,19 +123,28 @@ export function AiChatProvider({ children }) {
         }
     }, []);
 
+    // Розмову закривають (інший чат, новий чат, вихід): поточна відповідь більше не потрібна
+    const abandonRun = useCallback(() => {
+        abortControllerRef.current?.abort();
+        abortControllerRef.current = null;
+        activeRunRef.current = null;
+        setStatus(null);
+        setIsResponding(false);
+    }, []);
+
     // Інший користувач (вхід, вихід, інший акаунт) — анонімний чат не переходить в акаунт,
     // а чат акаунта не лишається після виходу: починаємо з чистого аркуша
     useEffect(() => {
         const owner = ownerOf(userId);
         if (sessionOwnerRef.current !== owner) {
             sessionOwnerRef.current = owner;
-            abortControllerRef.current?.abort();
+            abandonRun();
             setMessages([]);
             setThreadId(null);
         }
         setChats(null);
         if (userId) loadChats();
-    }, [userId, loadChats]);
+    }, [userId, loadChats, abandonRun]);
 
     useEffect(() => {
         // Незавершена відповідь не зберігається, щоб після перезавантаження не лишався «порожній» пузир
@@ -134,13 +164,57 @@ export function AiChatProvider({ children }) {
         setMessages((current) => current.map((message) => (message.id === id ? updater(message) : message)));
     };
 
+    // Події, однакові для нового повідомлення і продовження після картки купівлі
+    const handleStreamEvent = useCallback((assistantId, event, onCard) => {
+        if (event.type === "thread") {
+            setThreadId(event.threadId);
+        } else if (event.type === "tool_start") {
+            // Крок агента лишається в повідомленні: під відповіддю видно, що він робив
+            setStatus(null);
+            updateMessage(assistantId, (message) => ({
+                ...message,
+                steps: [...(message.steps ?? []), { ...event.step, status: "running" }],
+            }));
+        } else if (event.type === "tool_end") {
+            updateMessage(assistantId, (message) => ({
+                ...message,
+                steps: (message.steps ?? []).map((step) =>
+                    step.id === event.id ? { ...step, status: event.status } : step),
+            }));
+        } else if (event.type === "status") {
+            setStatus(event.text);
+        } else if (event.type === "text") {
+            setStatus(null);
+            updateMessage(assistantId, (message) => ({ ...message, content: message.content + event.delta }));
+        } else if (event.type === "purchase") {
+            // Картка купівлі не чекає на текст: вона і є відповіддю, а підсумок потрібен одразу
+            if (event.purchase.status === "purchased") removePurchasedTickets(event.purchase.tickets);
+            updateMessage(assistantId, (message) => ({
+                ...applyCardEvent(message, event),
+                steps: message.steps?.map((step) =>
+                    step.id === event.purchase.id && event.purchase.status === "pending"
+                        ? { ...step, status: "waiting" } : step),
+            }));
+        } else {
+            // Дії, які мають статися саме зараз, не чекають на текст: бронь — у кошик,
+            // сторінка — відкривається. Відкладається лише малювання картки в чаті
+            if (event.type === "reservation") {
+                addReservedTicket(event.reservation.ticket);
+            } else if (event.type === "navigate") {
+                openSitePage(navigate, event.navigation);
+                if (window.matchMedia("(max-width: 600px)").matches) setIsOpen(false);
+            }
+            onCard(event);
+        }
+    }, [navigate]);
+
     const sendMessage = useCallback(async (text) => {
         const content = text.trim();
         if (!content || isResponding) return;
 
         const userMessage = { id: createId(), role: "user", content };
         const assistantId = createId();
-        const history = [...messages, userMessage];
+        const history = [...messages.map(cancelPendingPurchases), userMessage];
 
         setMessages([...history, { id: assistantId, role: "assistant", content: "", trains: null, pending: true }]);
         setIsOpen(true);
@@ -148,6 +222,7 @@ export function AiChatProvider({ children }) {
 
         const abortController = new AbortController();
         abortControllerRef.current = abortController;
+        activeRunRef.current = assistantId;
 
         // Картки приходять, щойно інструмент відпрацював, — ще до тексту моделі. Якби малювати
         // їх одразу, текст, що з'являється пізніше, зсував би їх униз. Тому порядок у відповіді:
@@ -165,39 +240,18 @@ export function AiChatProvider({ children }) {
                 pageContext: getPageContext(pathname, search),
                 signal: abortController.signal,
                 onEvent: (event) => {
-                    if (event.type === "thread") {
-                        setThreadId(event.threadId);
-                    } else if (event.type === "tool_start") {
-                        // Крок агента лишається в повідомленні: під відповіддю видно, що він робив
-                        setStatus(null);
-                        updateMessage(assistantId, (message) => ({
-                            ...message,
-                            steps: [...(message.steps ?? []), { ...event.step, status: "running" }],
-                        }));
-                    } else if (event.type === "tool_end") {
-                        updateMessage(assistantId, (message) => ({
-                            ...message,
-                            steps: (message.steps ?? []).map((step) =>
-                                step.id === event.id ? { ...step, status: event.status } : step),
-                        }));
-                    } else if (event.type === "status") {
-                        setStatus(event.text);
-                    } else if (event.type === "text") {
-                        setStatus(null);
-                        updateMessage(assistantId, (message) => ({ ...message, content: message.content + event.delta }));
-                    } else {
-                        // Дії, які мають статися саме зараз, не чекають на текст: бронь — у кошик,
-                        // сторінка — відкривається. Відкладається лише малювання картки в чаті
-                        if (event.type === "reservation") {
-                            addReservedTicket(event.reservation.ticket);
-                        } else if (event.type === "navigate") {
-                            openSitePage(navigate, event.navigation);
-                            if (window.matchMedia("(max-width: 600px)").matches) setIsOpen(false);
-                        }
-                        bufferedCards.push(event);
+                    if (event.type === "purchase") {
+                        // Картка купівлі з'являється без тексту, тож усе, що було до неї
+                        // (насамперед бронь), показуємо разом із нею, а не після
+                        const earlierCards = bufferedCards.splice(0);
+                        updateMessage(assistantId, (message) =>
+                            ({ ...earlierCards.reduce(applyCardEvent, message), cardsPending: false }));
+                    }
+                    handleStreamEvent(assistantId, event, (card) => {
+                        bufferedCards.push(card);
                         updateMessage(assistantId, (message) =>
                             message.cardsPending ? message : { ...message, cardsPending: true });
-                    }
+                    });
                 },
             });
             updateMessage(assistantId, (message) => ({ ...revealCards(message), pending: false }));
@@ -217,25 +271,77 @@ export function AiChatProvider({ children }) {
                     : "Не вдалося отримати відповідь. Спробуйте ще раз трохи пізніше.",
             }));
         } finally {
-            setStatus(null);
-            setIsResponding(false);
-            abortControllerRef.current = null;
+            if (activeRunRef.current === assistantId) {
+                activeRunRef.current = null;
+                abortControllerRef.current = null;
+                setStatus(null);
+                setIsResponding(false);
+            }
             // новий чат з'явився в списку, а цей піднявся нагору
             loadChats();
         }
-    }, [isResponding, messages, pathname, search, navigate, threadId, loadChats]);
+    }, [isResponding, messages, pathname, search, threadId, loadChats, handleStreamEvent]);
+
+    // Рішення з картки купівлі. Запит навмисно без AbortController: обірвати його посеред
+    // транзакції означало б не дізнатися, чи куплено квитки
+    const decidePurchase = useCallback(async (purchaseId, action, passengers) => {
+        const target = messages.find((message) => message.purchases?.some((item) => item.id === purchaseId));
+        if (!target || isResponding) return;
+        const runId = createId();
+        activeRunRef.current = runId;
+        setIsResponding(true);
+
+        const setPurchase = (status, errorText = null, stepStatus = null) => updateMessage(target.id, (message) => ({
+            ...mapPurchases(message, (item) => (item.id === purchaseId ? { ...item, status, errorText } : item)),
+            steps: message.steps?.map((step) =>
+                step.id === purchaseId && stepStatus ? { ...step, status: stepStatus } : step),
+        }));
+        setPurchase(action === "confirm" ? "processing" : "cancelling", null, "running");
+
+        const bufferedCards = [];
+        let hasResult = false;
+        try {
+            await streamPurchaseDecision({
+                threadId,
+                purchaseId,
+                action,
+                passengers,
+                pageContext: getPageContext(pathname, search),
+                onEvent: (event) => {
+                    if (event.type === "purchase" && event.purchase.id === purchaseId) hasResult = true;
+                    handleStreamEvent(target.id, event, (card) => bufferedCards.push(card));
+                },
+            });
+            if (!hasResult) setPurchase("unknown", null, "error");
+        } catch (error) {
+            // Підсумок уже є — збій лише в тексті моделі, картка й так каже головне
+            if (!hasResult) {
+                if (error.status === 409) setPurchase("stale", error.message, "stopped");
+                else if (error.status >= 400 && error.status < 500) setPurchase("pending", error.message, "waiting");
+                else setPurchase("unknown", null, "error");
+            }
+        } finally {
+            updateMessage(target.id, (message) => bufferedCards.reduce(applyCardEvent, message));
+            if (activeRunRef.current === runId) {
+                activeRunRef.current = null;
+                setStatus(null);
+                setIsResponding(false);
+            }
+            loadChats();
+        }
+    }, [messages, isResponding, threadId, pathname, search, handleStreamEvent, loadChats]);
 
     const stopResponding = useCallback(() => abortControllerRef.current?.abort(), []);
 
     // «Новий чат»: наступне повідомлення піде без thread_id. Збережений чат лишається в списку
     const clearHistory = useCallback(() => {
-        abortControllerRef.current?.abort();
+        abandonRun();
         setMessages([]);
         setThreadId(null);
-    }, []);
+    }, [abandonRun]);
 
     const openSavedChat = useCallback(async (chatId) => {
-        abortControllerRef.current?.abort();
+        abandonRun();
         setIsLoadingChat(true);
         try {
             const savedMessages = await fetchChatMessages(chatId);
@@ -246,7 +352,7 @@ export function AiChatProvider({ children }) {
         } finally {
             setIsLoadingChat(false);
         }
-    }, []);
+    }, [abandonRun]);
 
     const renameSavedChat = useCallback(async (chatId, title) => {
         await renameChat(chatId, title);
@@ -276,6 +382,7 @@ export function AiChatProvider({ children }) {
         closeChat: () => setIsOpen(false),
         toggleChat: () => setIsOpen((open) => !open),
         sendMessage,
+        decidePurchase,
         stopResponding,
         clearHistory,
         // Збережені чати: лише для тих, хто увійшов
@@ -290,7 +397,7 @@ export function AiChatProvider({ children }) {
         renameSavedChat,
         deleteSavedChat,
     }), [
-        isOpen, messages, isResponding, status, openChat, sendMessage, stopResponding, clearHistory,
+        isOpen, messages, isResponding, status, openChat, sendMessage, decidePurchase, stopResponding, clearHistory,
         userId, threadId, chats, chatsError, isLoadingChat, loadChats, openSavedChat, renameSavedChat,
         deleteSavedChat,
     ]);
