@@ -175,6 +175,24 @@ export function AiChatProvider({ children }) {
                 ...message,
                 steps: [...(message.steps ?? []), { ...event.step, status: "running" }],
             }));
+        } else if (event.type === "tool_step") {
+            // Крок, який інструмент робить сам: новий — у кінець, знайомий (той самий key) — оновлюємо
+            updateMessage(assistantId, (message) => ({
+                ...message,
+                steps: message.steps?.map((step) => {
+                    if (step.id !== event.id) return step;
+                    const substeps = step.substeps ?? [];
+                    const isKnown = substeps.some((item) => item.key === event.substep.key);
+                    return {
+                        ...step,
+                        substeps: isKnown
+                            ? substeps.map((item) => (item.key === event.substep.key ? event.substep : item))
+                            : [...substeps, event.substep],
+                    };
+                }),
+            }));
+        } else if (event.type === "tool_steps") {
+            updateMessage(assistantId, (message) => applyCardEvent(message, event));
         } else if (event.type === "tool_end") {
             updateMessage(assistantId, (message) => ({
                 ...message,
@@ -224,9 +242,11 @@ export function AiChatProvider({ children }) {
         abortControllerRef.current = abortController;
         activeRunRef.current = assistantId;
 
-        // Картки приходять, щойно інструмент відпрацював, — ще до тексту моделі. Якби малювати
-        // їх одразу, текст, що з'являється пізніше, зсував би їх униз. Тому порядок у відповіді:
-        // чипи кроків (одразу) -> текст (по словах) -> картки (разом, коли відповідь завершилась)
+        // Картки приходять, щойно інструмент відпрацював, — ще до тексту моделі. Якщо інструмент
+        // один, вони чекають: чип -> текст (по словах) -> картки. Щойно модель викликала другий,
+        // відповідь стає хронологічною (див. isChronologicalMessage): кожна картка — одразу під
+        // своїм чипом, а текст після всіх
+        let toolCalls = 0;
         const bufferedCards = [];
         const revealCards = (message) => ({ ...bufferedCards.reduce(applyCardEvent, message), cardsPending: false });
 
@@ -240,14 +260,19 @@ export function AiChatProvider({ children }) {
                 pageContext: getPageContext(pathname, search),
                 signal: abortController.signal,
                 onEvent: (event) => {
-                    if (event.type === "purchase") {
-                        // Картка купівлі з'являється без тексту, тож усе, що було до неї
-                        // (насамперед бронь), показуємо разом із нею, а не після
-                        const earlierCards = bufferedCards.splice(0);
-                        updateMessage(assistantId, (message) =>
-                            ({ ...earlierCards.reduce(applyCardEvent, message), cardsPending: false }));
+                    if (event.type === "tool_start") {
+                        toolCalls += 1;
+                        if (toolCalls > 1 && bufferedCards.length > 0) {
+                            const earlierCards = bufferedCards.splice(0);
+                            updateMessage(assistantId, (message) =>
+                                ({ ...earlierCards.reduce(applyCardEvent, message), cardsPending: false }));
+                        }
                     }
                     handleStreamEvent(assistantId, event, (card) => {
+                        if (toolCalls > 1) {
+                            updateMessage(assistantId, (message) => applyCardEvent(message, card));
+                            return;
+                        }
                         bufferedCards.push(card);
                         updateMessage(assistantId, (message) =>
                             message.cardsPending ? message : { ...message, cardsPending: true });
@@ -298,7 +323,6 @@ export function AiChatProvider({ children }) {
         }));
         setPurchase(action === "confirm" ? "processing" : "cancelling", null, "running");
 
-        const bufferedCards = [];
         let hasResult = false;
         try {
             await streamPurchaseDecision({
@@ -309,7 +333,8 @@ export function AiChatProvider({ children }) {
                 pageContext: getPageContext(pathname, search),
                 onEvent: (event) => {
                     if (event.type === "purchase" && event.purchase.id === purchaseId) hasResult = true;
-                    handleStreamEvent(target.id, event, (card) => bufferedCards.push(card));
+                    handleStreamEvent(target.id, event, (card) =>
+                        updateMessage(target.id, (message) => applyCardEvent(message, card)));
                 },
             });
             if (!hasResult) setPurchase("unknown", null, "error");
@@ -321,7 +346,6 @@ export function AiChatProvider({ children }) {
                 else setPurchase("unknown", null, "error");
             }
         } finally {
-            updateMessage(target.id, (message) => bufferedCards.reduce(applyCardEvent, message));
             if (activeRunRef.current === runId) {
                 activeRunRef.current = null;
                 setStatus(null);

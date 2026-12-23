@@ -17,11 +17,11 @@ import {
     MailOutlined,
     SearchOutlined,
     SignatureOutlined,
+    UserOutlined,
 } from '@ant-design/icons';
 import { TicketTimer } from '../../../SystemUtils/UserTicketCart/TicketTimer/TicketTimer.jsx';
-import { formatDM_HM } from '../../../SystemUtils/InterpreterMethodsAndDictionaries/TimeFormaters.js';
 import { areReservedInCart, readPassenger, savePassenger } from '../services/cartBridge.js';
-import './ReservationCard.css';
+import { SeatChips, TrainBadge, TripRoute } from './TicketParts.jsx';
 import './PurchaseCard.css';
 
 // Ті самі етапи, що на сторінці оплати (TicketBookingCompletionResultPage)
@@ -37,10 +37,7 @@ const STAGE_MS = 650;
 const LAST_STAGE_BEFORE_ANSWER = 1;
 
 const ticketsWord = (count) => (count === 1 ? "квиток" : count < 5 ? "квитки" : "квитків");
-const formatPrice = (price) => `${price.toLocaleString("uk-UA")} грн`;
-
-const classModifier = (qualityClass) =>
-    ["S", "A", "B", "C"].includes(qualityClass) ? qualityClass.toLowerCase() : "default";
+const formatPrice = (price) => `${price.toLocaleString("uk-UA")} ₴`;
 
 const ACTIVE_TITLES = { pending: "Підтвердження покупки", cancelling: "Скасовуємо покупку" };
 
@@ -65,12 +62,16 @@ const useStages = (status) => {
     return stage;
 };
 
+// Імена підтвердженої покупки: куплені квитки зникають з кошика, а картка може закритися разом
+// з панеллю. Лише в пам'яті сторінки: у збережений чат імена не потрапляють
+const confirmedNames = new Map();
+
 const readNames = (tickets) =>
     Object.fromEntries(tickets.map((ticket) => [ticket.ticketId, readPassenger(ticket)]));
 
 function PurchaseCard({ purchase, isBusy, onDecide, onOpenTickets }) {
     const { tickets, total, status, errorText } = purchase;
-    const [names, setNames] = useState(() => readNames(tickets));
+    const [names, setNames] = useState(() => confirmedNames.get(purchase.id) ?? readNames(tickets));
     const [isInCart, setIsInCart] = useState(() => areReservedInCart(tickets));
     const [isExpired, setIsExpired] = useState(() => tickets.some((t) => new Date(t.expiresAt) <= new Date()));
     const [showErrors, setShowErrors] = useState(false);
@@ -115,6 +116,11 @@ function PurchaseCard({ purchase, isBusy, onDecide, onOpenTickets }) {
         savePassenger(ticket, passenger);
     };
 
+    const passengerName = (ticket) => {
+        const { name = "", surname = "" } = names[ticket.ticketId] ?? {};
+        return `${name.trim()} ${surname.trim()}`.trim();
+    };
+
     const isMissing = (ticket, field) => !names[ticket.ticketId]?.[field]?.trim();
 
     const handleBuy = () => {
@@ -129,6 +135,7 @@ function PurchaseCard({ purchase, isBusy, onDecide, onOpenTickets }) {
 
     const handleConfirm = () => {
         setIsModalOpen(false);
+        confirmedNames.set(purchase.id, names);
         onDecide(purchase.id, "confirm", tickets.map((ticket) => ({
             ticket_id: ticket.ticketId,
             name: names[ticket.ticketId].name.trim(),
@@ -161,30 +168,29 @@ function PurchaseCard({ purchase, isBusy, onDecide, onOpenTickets }) {
                 {tickets.map((ticket) => (
                     <li key={ticket.ticketId} className="ai-purchase-ticket">
                         <div className="ai-purchase-ticket-top">
-                            <span className="ai-reservation-train">
-                                <span className="ai-reservation-train-number">{ticket.trainNumber}</span>
-                            </span>
-                            <span className="ai-purchase-route">
-                                {ticket.tripFrom} <ArrowRightOutlined aria-hidden="true" /> {ticket.tripTo}
-                            </span>
-                            <span className="ai-purchase-price">{formatPrice(ticket.price)}</span>
+                            <TrainBadge number={ticket.trainNumber} trainClass={ticket.trainClass} />
+                            <span className="ai-reservation-price">{formatPrice(ticket.price)}</span>
                         </div>
-                        <div className="ai-purchase-ticket-info">
-                            <span className="ai-reservation-chip">{formatDM_HM(ticket.departure)}</span>
-                            <span className="ai-reservation-chip">
-                                Вагон <b>{ticket.carriage}</b>
-                                <span className="ai-reservation-chip-muted">{ticket.carriageType}</span>
-                                {ticket.carriageClass && (
-                                    <span className={`ai-reservation-chip-class is-${classModifier(ticket.carriageClass)}`}>
-                                        {ticket.carriageClass}
-                                    </span>
-                                )}
-                            </span>
-                            <span className="ai-reservation-chip">
-                                Місце <b>{ticket.place}</b>
-                                {ticket.berth && <span className="ai-reservation-chip-muted">{ticket.berth}</span>}
-                            </span>
-                        </div>
+                        <TripRoute
+                            from={ticket.tripFrom}
+                            to={ticket.tripTo}
+                            departure={ticket.departure}
+                            arrival={ticket.arrival}
+                        />
+                        <SeatChips
+                            carriage={ticket.carriage}
+                            carriageType={ticket.carriageType}
+                            carriageClass={ticket.carriageClass}
+                            place={ticket.place}
+                            berth={ticket.berth}
+                        />
+                        {showStages && passengerName(ticket) && (
+                            <div className="ai-purchase-passenger">
+                                <UserOutlined aria-hidden="true" />
+                                <span>Пасажир</span>
+                                <b>{passengerName(ticket)}</b>
+                            </div>
+                        )}
                         {canBuy && (
                             <div className="ai-purchase-names">
                                 {[["name", "Ім'я пасажира"], ["surname", "Прізвище пасажира"]].map(([field, label]) => {

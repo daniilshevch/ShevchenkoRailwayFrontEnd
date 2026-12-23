@@ -3,6 +3,10 @@
 //   Підгрупа (сам інструмент): іконка й підпис усередині — «Поїзди», «Розклад», «Склад»...
 // Так пошук відрізняється від бронювання «здалеку» (колір), а пошук поїздів від пошуку
 // розкладу — «зблизька» (іконка й підпис).
+//
+// Чип = виклик, який вирішила зробити модель. Під ним — кроки, які інструмент виконав сам,
+// кодом (рейс -> вагони -> місце -> бронь): тонкі рядки, щоб їх не сплутати з викликами моделі.
+import { Fragment, useState } from 'react';
 import {
     SearchOutlined,
     ClockCircleOutlined,
@@ -19,6 +23,7 @@ import {
     ExportOutlined,
     CreditCardOutlined,
     HourglassOutlined,
+    DownOutlined,
 } from '@ant-design/icons';
 
 // В antd немає поїзда — проста власна іконка в тому ж стилі (1em, currentColor)
@@ -54,12 +59,20 @@ const TOOLS = {
     search_trains: {
         icon: TrainIcon,
         label: "Поїзди",
-        detail: (args) => `${args.from_station} → ${args.to_station} · ${formatDate(args.departure_date)}`,
+        detail: (args) => [
+            `${args.from_station} → ${args.to_station}`,
+            formatDate(args.departure_date),
+            args.check_station && `через ${args.check_station}`,
+        ].filter(Boolean).join(" · "),
     },
     get_train_schedule: {
         icon: ClockCircleOutlined,
         label: "Розклад",
-        detail: (args) => `${args.train_number} · ${args.from_station} → ${args.to_station}`,
+        detail: (args) => [
+            args.train_number,
+            `${args.from_station} → ${args.to_station}`,
+            args.check_station && `зупинка ${args.check_station}`,
+        ].filter(Boolean).join(" · "),
     },
     reserve_seat: {
         icon: PushpinOutlined,
@@ -112,7 +125,16 @@ const STATUS = {
     stopped: { icon: <PauseOutlined />, title: "зупинено" },
 };
 
+const SUBSTEP_STATUS = {
+    running: STATUS.running,
+    done: STATUS.done,
+    failed: { icon: <CloseOutlined />, title: "не вдалося" },
+    stopped: STATUS.stopped,
+};
+
 const AgentStepChip = ({ step }) => {
+    // Під час роботи кроки розгорнуті; у відкритому пізніше чаті — згорнуті, розгортає клік
+    const [isExpanded, setIsExpanded] = useState(step.status === "running");
     const groupKey = step.group in GROUPS ? step.group : "other";
     const group = GROUPS[groupKey];
     const tool = TOOLS[step.tool] ?? { icon: ToolOutlined, label: step.tool, detail: () => "" };
@@ -120,28 +142,64 @@ const AgentStepChip = ({ step }) => {
     const ToolIcon = tool.icon;
     const detail = tool.detail(step.args ?? {});
     const status = STATUS[step.status] ?? STATUS.done;
+    const hasSubsteps = step.substeps?.length > 0;
+    const Chip = hasSubsteps ? "button" : "span";
+    const toggle = hasSubsteps && {
+        type: "button",
+        "aria-expanded": isExpanded,
+        onClick: () => setIsExpanded((current) => !current),
+    };
     return (
-        <li
-            className={`ai-step-chip is-group-${groupKey} is-${step.status}`}
-            title={`${group.label} · ${tool.label}${detail ? `: ${detail}` : ""} — ${status.title}`}
-        >
-            <span className="ai-step-chip-group">
-                <GroupIcon aria-hidden="true" />
-                {group.label}
-            </span>
-            <span className="ai-step-chip-body">
-                <span className="ai-step-chip-tool-icon"><ToolIcon /></span>
-                <span className="ai-step-chip-title">{tool.label}</span>
-                {detail && <span className="ai-step-chip-detail">{detail}</span>}
-                <span className="ai-step-chip-status" aria-label={status.title}>{status.icon}</span>
-            </span>
+        <li className={`ai-step is-group-${groupKey}${hasSubsteps ? " has-substeps" : ""}`}>
+            <Chip
+                className={`ai-step-chip is-${step.status}`}
+                title={`${group.label} · ${tool.label}${detail ? `: ${detail}` : ""} — ${status.title}`}
+                {...toggle}
+            >
+                <span className="ai-step-chip-group">
+                    <GroupIcon aria-hidden="true" />
+                    {group.label}
+                </span>
+                <span className="ai-step-chip-body">
+                    <span className="ai-step-chip-tool-icon"><ToolIcon /></span>
+                    <span className="ai-step-chip-title">{tool.label}</span>
+                    {detail && <span className="ai-step-chip-detail">{detail}</span>}
+                    <span className="ai-step-chip-status" aria-label={status.title}>{status.icon}</span>
+                    {hasSubsteps && <DownOutlined className="ai-step-chip-toggle" aria-hidden="true" />}
+                </span>
+            </Chip>
+            {hasSubsteps && isExpanded && (
+                <ol className="ai-substeps" aria-label={`Що зробив інструмент «${tool.label}»`}>
+                    {step.substeps.map((substep, index) => {
+                        // відповідь зупинили посеред кроку — він уже не виконується
+                        const key = substep.status === "running" && step.status !== "running" ? "stopped" : substep.status;
+                        const substepStatus = SUBSTEP_STATUS[key] ?? SUBSTEP_STATUS.done;
+                        return (
+                            <li key={substep.key} className={`ai-substep is-${key}`} style={{ "--substep-index": index }}>
+                                <span className="ai-substep-dot" role="img" aria-label={substepStatus.title}>{substepStatus.icon}</span>
+                                <span className="ai-substep-title">{substep.title}</span>
+                                {substep.detail && <span className="ai-substep-detail">{substep.detail}</span>}
+                            </li>
+                        );
+                    })}
+                </ol>
+            )}
         </li>
     );
 };
 
-const AgentStepChips = ({ steps }) => (
+// renderCards(step) — картки цього виклику або null: вони йдуть одразу під його чипом
+const AgentStepChips = ({ steps, renderCards }) => (
     <ul className="ai-step-chips" aria-label="Що зробив помічник">
-        {steps.map((step) => <AgentStepChip key={step.id} step={step} />)}
+        {steps.map((step) => {
+            const cards = renderCards?.(step);
+            return (
+                <Fragment key={step.id}>
+                    <AgentStepChip step={step} />
+                    {cards && <li className="ai-step-cards">{cards}</li>}
+                </Fragment>
+            );
+        })}
     </ul>
 );
 

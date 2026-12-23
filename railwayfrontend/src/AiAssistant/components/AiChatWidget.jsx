@@ -26,6 +26,7 @@ import ReservationCard from './ReservationCard.jsx';
 import PurchaseCard from './PurchaseCard.jsx';
 import SavedChatsPanel from './SavedChatsPanel.jsx';
 import { reserveRemainingTickets } from '../services/cartBridge.js';
+import { isChronologicalMessage } from '../services/chatMessages.js';
 import { openSitePage } from '../services/siteNavigation.js';
 import { userAuthenticationService } from '../../../SystemUtils/UserAuthenticationService/UserAuthenticationService.js';
 import './AiChatWidget.css';
@@ -297,9 +298,90 @@ function AiChatWidget() {
         if (window.matchMedia("(max-width: 600px)").matches) closeChat();
     };
 
-    const renderReservations = (message) => message.reservations?.map((reservation) => (
-        <ReservationCard key={reservation.id} reservation={reservation} onCheckout={handleCheckout} />
-    ));
+    // Квитки, куплені в цій розмові: їхня бронь теж «спливла», але картка має казати «Куплено»
+    const purchasedTicketIds = new Set(messages.flatMap((message) => message.purchases ?? [])
+        .filter((purchase) => purchase.status === "purchased")
+        .flatMap((purchase) => purchase.tickets.map((ticket) => ticket.ticketId)));
+
+    // Картки повідомлення, що підходять під умову; null — таких немає
+    const renderCards = (message, isShown) => {
+        const pick = (items) => (items ?? []).filter(isShown);
+        const trains = pick(message.trains);
+        const cards = [
+            ...pick(message.schedules).map((schedule) => (
+                <TrainScheduleCard key={`schedule:${schedule.id}`} schedule={schedule} />
+            )),
+            ...pick(message.compositions).map((composition) => (
+                <TrainCarriagesCard key={`carriages:${composition.id}`} composition={composition} onOpenCarriages={handleOpenCarriages} />
+            )),
+            ...pick(message.navigations).map((navigation) => (
+                <button
+                    key={`navigation:${navigation.id}`}
+                    type="button"
+                    className="ai-navigation-card"
+                    onClick={() => openSitePage(navigate, navigation)}
+                    title="Відкрити ще раз"
+                >
+                    <ExportOutlined aria-hidden="true" />
+                    <span>Відкрито: <b>{navigation.label}</b></span>
+                </button>
+            )),
+            ...pick(message.reservations).map((reservation) => (
+                <ReservationCard
+                    key={`reservation:${reservation.id}`}
+                    reservation={reservation}
+                    isPurchased={purchasedTicketIds.has(reservation.ticket.id)}
+                    onCheckout={handleCheckout}
+                />
+            )),
+            ...pick(message.purchases).map((purchase) => (
+                <PurchaseCard
+                    key={`purchase:${purchase.id}`}
+                    purchase={purchase}
+                    isBusy={isResponding}
+                    onDecide={decidePurchase}
+                    onOpenTickets={handleOpenTickets}
+                />
+            )),
+        ];
+        if (trains.length > 0) {
+            cards.push(
+                <div key="trains" className="ai-train-list">
+                    {trains.map((train) => (
+                        <TrainSuggestionCard key={train.id} train={train} onSelect={handleTrainSelect} />
+                    ))}
+                </div>,
+            );
+        }
+        return cards.length > 0 ? cards : null;
+    };
+
+    // Порядок у відповіді. Кілька інструментів — хронологія: чип, його картки, наступний чип...
+    // і текст у кінці. Один інструмент — чип, текст, картки: відповідь не ховається під списком.
+    // Купівля завжди перед текстом: він є відповіддю вже на рішення в картці
+    const renderAssistantMessage = (message) => {
+        const steps = message.steps ?? [];
+        const isChronological = isChronologicalMessage(message);
+        const stepIds = new Set(steps.map((step) => step.id));
+        const isUnderChip = (card) => isChronological && stepIds.has(card.callId);
+        return (
+            <>
+                {steps.length > 0 && (
+                    <AgentStepChips
+                        steps={steps}
+                        renderCards={(step) => renderCards(message, (card) => isUnderChip(card) && card.callId === step.id)}
+                    />
+                )}
+                {(message.content || (!message.pending && !message.purchases?.length)) && (
+                    <div className="ai-chat-bubble">
+                        {message.content ? <FormattedText text={message.content} /> : <p className="ai-chat-paragraph">…</p>}
+                        {message.stopped && <span className="ai-chat-stopped">Відповідь зупинено</span>}
+                    </div>
+                )}
+                {renderCards(message, (card) => !isUnderChip(card))}
+            </>
+        );
+    };
 
     const lastMessage = messages[messages.length - 1];
     const isStepRunning = lastMessage?.steps?.some((step) => step.status === "running") ?? false;
@@ -431,50 +513,8 @@ function AiChatWidget() {
 
                     {messages.map((message) => (
                         <div key={message.id} className={`ai-chat-message is-${message.role}${message.error ? " is-error" : ""}`}>
-                            {message.steps?.length > 0 && <AgentStepChips steps={message.steps} />}
-                            {/* Купівля — перед текстом: він є відповіддю вже на рішення в картці.
-                                Бронь, з якої вона почалася, — ще вище: спершу забронювали, потім купуємо */}
-                            {message.purchases?.length > 0 && renderReservations(message)}
-                            {message.purchases?.map((purchase) => (
-                                <PurchaseCard
-                                    key={purchase.id}
-                                    purchase={purchase}
-                                    isBusy={isResponding}
-                                    onDecide={decidePurchase}
-                                    onOpenTickets={handleOpenTickets}
-                                />
-                            ))}
-                            {(message.content || (!message.pending && !message.purchases?.length)) && (
-                                <div className="ai-chat-bubble">
-                                    {message.content ? <FormattedText text={message.content} /> : <p className="ai-chat-paragraph">…</p>}
-                                    {message.stopped && <span className="ai-chat-stopped">Відповідь зупинено</span>}
-                                </div>
-                            )}
-                            {message.schedules?.map((schedule) => (
-                                <TrainScheduleCard key={schedule.id} schedule={schedule} />
-                            ))}
-                            {message.compositions?.map((composition) => (
-                                <TrainCarriagesCard key={composition.id} composition={composition} onOpenCarriages={handleOpenCarriages} />
-                            ))}
-                            {message.navigations?.map((navigation) => (
-                                <button
-                                    key={navigation.id}
-                                    type="button"
-                                    className="ai-navigation-card"
-                                    onClick={() => openSitePage(navigate, navigation)}
-                                    title="Відкрити ще раз"
-                                >
-                                    <ExportOutlined aria-hidden="true" />
-                                    <span>Відкрито: <b>{navigation.label}</b></span>
-                                </button>
-                            ))}
-                            {!message.purchases?.length && renderReservations(message)}
-                            {message.trains && (
-                                <div className="ai-train-list">
-                                    {message.trains.map((train) => (
-                                        <TrainSuggestionCard key={train.id} train={train} onSelect={handleTrainSelect} />
-                                    ))}
-                                </div>
+                            {message.role === "assistant" ? renderAssistantMessage(message) : (
+                                <div className="ai-chat-bubble"><FormattedText text={message.content} /></div>
                             )}
                         </div>
                     ))}
