@@ -59,12 +59,20 @@ const TOOLS = {
     search_trains: {
         icon: TrainIcon,
         label: "Поїзди",
-        detail: (args) => `${args.from_station} → ${args.to_station} · ${formatDate(args.departure_date)}`,
+        detail: (args) => [
+            `${args.from_station} → ${args.to_station}`,
+            formatDate(args.departure_date),
+            args.check_station && `через ${args.check_station}`,
+        ].filter(Boolean).join(" · "),
     },
     get_train_schedule: {
         icon: ClockCircleOutlined,
         label: "Розклад",
-        detail: (args) => `${args.train_number} · ${args.from_station} → ${args.to_station}`,
+        detail: (args) => [
+            args.train_number,
+            `${args.from_station} → ${args.to_station}`,
+            args.check_station && `зупинка ${args.check_station}`,
+        ].filter(Boolean).join(" · "),
     },
     reserve_seat: {
         icon: PushpinOutlined,
