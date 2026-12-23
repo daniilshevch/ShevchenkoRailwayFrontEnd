@@ -5,6 +5,8 @@
 //   onEvent: { type: "thread", threadId } | { type: "text", delta } | { type: "trains", trains }
 //          | { type: "schedule", schedule } | { type: "carriages", composition }
 //          | { type: "reservation", reservation }  — місце заброньовано, квиток треба додати в кошик
+//          | { type: "tool_step", id, substep }  — крок усередині інструмента: { key, title, detail, status }
+//          | { type: "tool_steps", id, substeps }  — усі такі кроки разом (підсумок виклику)
 //          | { type: "purchase", purchase }  — картка купівлі або її підсумок (status)
 //          | { type: "navigate", navigation: { id, url, label, requiresLogin } } — відкрити сторінку
 //          | { type: "tool_start", step: { id, tool, group, args } }
@@ -172,6 +174,8 @@ const toWidgetEvent = (event, data) => {
             return { type: "carriages", composition: toWidgetComposition(data) };
         case "ticket_reserved":
             return { type: "reservation", reservation: toWidgetReservation(data) };
+        case "tool_steps":
+            return { type: "tool_steps", id: data.id, substeps: data.steps };
         case "purchase_confirmation":
             return { type: "purchase", purchase: toWidgetPurchase(data, "pending") };
         case "purchase_result":
@@ -265,6 +269,8 @@ async function streamEvents(path, body, { signal, onEvent }) {
                 onEvent({ type: "thread", threadId: data.thread_id });
             } else if (event === "tool_call") {
                 onEvent({ type: "tool_start", step: { id: data.id, tool: data.tool, group: data.group, args: data.args } });
+            } else if (event === "tool_step") {
+                onEvent({ type: "tool_step", id: data.id, substep: data.step });
             } else if (event === "tool_result") {
                 onEvent({ type: "tool_end", id: data.id, status: data.status === "error" ? "error" : "done" });
             } else if (toWidgetEvent(event, data)) {

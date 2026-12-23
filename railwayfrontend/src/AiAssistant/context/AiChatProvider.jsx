@@ -175,6 +175,24 @@ export function AiChatProvider({ children }) {
                 ...message,
                 steps: [...(message.steps ?? []), { ...event.step, status: "running" }],
             }));
+        } else if (event.type === "tool_step") {
+            // Крок, який інструмент робить сам: новий — у кінець, знайомий (той самий key) — оновлюємо
+            updateMessage(assistantId, (message) => ({
+                ...message,
+                steps: message.steps?.map((step) => {
+                    if (step.id !== event.id) return step;
+                    const substeps = step.substeps ?? [];
+                    const isKnown = substeps.some((item) => item.key === event.substep.key);
+                    return {
+                        ...step,
+                        substeps: isKnown
+                            ? substeps.map((item) => (item.key === event.substep.key ? event.substep : item))
+                            : [...substeps, event.substep],
+                    };
+                }),
+            }));
+        } else if (event.type === "tool_steps") {
+            updateMessage(assistantId, (message) => applyCardEvent(message, event));
         } else if (event.type === "tool_end") {
             updateMessage(assistantId, (message) => ({
                 ...message,

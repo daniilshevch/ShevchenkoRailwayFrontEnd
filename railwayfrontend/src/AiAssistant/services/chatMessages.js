@@ -33,6 +33,13 @@ export function applyCardEvent(message, event) {
             const others = (message.purchases ?? []).filter((item) => item.id !== event.purchase.id);
             return { ...message, purchases: [...others, event.purchase] };
         }
+        case "tool_steps":
+            // не картка, а кроки всередині виклику інструмента — під його чипом
+            return {
+                ...message,
+                steps: message.steps?.map((step) =>
+                    step.id === event.id ? { ...step, substeps: event.substeps } : step),
+            };
         case "navigate":
             return { ...message, navigations: [...(message.navigations ?? []), event.navigation] };
         default:

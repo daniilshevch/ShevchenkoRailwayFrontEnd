@@ -346,8 +346,24 @@
     list-style: none;
 }
 
-.ai-step-chip {
+.ai-step {
     --step-color: #5b6b82;
+    display: inline-flex;
+    max-width: 100%;
+    min-width: 0;
+}
+
+/* Чип із кроками всередині займає весь ряд: кроки — стовпчиком під ним */
+.ai-step.has-substeps {
+    flex: 1 1 100%;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.ai-step-chip {
+    padding: 0;
+    font-family: inherit;
+    text-align: left;
     display: inline-flex;
     align-items: stretch;
     max-width: 100%;
@@ -359,10 +375,10 @@
     line-height: 1.5;
 }
 
-.ai-step-chip.is-group-search { --step-color: #0052cc; }
-.ai-step-chip.is-group-navigation { --step-color: #08979c; }
-.ai-step-chip.is-group-booking { --step-color: #d46b08; }
-.ai-step-chip.is-group-info { --step-color: #389e0d; }
+.ai-step.is-group-search { --step-color: #0052cc; }
+.ai-step.is-group-navigation { --step-color: #08979c; }
+.ai-step.is-group-booking { --step-color: #d46b08; }
+.ai-step.is-group-info { --step-color: #389e0d; }
 
 /* Рівень 1 — група: суцільний бейдж кольору групи */
 .ai-step-chip-group {
@@ -428,6 +444,81 @@
 
 .ai-step-chip.is-stopped {
     opacity: 0.7;
+}
+
+button.ai-step-chip { cursor: pointer; }
+button.ai-step-chip:hover { border-color: var(--step-color); }
+button.ai-step-chip:focus-visible { outline: 2px solid var(--step-color); outline-offset: 2px; }
+
+.ai-step-chip-toggle {
+    font-size: 9px;
+    color: #8492a6;
+    transition: transform 0.2s ease;
+}
+
+.ai-step-chip[aria-expanded="true"] .ai-step-chip-toggle { transform: rotate(180deg); }
+
+/* Кроки всередині інструмента: крапки на вертикальній лінії кольору групи */
+.ai-substeps {
+    max-width: 100%;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 7px 0 3px 14px;
+    list-style: none;
+}
+
+.ai-substep {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 7px;
+    padding: 0 0 7px 24px;
+    font-size: 12px;
+    line-height: 16px;
+    /* Бронь триває частки секунди: рядки з'являються по черзі, щоб око встигло за порядком */
+    animation: ai-substep-in 0.25s ease-out calc(var(--substep-index) * 170ms) backwards;
+}
+
+.ai-substep:last-child { padding-bottom: 2px; }
+
+.ai-substep:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    top: 16px;
+    bottom: 0;
+    left: 7px;
+    width: 2px;
+    background: color-mix(in srgb, var(--step-color) 25%, transparent);
+}
+
+.ai-substep-dot {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--step-color) 14%, #fff);
+    color: var(--step-color);
+    font-size: 9px;
+}
+
+.ai-substep.is-done .ai-substep-dot { background: #e3f6d9; color: #389e0d; }
+.ai-substep.is-failed .ai-substep-dot { background: #ffe5e3; color: #cf1322; }
+
+.ai-substep-title { font-weight: 700; color: #3d4a5c; }
+.ai-substep-detail { min-width: 0; font-weight: 500; color: #5b6880; }
+.ai-substep.is-failed .ai-substep-detail { color: #cf1322; }
+
+@keyframes ai-substep-in {
+    from { opacity: 0; transform: translateY(-4px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ai-substep { animation: none; }
 }
 
 /* Картки рейсів: по одній у ряд; друга колонка з'являється, лише коли обидві картки
